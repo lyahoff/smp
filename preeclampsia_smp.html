@@ -1,0 +1,1027 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Гипертензивные расстройства при беременности / Преэклампсия — Карта вызова СМП</title>
+    <!-- Подключение Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Шрифт Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: {
+                        medical: {
+                            50: '#f0f7fa',
+                            100: '#d9ecf4',
+                            600: '#006684',
+                            700: '#005068',
+                            800: '#003c4e',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        input[type='number']::-webkit-inner-spin-button,
+        input[type='number']::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type='number'] {
+            -moz-appearance: textfield;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased pb-28">
+
+    <!-- 1. Верхняя шапка -->
+    <header class="bg-medical-600 text-white sticky top-0 z-20 shadow-md">
+        <div class="max-w-3xl mx-auto px-4 py-3.5 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-8 h-8 rounded-xl bg-white/15 flex items-center justify-center shrink-0">
+                    <svg class="w-5 h-5 text-pink-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path>
+                    </svg>
+                </div>
+                <div class="min-w-0">
+                    <h1 id="hdr-title" class="text-base sm:text-lg font-bold tracking-tight leading-tight truncate">Гипертензия при беременности / Преэклампсия</h1>
+                    <p id="hdr-sub" class="text-[11px] text-sky-100/85 truncate">Срок гестации, критерии тяжёлой ПЭ, магнезиальная терапия, Status localis и SBAR</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 shrink-0">
+                <div class="flex rounded-lg overflow-hidden border border-white/40" role="group" aria-label="Язык / Тіл">
+                    <button type="button" id="btn-lang-ru" onclick="setLang('ru')">RU</button>
+                    <button type="button" id="btn-lang-kz" onclick="setLang('kz')">ҚАЗ</button>
+                </div>
+                <button type="button" onclick="resetForm()" title="Сбросить все поля" class="flex items-center gap-1.5 bg-medical-700 hover:bg-medical-800 active:scale-95 transition px-3 py-1.5 rounded-lg text-sm font-medium shrink-0">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                    </svg>
+                    <span id="btn-reset-text" class="hidden sm:inline">Сброс</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Основной контейнер -->
+    <main class="max-w-3xl mx-auto px-4 pt-5 space-y-5">
+
+        <!-- БЛОК 1: Срок гестации, акушерский анамнез и фоновая терапия -->
+        <section class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 space-y-4">
+            <div class="flex items-center justify-between gap-2">
+                <h2 id="s1-title" class="text-base sm:text-lg font-bold text-medical-600">1. Срок гестации и акушерский анамнез</h2>
+                <span id="gest-badge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600">Срок не указан</span>
+            </div>
+
+            <!-- Срок беременности, паритет, длительность ухудшения -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                <div>
+                    <label id="lbl-gest-weeks" class="block text-xs font-semibold text-slate-600 mb-1">Срок беременности (недель):</label>
+                    <input type="number" id="gestWeeks" min="4" max="43" inputmode="numeric" placeholder="34" oninput="updateAll()"
+                        class="w-full rounded-xl border-2 border-medical-600/50 bg-medical-50/40 px-3 py-2 text-base font-extrabold text-medical-800 focus:bg-white focus:border-medical-600 outline-none transition">
+                </div>
+                <div>
+                    <label id="lbl-parity" class="block text-xs font-semibold text-slate-600 mb-1">Паритет (Б / Р):</label>
+                    <input type="text" id="parity" placeholder="Беременность 1, роды 0" oninput="updateAll()"
+                        class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:border-medical-600 outline-none transition">
+                </div>
+                <div>
+                    <label id="lbl-duration" class="block text-xs font-semibold text-slate-600 mb-1">Длительность подъёма АД:</label>
+                    <input type="text" id="duration" placeholder="около 2 часов / с утра" oninput="updateAll()"
+                        class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:border-medical-600 outline-none transition">
+                </div>
+            </div>
+
+            <!-- Анамнез и факторы риска -->
+            <div>
+                <label id="lbl-history" class="block text-xs font-semibold text-slate-600 mb-1.5">Акушерский и соматический анамнез (факторы риска ПЭ):</label>
+                <div class="flex flex-wrap gap-2" id="group-history"></div>
+            </div>
+
+            <!-- Самостоятельный приём препаратов -->
+            <div>
+                <label id="lbl-selfmed" class="block text-xs font-semibold text-slate-600 mb-1.5">Принятые препараты до приезда СМП:</label>
+                <div class="flex flex-wrap gap-1.5 mb-2" id="group-selfmed-chips"></div>
+                <input type="text" id="selfMedInput" placeholder="Допегит 250 мг / препараты не принимала..." oninput="updateAll()"
+                    class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-medical-600 outline-none transition">
+            </div>
+        </section>
+
+        <!-- БЛОК 2: Гемодинамика и объективный статус -->
+        <section class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 space-y-4">
+            <div class="flex items-center justify-between gap-2">
+                <h2 id="s2-title" class="text-base sm:text-lg font-bold text-medical-600">2. Гемодинамика, неврологический и акушерский статус</h2>
+                <span id="bp-grade-badge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600">АД не введено</span>
+            </div>
+
+            <!-- САД, ДАД, ЧСС, SpO2 -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <div>
+                    <label id="lbl-sbp" class="block text-xs font-semibold text-slate-600 mb-1">САД (мм рт.ст.):</label>
+                    <input type="number" id="sbp" inputmode="numeric" placeholder="165" oninput="updateAll()"
+                        class="w-full rounded-xl border-2 border-medical-600/50 bg-medical-50/40 px-3 py-2.5 text-base font-extrabold text-medical-800 focus:bg-white focus:border-medical-600 outline-none transition">
+                </div>
+                <div>
+                    <label id="lbl-dbp" class="block text-xs font-semibold text-slate-600 mb-1">ДАД (мм рт.ст.):</label>
+                    <input type="number" id="dbp" inputmode="numeric" placeholder="110" oninput="updateAll()"
+                        class="w-full rounded-xl border-2 border-medical-600/50 bg-medical-50/40 px-3 py-2.5 text-base font-extrabold text-medical-800 focus:bg-white focus:border-medical-600 outline-none transition">
+                </div>
+                <div>
+                    <label id="lbl-hr" class="block text-xs font-semibold text-slate-600 mb-1">ЧСС (уд/мин):</label>
+                    <input type="number" id="hr" inputmode="numeric" placeholder="92" oninput="updateAll()"
+                        class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-semibold focus:border-medical-600 outline-none transition">
+                </div>
+                <div>
+                    <label id="lbl-spo2" class="block text-xs font-semibold text-slate-600 mb-1">SpO₂ (%):</label>
+                    <input type="number" id="spo2" inputmode="numeric" placeholder="98" oninput="updateAll()"
+                        class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-semibold focus:border-medical-600 outline-none transition">
+                </div>
+            </div>
+
+            <!-- Сознание и рефлексы (судорожная готовность) -->
+            <div>
+                <label id="lbl-neuro" class="block text-xs font-semibold text-slate-600 mb-1.5">Сознание и оценка судорожной готовности (рефлексы):</label>
+                <div class="flex flex-wrap gap-2" id="group-neuro"></div>
+            </div>
+
+            <!-- Отёки и диурез -->
+            <div>
+                <label id="lbl-edema" class="block text-xs font-semibold text-slate-600 mb-1.5">Выраженность отёков и диурез:</label>
+                <div class="flex flex-wrap gap-2" id="group-edema"></div>
+            </div>
+
+            <!-- Акушерский статус (матка, плод, выделения) -->
+            <div>
+                <label id="lbl-obstetric" class="block text-xs font-semibold text-slate-600 mb-1.5">Акушерский статус (тонус матки, шевеления/СБ плода, выделения):</label>
+                <div class="flex flex-wrap gap-2" id="group-obstetric"></div>
+            </div>
+        </section>
+
+        <!-- БЛОК 3: Критерии тяжёлой преэклампсии и эклампсии («Красные флаги») -->
+        <section class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 space-y-3.5">
+            <div>
+                <h2 id="s3-title" class="text-base sm:text-lg font-bold text-rose-700">3. Критерии тяжёлой преэклампсии / эклампсии («Красные флаги»)</h2>
+                <p id="s3-sub" class="text-xs text-slate-500 mt-0.5">Наличие любого признака (или АД ≥ 160/110) требует немедленной магнезиальной терапии и госпитализации в Перинатальный центр</p>
+            </div>
+            <div class="flex flex-wrap gap-2" id="group-redflags"></div>
+        </section>
+
+        <!-- БЛОК 4: Неотложная помощь СМП, динамика АД и маршрутизация -->
+        <section class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 space-y-4">
+            <h2 id="s4-title" class="text-base sm:text-lg font-bold text-medical-600">4. Терапия СМП, контроль АД и маршрутизация</h2>
+
+            <div>
+                <label id="lbl-therapy" class="block text-xs font-semibold text-slate-600 mb-1.5">Нажмите для добавления в карту (при тяжёлой ПЭ — нагрузочная доза MgSO₄ 4–5 г в/в!):</label>
+                <div class="flex flex-wrap gap-1.5 mb-2.5" id="group-therapy-chips"></div>
+                <textarea id="therapyInput" rows="3" placeholder="Укладка на левый бок, венозный доступ 18G. Sol. Magnesii sulfatis 25% — 16,0 ml (4 г) в/в медленно за 15 мин..." oninput="updateAll()"
+                    class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:border-medical-600 focus:ring-2 focus:ring-medical-600/20 outline-none transition resize-y"></textarea>
+            </div>
+
+            <!-- Контрольное АД после терапии -->
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 items-end">
+                <div>
+                    <label id="lbl-sbp-after" class="block text-xs font-semibold text-slate-600 mb-1">САД после помощи:</label>
+                    <input type="number" id="sbpAfter" inputmode="numeric" placeholder="145" oninput="updateAll()"
+                        class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-bold text-emerald-800 bg-emerald-50/40 focus:bg-white focus:border-medical-600 outline-none transition">
+                </div>
+                <div>
+                    <label id="lbl-dbp-after" class="block text-xs font-semibold text-slate-600 mb-1">ДАД после помощи:</label>
+                    <input type="number" id="dbpAfter" inputmode="numeric" placeholder="95" oninput="updateAll()"
+                        class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-bold text-emerald-800 bg-emerald-50/40 focus:bg-white focus:border-medical-600 outline-none transition">
+                </div>
+                <div class="col-span-2 sm:col-span-1">
+                    <div id="bp-drop-indicator" class="text-xs font-medium text-slate-500 bg-slate-100 rounded-xl px-3 py-2 border border-slate-200">
+                        Динамика АД: —
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div>
+                    <label id="lbl-outcome" class="block text-xs font-semibold text-slate-600 mb-1">Решение бригады:</label>
+                    <select id="outcomeSelect" onchange="updateAll()"
+                        class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm bg-white focus:border-medical-600 outline-none transition">
+                        <option value="hosp_opc">Экстренная госпитализация в Перинатальный центр (ОПЦ / III уровень)</option>
+                        <option value="hosp_mat">Госпитализация в родильный дом / акушерский стационар</option>
+                        <option value="refusal">Отказ от госпитализации (актив в ЖК / ПМСП и старшему врачу)</option>
+                    </select>
+                </div>
+                <div>
+                    <label id="lbl-dest" class="block text-xs font-semibold text-slate-600 mb-1">Стационар назначения:</label>
+                    <input type="text" id="destination" placeholder="Областной перинатальный центр (приёмный покой / ремзал)" oninput="updateAll()"
+                        class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-medical-600 outline-none transition">
+                </div>
+            </div>
+        </section>
+
+        <!-- БЛОК 5: СВЕТОФОР ТЯЖЕСТИ И ТАКТИКА БРИГАДЫ -->
+        <section id="traffic-light-box" class="rounded-2xl p-5 border-2 shadow-sm transition-colors duration-200 bg-red-50 border-red-500">
+            <div class="flex items-start gap-3">
+                <div id="tl-icon" class="w-10 h-10 rounded-xl bg-red-600 text-white flex items-center justify-center font-extrabold text-lg shrink-0">
+                    !
+                </div>
+                <div class="space-y-1.5 min-w-0 flex-1">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span id="tl-badge" class="text-xs font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-red-600 text-white"></span>
+                        <span id="tl-target-bp" class="text-xs font-bold text-slate-800 bg-white/90 px-2.5 py-0.5 rounded-lg border border-black/10"></span>
+                    </div>
+                    <h3 id="tl-title" class="text-base font-bold text-slate-900"></h3>
+                    <p id="tl-tactics" class="text-xs sm:text-sm text-slate-700 leading-relaxed"></p>
+                </div>
+            </div>
+        </section>
+
+        <!-- БЛОК 6: МОНОЛИТНЫЙ STATUS LOCALIS ДЛЯ КАРТЫ ВЫЗОВА -->
+        <section class="bg-medical-50 rounded-2xl p-5 border border-medical-600/25 shadow-sm">
+            <div class="flex items-center justify-between gap-2 mb-2.5">
+                <h3 id="s6-title" class="text-sm font-bold text-medical-700">Готовый текст для карты вызова (Status localis):</h3>
+                <button type="button" onclick="copyText('report-preview')" class="shrink-0 text-xs font-semibold text-medical-700 bg-white hover:bg-medical-100 px-3 py-1.5 rounded-lg border border-medical-600/30 transition flex items-center gap-1.5">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2"></path>
+                    </svg>
+                    <span id="btn-copy-small">Копировать</span>
+                </button>
+            </div>
+            <div id="report-preview" class="font-sans text-sm text-slate-800 leading-relaxed bg-white p-4 rounded-xl border border-slate-200/80 select-all"></div>
+        </section>
+
+        <!-- БЛОК 7: Доклад SBAR для дежурного акушера-гинеколога / ОПЦ -->
+        <section class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm">
+            <div class="flex items-center justify-between gap-2 mb-2.5">
+                <h3 id="s7-title" class="text-sm font-bold text-slate-800">Оповещение приёмного покоя / ремзала ОПЦ (SBAR):</h3>
+                <button type="button" onclick="copyText('sbar-preview')" class="shrink-0 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded-lg border border-slate-300 transition flex items-center gap-1.5">
+                    <span id="btn-copy-sbar">Копировать SBAR</span>
+                </button>
+            </div>
+            <div id="sbar-preview" class="font-mono text-xs sm:text-sm text-slate-700 leading-relaxed bg-slate-50 p-3.5 rounded-xl border border-slate-200 whitespace-pre-line select-all"></div>
+        </section>
+
+        <!-- БЛОК 8: Сертификационный знак учебного центра -->
+        <section id="cert-badge" class="flex items-center gap-4 bg-white rounded-2xl p-4 border border-medical-600/25 shadow-sm"></section>
+
+    </main>
+
+    <!-- Закреплённая нижняя панель -->
+    <div class="fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur-md border-t border-slate-200 p-3.5 z-20 shadow-lg">
+        <div class="max-w-3xl mx-auto">
+            <button type="button" onclick="copyText('report-preview')" class="w-full bg-medical-600 hover:bg-medical-700 active:scale-[0.99] text-white font-semibold py-3.5 px-6 rounded-xl shadow-md flex items-center justify-center gap-2 transition text-base">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"></path>
+                </svg>
+                <span id="btn-copy-main">Скопировать Status localis в карту</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Toast уведомление -->
+    <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-sm font-medium px-4 py-2.5 rounded-xl shadow-xl opacity-0 pointer-events-none transition-opacity duration-200 z-50 flex items-center gap-2">
+        <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path>
+        </svg>
+        <span id="toast-message">Скопировано в буфер обмена</span>
+    </div>
+
+    <script>
+        // ═══════════════════════════════════════════════════════════
+        // ЯЗЫК И СПРАВОЧНИКИ (RU / ҚАЗ)
+        // ═══════════════════════════════════════════════════════════
+        let lang = 'ru';
+        try {
+            if (localStorage.getItem('preeclampsia_smp_lang') === 'kz' || localStorage.getItem('smp_portal_lang') === 'kz') {
+                lang = 'kz';
+            }
+        } catch (e) {}
+
+        const K = (ru, kz) => lang === 'kz' ? kz : ru;
+
+        const OPTIONS = {
+            history: [
+                {
+                    id: 'postpartum',
+                    ru: 'Послеродовой период (до 6 недель после родов)',
+                    kz: 'Босанғаннан кейінгі кезең (босанғаннан кейін 6 аптаға дейін)',
+                    textRu: 'Находится в послеродовом периоде (послеродовая гипертензия / преэклампсия)',
+                    textKz: 'Босанғаннан кейінгі кезеңде (босанғаннан кейінгі гипертензия / преэклампсия)'
+                },
+                {
+                    id: 'chronic_htn',
+                    ru: 'Хроническая АГ до беременности / выявлена до 20 нед.',
+                    kz: 'Жүктілікке дейінгі созылмалы АГ / 20 аптаға дейін анықталған',
+                    textRu: 'в анамнезе хроническая артериальная гипертензия (до 20 недель беременности)',
+                    textKz: 'анамнезінде созылмалы артериялық гипертензия (жүктіліктің 20 аптасына дейін)'
+                },
+                {
+                    id: 'prev_pe',
+                    ru: 'Преэклампсия / эклампсия в предыдущую беременность',
+                    kz: 'Алдыңғы жүктіліктегі преэклампсия / эклампсия',
+                    textRu: 'в анамнезе преэклампсия при предыдущей беременности',
+                    textKz: 'анамнезінде алдыңғы жүктілік кезіндегі преэклампсия'
+                },
+                {
+                    id: 'multifetal',
+                    ru: 'Многоплодная беременность / ВРТ (ЭКО)',
+                    kz: 'Көпұрықты жүктілік / ҚРТ (ЭКҰ)',
+                    textRu: 'многоплодная беременность',
+                    textKz: 'көпұрықты жүктілік'
+                },
+                {
+                    id: 'kidney_dm',
+                    ru: 'Заболевания почек / гестационный СД',
+                    kz: 'Бүйрек аурулары / гестациялық ҚД',
+                    textRu: 'сопутствующая нефропатия / гестационный сахарный диабет',
+                    textKz: 'қосалқы нефропатия / гестациялық қант диабеті'
+                },
+                {
+                    id: 'irregular_rx',
+                    ru: 'Пропуск плановой гипотензивной терапии',
+                    kz: 'Жоспарлы гипотензивті емді өткізіп алу',
+                    textRu: 'отмечает нерегулярный приём плановой гипотензивной терапии',
+                    textKz: 'жоспарлы гипотензивті емді тұрақсыз қабылдайтынын айтады'
+                },
+                {
+                    id: 'first_htn',
+                    ru: 'Повышение АД во время данной беременности впервые',
+                    kz: 'Осы жүктілік кезінде ҚҚ алғаш рет көтерілуі',
+                    textRu: 'повышение АД во время настоящей беременности отмечает впервые',
+                    textKz: 'осы жүктілік кезінде ҚҚ көтерілуін алғаш рет байқап отыр'
+                }
+            ],
+            selfMedChips: [
+                { ru: 'Метилдопа (Допегит) 250 мг', kz: 'Метилдопа (Допегит) 250 мг' },
+                { ru: 'Метилдопа (Допегит) 500 мг', kz: 'Метилдопа (Допегит) 500 мг' },
+                { ru: 'Нифедипин 10 мг per os', kz: 'Нифедипин 10 мг per os' },
+                { ru: 'Препараты не принимала', kz: 'Дәрі-дәрмек қабылдамаған' }
+            ],
+            neuro: [
+                {
+                    id: 'clear_ok',
+                    ru: 'Сознание ясное (ШКГ 15 б.), сухожильные рефлексы в норме',
+                    kz: 'Есі анық (ГКШ 15 б.), сіңір рефлекстері қалыпты',
+                    textRu: 'Сознание ясное (ШКГ 15 баллов), адекватна, сухожильные рефлексы симметричные, не повышены',
+                    textKz: 'Есі анық (ГКШ 15 балл), адекватты, сіңір рефлекстері симметриялы, жоғарыламаған'
+                },
+                {
+                    id: 'hyperreflexia',
+                    ru: 'Гиперрефлексия (оживление коленных рефлексов / клонус стоп)',
+                    kz: 'Гиперрефлексия (тізе рефлекстерінің күшеюі / табан клонусы)',
+                    textRu: 'Отмечается повышение сухожильных рефлексов (гиперрефлексия, признак повышенной судорожной готовности)',
+                    textKz: 'Сіңір рефлекстерінің жоғарылауы (гиперрефлексия, тырысуға дайындық белгісі) байқалады',
+                    isDanger: true
+                },
+                {
+                    id: 'obtunded',
+                    ru: 'Оглушение / заторможенность / постиктальное состояние',
+                    kz: 'Есеңгіреу / тежелу / ұстамадан кейінгі күй',
+                    textRu: 'Сознание угнетено до уровня оглушения (заторможена, односложно отвечает на вопросы)',
+                    textKz: 'Есі есеңгіреу деңгейіне дейін тежелген (тежелген, сұрақтарға қысқа жауап береді)',
+                    isDanger: true
+                }
+            ],
+            edema: [
+                { id: 'edema_none', ru: 'Отёков нет', kz: 'Ісінулер жоқ', textRu: 'Видимых периферических отёков нет', textKz: 'Көрінетін перифериялық ісінулер жоқ' },
+                { id: 'edema_legs', ru: 'Умеренные отёки голеней и стоп', kz: 'Балтыр мен табанның орташа ісінуі', textRu: 'Отмечаются умеренные отёки нижних конечностей (голеней и стоп)', textKz: 'Аяқтың (балтыр мен табанның) орташа ісінуі байқалады' },
+                { id: 'edema_gen', ru: 'Генерализованные отёки (лицо, кисти, передняя брюшная стенка)', kz: 'Жайылған ісінулер (бет, қол басы, іштің алдыңғы қабырғасы)', textRu: 'Выраженные генерализованные отёки (пастозность лица, отёчность кистей, голеней и передней брюшной стенки)', isDanger: true },
+                { id: 'oliguria', ru: 'Снижение диуреза (олигурия со слов)', kz: 'Диурездің төмендеуі (сөзінен олигурия)', textRu: 'Отмечает значительное уменьшение количества мочи (олигурия)', isDanger: true },
+                { id: 'diuresis_ok', ru: 'Диурез не нарушен', kz: 'Диурез бұзылмаған', textRu: 'Диурез, со слов, сохранён', textKz: 'Сөзінен диурез сақталған' }
+            ],
+            obstetric: [
+                { id: 'uterus_norm', ru: 'Матка в нормотонусе, безболезненна', kz: 'Жатыр нормотонуста, ауырсынусыз', textRu: 'Матка соответствует сроку гестации, в нормотонусе, при пальпации безболезненна', textKz: 'Жатыр гестация мерзіміне сәйкес, нормотонуста, пальпацияда ауырсынусыз' },
+                { id: 'uterus_hyper', ru: 'Повышенный тонус / болезненность матки', kz: 'Жатыр тонусының жоғарылауы / ауырсынуы', textRu: 'Матка в повышенном тонусе, чувствительна/болезненна при пальпации', isDanger: true },
+                { id: 'fetal_ok', ru: 'Шевеления плода ощущает хорошо, СБ плода 120–160 уд/мин', kz: 'Ұрық қозғалысын жақсы сезеді, ұрық ЖСЖ 120–160 соққы/мин', textRu: 'Шевеления плода ощущает хорошо; сердцебиение плода ясное, ритмичное (120–160 уд/мин)', textKz: 'Ұрық қозғалысын жақсы сезеді; ұрықтың жүрек соғысы анық, ырғақты (120–160 соққы/мин)' },
+                { id: 'fetal_weak', ru: 'Ослабление / отсутствие шевелений плода', kz: 'Ұрық қозғалысының әлсіреуі / болмауы', textRu: 'Отмечает ослабление шевелений плода', isDanger: true },
+                { id: 'discharge_norm', ru: 'Патологических выделений из половых путей нет', kz: 'Жыныс жолдарынан патологиялық бөліністер жоқ', textRu: 'Выделения из половых путей слизистые/светлые, патологических (кровянистых) выделений нет', textKz: 'Жыныс жолдарынан патологиялық (қанды) бөліністер жоқ' },
+                { id: 'discharge_blood', ru: 'Кровянистые выделения / подтекание вод', kz: 'Қанды бөліністер / қағанақ суының ағуы', textRu: 'Отмечаются кровянистые выделения из половых путей', isDanger: true }
+            ],
+            redFlags: [
+                {
+                    id: 'headache',
+                    ru: 'Интенсивная головная боль (лобная/затылочная), не купирующаяся анальгетиками',
+                    kz: 'Анальгетиктермен басылмайтын қарқынды бас ауруы (маңдай/шүйде)',
+                    textRu: 'интенсивная распирающая головная боль (церебральный симптом тяжёлой преэклампсии)'
+                },
+                {
+                    id: 'vision',
+                    ru: 'Нарушение зрения («пелена», «мушки», вспышки, двоение)',
+                    kz: 'Көрудің бұзылуы («перде», «шіркейлер», жарқылдар, қосарлану)',
+                    textRu: 'зрительные расстройства (мелькание «мушек», пелена перед глазами)'
+                },
+                {
+                    id: 'epigastric_pain',
+                    ru: 'Боль в эпигастрии или правом подреберье (риск HELLP-синдрома)',
+                    kz: 'Эпигастрийдегі немесе оң қабырға астындағы ауырсыну (HELLP-синдром қаупі)',
+                    textRu: 'интенсивная боль в эпигастральной области и правом подреберье (признак поражения печени / риск HELLP-синдрома)'
+                },
+                {
+                    id: 'nausea_vomit',
+                    ru: 'Тошнота и/или рвота на фоне высокого АД',
+                    kz: 'Жоғары ҚҚ аясындағы жүрек айну және/немесе құсу',
+                    textRu: 'тошнота и рвота на фоне артериальной гипертензии'
+                },
+                {
+                    id: 'eclampsia',
+                    ru: 'Судорожный припадок (ЭКЛАМПСИЯ) или фибрилляция мышц лица',
+                    kz: 'Тырысу ұстамасы (ЭКЛАМПСИЯ) немесе бет бұлшықеттерінің дірілдеуі',
+                    textRu: 'генерализованный судорожный припадок (ЭКЛАМПСИЯ)'
+                },
+                {
+                    id: 'pulmonary_edema',
+                    ru: 'Одышка в покое, ортопноэ, влажные хрипы (отёк лёгких)',
+                    kz: 'Тыныштықтағы ентігу, ортопноэ, ылғалды сырылдар (өкпе ісінуі)',
+                    textRu: 'одышка и влажные хрипы в лёгких (острая левожелудочковая недостаточность / отёк лёгких)'
+                },
+                {
+                    id: 'abruption',
+                    ru: 'Подозрение на отслойку плаценты (гипертонус/боль в матке + кровь)',
+                    kz: 'Плацентаның ажырауына күдік (жатыр гипертонусы/ауырсыну + қан)',
+                    textRu: 'признаки преждевременной отслойки нормально расположенной плаценты (ПОНРП)'
+                }
+            ],
+            therapyChips: [
+                'Укладка на левый бок, физический и эмоциональный покой, катетеризация периферической вены 18G',
+                'Sol. Magnesii sulfatis 25% — 16,0 ml (4 г сухого вещества) + Sol. Natrii chloridi 0,9% — 100,0 ml в/в капельно за 15 мин (нагрузочная доза)',
+                'Sol. Magnesii sulfatis 25% — 20,0 ml (5 г сухого вещества) в/в медленно за 15–20 мин (нагрузочная доза)',
+                'Поддерживающая инфузия Sol. Magnesii sulfatis 25% — 4,0 ml/ч (1 г/ч) через инфузомат',
+                'Tab. Nifedipini 10 mg per os (не разжёвывая, под контролем АД)',
+                'Tab. Nifedipini 20 mg per os (не разжёвывая, под контролем АД)',
+                'Tab. Methyldopae 250–500 mg per os',
+                'Sol. Urapidili 12,5–25 mg в/в медленно под контролем АД',
+                'Оксигенотерапия увлажнённым O₂ 4–6 л/мин'
+            ]
+        };
+
+        // Состояние формы
+        let selected = {
+            history: new Set(['first_htn']),
+            neuro: 'clear_ok',
+            edema: new Set(['edema_legs', 'diuresis_ok']),
+            obstetric: new Set(['uterus_norm', 'fetal_ok', 'discharge_norm']),
+            redFlags: new Set()
+        };
+
+        // ═══════════════════════════════════════════════════════════
+        // ЯЗЫК И РЕНДЕРИНГ
+        // ═══════════════════════════════════════════════════════════
+        function setLang(l) {
+            lang = l;
+            try {
+                localStorage.setItem('preeclampsia_smp_lang', l);
+                localStorage.setItem('smp_portal_lang', l);
+            } catch (e) {}
+
+            updateLangUI();
+            renderAllGroups();
+            renderCert();
+            updateAll();
+        }
+
+        function updateLangUI() {
+            const cls = active => 'px-2.5 py-1.5 text-xs font-bold transition ' + (active ? 'bg-white text-medical-700' : 'text-white/85 hover:bg-white/10');
+            document.getElementById('btn-lang-ru').className = cls(lang === 'ru');
+            document.getElementById('btn-lang-kz').className = cls(lang === 'kz');
+
+            document.getElementById('hdr-title').textContent = K('Гипертензия при беременности / Преэклампсия', 'Жүктілік кезіндегі гипертензия / Преэклампсия');
+            document.getElementById('hdr-sub').textContent = K('Срок гестации, критерии тяжёлой ПЭ, магнезиальная терапия, Status localis и SBAR', 'Гестация мерзімі, ауыр ПЭ критерийлері, магнезиалды ем, Status localis және SBAR');
+            document.getElementById('btn-reset-text').textContent = K('Сброс', 'Тазалау');
+
+            document.getElementById('s1-title').textContent = K('1. Срок гестации и акушерский анамнез', '1. Гестация мерзімі және акушерлік анамнез');
+            document.getElementById('lbl-gest-weeks').textContent = K('Срок беременности (недель):', 'Жүктілік мерзімі (апта):');
+            document.getElementById('lbl-parity').textContent = K('Паритет (Б / Р):', 'Паритет (Ж / Б):');
+            document.getElementById('lbl-duration').textContent = K('Длительность подъёма АД:', 'ҚҚ көтерілу ұзақтығы:');
+            document.getElementById('lbl-history').textContent = K('Акушерский и соматический анамнез (факторы риска ПЭ):', 'Акушерлік және соматикалық анамнез (ПЭ қауіп факторлары):');
+            document.getElementById('lbl-selfmed').textContent = K('Принятые препараты до приезда СМП:', 'ЖМЖ келгенге дейін қабылданған дәрілер:');
+
+            document.getElementById('s2-title').textContent = K('2. Гемодинамика, неврологический и акушерский статус', '2. Гемодинамика, неврологиялық және акушерлік статус');
+            document.getElementById('lbl-sbp').textContent = K('САД (мм рт.ст.):', 'СҚҚ (сын.бағ.мм):');
+            document.getElementById('lbl-dbp').textContent = K('ДАД (мм рт.ст.):', 'ДҚҚ (сын.бағ.мм):');
+            document.getElementById('lbl-hr').textContent = K('ЧСС (уд/мин):', 'ЖСЖ (соққы/мин):');
+            document.getElementById('lbl-neuro').textContent = K('Сознание и оценка судорожной готовности (рефлексы):', 'Есі және тырысуға дайындықты бағалау (рефлекстер):');
+            document.getElementById('lbl-edema').textContent = K('Выраженность отёков и диурез:', 'Ісінулер айқындығы және диурез:');
+            document.getElementById('lbl-obstetric').textContent = K('Акушерский статус (тонус матки, шевеления/СБ плода, выделения):', 'Акушерлік статус (жатыр тонусы, ұрық қозғалысы/ЖСЖ, бөліністер):');
+
+            document.getElementById('s3-title').textContent = K('3. Критерии тяжёлой преэклампсии / эклампсии («Красные флаги»)', '3. Ауыр преэклампсия / эклампсия критерийлері («Қызыл жалаушалар»)');
+            document.getElementById('s3-sub').textContent = K('Наличие любого признака (или АД ≥ 160/110) требует немедленной магнезиальной терапии и госпитализации в Перинатальный центр', 'Кез келген белгінің болуы (немесе ҚҚ ≥ 160/110) дереу магнезиалды емді және Перинаталдық орталыққа жатқызуды талап етеді');
+
+            document.getElementById('s4-title').textContent = K('4. Терапия СМП, контроль АД и маршрутизация', '4. ЖМЖ емі, ҚҚ бақылау және бағыттау');
+            document.getElementById('lbl-therapy').textContent = K('Нажмите для добавления в карту (при тяжёлой ПЭ — нагрузочная доза MgSO₄ 4–5 г в/в!):', 'Картаға қосу үшін басыңыз (ауыр ПЭ кезінде — MgSO₄ 4–5 г в/і жүктеме дозасы!):');
+            document.getElementById('lbl-sbp-after').textContent = K('САД после помощи:', 'Көмектен кейінгі СҚҚ:');
+            document.getElementById('lbl-dbp-after').textContent = K('ДАД после помощи:', 'Көмектен кейінгі ДҚҚ:');
+            document.getElementById('lbl-outcome').textContent = K('Решение бригады:', 'Бригада шешімі:');
+            document.getElementById('lbl-dest').textContent = K('Стационар назначения:', 'Тағайындалған стационар:');
+
+            document.getElementById('s6-title').textContent = K('Готовый текст для карты вызова (Status localis):', 'Шақыру картасына дайын мәтін (Status localis):');
+            document.getElementById('btn-copy-small').textContent = K('Копировать', 'Көшіру');
+            document.getElementById('s7-title').textContent = K('Оповещение приёмного покоя / ремзала ОПЦ (SBAR):', 'ОПО қабылдау бөлімін / жансақтау залын хабардар ету (SBAR):');
+            document.getElementById('btn-copy-sbar').textContent = K('Копировать SBAR', 'SBAR көшіру');
+            document.getElementById('btn-copy-main').textContent = K('Скопировать Status localis в карту', 'Status localis-ті картаға көшіру');
+        }
+
+        function renderAllGroups() {
+            renderMultiGroup('group-history', OPTIONS.history, selected.history);
+
+            // Self-med chips
+            const selfMedBox = document.getElementById('group-selfmed-chips');
+            selfMedBox.innerHTML = '';
+            OPTIONS.selfMedChips.forEach(item => {
+                const label = K(item.ru, item.kz);
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 hover:bg-medical-50 text-slate-700 hover:text-medical-700 border border-slate-200 transition active:scale-95';
+                btn.textContent = `+ ${label}`;
+                btn.onclick = () => {
+                    const inp = document.getElementById('selfMedInput');
+                    const cur = inp.value.trim();
+                    inp.value = cur ? `${cur}, ${label}` : label;
+                    updateAll();
+                };
+                selfMedBox.appendChild(btn);
+            });
+
+            // Neuro single-select
+            renderSingleGroup('group-neuro', OPTIONS.neuro, selected.neuro, val => {
+                selected.neuro = val;
+                renderAllGroups();
+                updateAll();
+            });
+
+            // Edema & Obstetric with smart conflict handling
+            renderSmartMultiGroup('group-edema', OPTIONS.edema, selected.edema, [
+                ['edema_none', 'edema_legs'],
+                ['edema_none', 'edema_gen'],
+                ['edema_legs', 'edema_gen'],
+                ['oliguria', 'diuresis_ok']
+            ]);
+
+            renderSmartMultiGroup('group-obstetric', OPTIONS.obstetric, selected.obstetric, [
+                ['uterus_norm', 'uterus_hyper'],
+                ['fetal_ok', 'fetal_weak'],
+                ['discharge_norm', 'discharge_blood']
+            ]);
+
+            // Red flags
+            const rfBox = document.getElementById('group-redflags');
+            rfBox.innerHTML = '';
+            OPTIONS.redFlags.forEach(opt => {
+                const active = selected.redFlags.has(opt.id);
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium border transition cursor-pointer select-none active:scale-95 text-left ' +
+                    (active
+                        ? 'bg-red-100 text-red-900 border-red-500 shadow-sm'
+                        : 'bg-white text-slate-700 border-slate-300 hover:bg-red-50/50 hover:border-red-300');
+                btn.innerHTML = `${active ? checkIconSvg() : ''}<span class="text-rose-600 font-bold">!</span><span>${K(opt.ru, opt.kz)}</span>`;
+                btn.onclick = () => {
+                    if (active) selected.redFlags.delete(opt.id);
+                    else selected.redFlags.add(opt.id);
+                    renderAllGroups();
+                    updateAll();
+                };
+                rfBox.appendChild(btn);
+            });
+
+            // Therapy chips
+            const thBox = document.getElementById('group-therapy-chips');
+            thBox.innerHTML = '';
+            OPTIONS.therapyChips.forEach(drug => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'px-2.5 py-1 rounded-lg text-xs font-medium bg-medical-50/80 hover:bg-medical-100 text-medical-800 border border-medical-600/20 transition active:scale-95 text-left';
+                btn.textContent = `+ ${drug}`;
+                btn.onclick = () => {
+                    const ta = document.getElementById('therapyInput');
+                    const cur = ta.value.trim();
+                    if (!cur) ta.value = drug;
+                    else if (!cur.includes(drug)) ta.value = `${cur}; ${drug}`;
+                    updateAll();
+                };
+                thBox.appendChild(btn);
+            });
+        }
+
+        function renderSingleGroup(containerId, items, activeId, onSelect) {
+            const box = document.getElementById(containerId);
+            box.innerHTML = '';
+            items.forEach(opt => {
+                const active = opt.id === activeId;
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                let cls = 'inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium border transition cursor-pointer select-none active:scale-95 text-left ';
+                if (active) {
+                    cls += opt.isDanger
+                        ? 'bg-red-100 text-red-900 border-red-500 shadow-sm'
+                        : 'bg-medical-100 text-medical-800 border-medical-600 shadow-sm';
+                } else {
+                    cls += 'bg-white text-slate-600 border-slate-300 hover:bg-slate-50';
+                }
+                btn.className = cls;
+                btn.innerHTML = `${active ? checkIconSvg() : ''}<span>${K(opt.ru, opt.kz)}</span>`;
+                btn.onclick = () => onSelect(opt.id);
+                box.appendChild(btn);
+            });
+        }
+
+        function renderMultiGroup(containerId, items, activeSet) {
+            const box = document.getElementById(containerId);
+            box.innerHTML = '';
+            items.forEach(opt => {
+                const active = activeSet.has(opt.id);
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium border transition cursor-pointer select-none active:scale-95 text-left ' +
+                    (active ? 'bg-medical-100 text-medical-800 border-medical-600 shadow-sm' : 'bg-white text-slate-600 border-slate-300 hover:bg-slate-50');
+                btn.innerHTML = `${active ? checkIconSvg() : ''}<span>${K(opt.ru, opt.kz)}</span>`;
+                btn.onclick = () => {
+                    if (active) activeSet.delete(opt.id);
+                    else activeSet.add(opt.id);
+                    renderAllGroups();
+                    updateAll();
+                };
+                box.appendChild(btn);
+            });
+        }
+
+        function renderSmartMultiGroup(containerId, items, activeSet, conflictPairs) {
+            const box = document.getElementById(containerId);
+            box.innerHTML = '';
+            items.forEach(opt => {
+                const active = activeSet.has(opt.id);
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                let cls = 'inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium border transition cursor-pointer select-none active:scale-95 text-left ';
+                if (active) {
+                    cls += opt.isDanger
+                        ? 'bg-red-100 text-red-900 border-red-500 shadow-sm'
+                        : 'bg-medical-100 text-medical-800 border-medical-600 shadow-sm';
+                } else {
+                    cls += 'bg-white text-slate-600 border-slate-300 hover:bg-slate-50';
+                }
+                btn.className = cls;
+                btn.innerHTML = `${active ? checkIconSvg() : ''}<span>${K(opt.ru, opt.kz)}</span>`;
+                btn.onclick = () => {
+                    if (active) {
+                        activeSet.delete(opt.id);
+                    } else {
+                        conflictPairs.forEach(pair => {
+                            if (pair.includes(opt.id)) {
+                                pair.forEach(conflictId => {
+                                    if (conflictId !== opt.id) activeSet.delete(conflictId);
+                                });
+                            }
+                        });
+                        activeSet.add(opt.id);
+                    }
+                    renderAllGroups();
+                    updateAll();
+                };
+                box.appendChild(btn);
+            });
+        }
+
+        // ═══════════════════════════════════════════════════════════
+        // КЛИНИЧЕСКАЯ ОЦЕНКА ПРЕЭКЛАМПСИИ, СВЕТОФОР, STATUS LOCALIS И SBAR
+        // ═══════════════════════════════════════════════════════════
+        function updateAll() {
+            const weeks = parseInt(document.getElementById('gestWeeks').value, 10);
+            const sbp = parseInt(document.getElementById('sbp').value, 10);
+            const dbp = parseInt(document.getElementById('dbp').value, 10);
+            const hr = parseInt(document.getElementById('hr').value, 10);
+            const spo2 = parseInt(document.getElementById('spo2').value, 10);
+            const sbpAfter = parseInt(document.getElementById('sbpAfter').value, 10);
+            const dbpAfter = parseInt(document.getElementById('dbpAfter').value, 10);
+
+            const hasBp = !isNaN(sbp) && !isNaN(dbp);
+            const isPostpartum = selected.history.has('postpartum');
+
+            // 1. Бейдж срока гестации
+            const gestBadge = document.getElementById('gest-badge');
+            if (isPostpartum) {
+                gestBadge.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-purple-100 text-purple-800 border border-purple-300';
+                gestBadge.textContent = K('Послеродовой период (O14 / O15)', 'Босанғаннан кейінгі кезең (O14 / O15)');
+            } else if (isNaN(weeks)) {
+                gestBadge.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600';
+                gestBadge.textContent = K('Срок не указан', 'Мерзімі көрсетілмеген');
+            } else if (weeks < 20) {
+                gestBadge.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-800 border border-sky-300';
+                gestBadge.textContent = K(`${weeks} нед. — Хроническая АГ (< 20 нед.)`, `${weeks} апта — Созылмалы АГ (< 20 апта)`);
+            } else if (weeks < 34) {
+                gestBadge.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-800 border border-rose-300';
+                gestBadge.textContent = K(`${weeks} нед. — Ранняя преэклампсия (< 34 нед.)`, `${weeks} апта — Ерте преэклампсия (< 34 апта)`);
+            } else if (weeks < 37) {
+                gestBadge.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300';
+                gestBadge.textContent = K(`${weeks} нед. — Поздняя преэклампсия (34–36 нед.)`, `${weeks} апта — Кеш преэклампсия (34–36 апта)`);
+            } else {
+                gestBadge.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300';
+                gestBadge.textContent = K(`${weeks} нед. — Доношенный срок`, `${weeks} апта — Жетілген мерзім`);
+            }
+
+            // 2. Классификация АД у беременной
+            const isSevereBp = hasBp && (sbp >= 160 || dbp >= 110);
+            const isModerateBp = hasBp && !isSevereBp && (sbp >= 140 || dbp >= 90);
+
+            const bpBadge = document.getElementById('bp-grade-badge');
+            if (!hasBp) {
+                bpBadge.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600';
+                bpBadge.textContent = K('АД не введено', 'ҚҚ енгізілмеген');
+            } else if (isSevereBp) {
+                bpBadge.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-red-600 text-white';
+                bpBadge.textContent = K(`АД ${sbp}/${dbp} — ТЯЖЁЛАЯ АГ (≥160/110)`, `ҚҚ ${sbp}/${dbp} — АУЫР АГ (≥160/110)`);
+            } else if (isModerateBp) {
+                bpBadge.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300';
+                bpBadge.textContent = K(`АД ${sbp}/${dbp} — Умеренная АГ (≥140/90)`, `ҚҚ ${sbp}/${dbp} — Орташа АГ (≥140/90)`);
+            } else {
+                bpBadge.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300';
+                bpBadge.textContent = K(`АД ${sbp}/${dbp} — Нормотензия`, `ҚҚ ${sbp}/${dbp} — Нормотензия`);
+            }
+
+            // 3. Индикатор снижения АД (риск маточно-плацентарной гипоперфузии при резком падении!)
+            const dropEl = document.getElementById('bp-drop-indicator');
+            if (hasBp && !isNaN(sbpAfter) && !isNaN(dbpAfter)) {
+                if (sbpAfter < 130 || dbpAfter < 80) {
+                    dropEl.className = 'text-xs font-bold text-red-800 bg-red-100 rounded-xl px-3 py-2 border border-red-300';
+                    dropEl.textContent = K(`⚠ АД ${sbpAfter}/${dbpAfter} (<130/80 — риск гипоперфузии плаценты!)`, `⚠ ҚҚ ${sbpAfter}/${dbpAfter} (<130/80 — плацента гипоперфузиясы қаупі!)`);
+                } else {
+                    dropEl.className = 'text-xs font-bold text-emerald-800 bg-emerald-100 rounded-xl px-3 py-2 border border-emerald-300';
+                    dropEl.textContent = K(`✓ АД после помощи: ${sbpAfter}/${dbpAfter} мм рт.ст.`, `✓ Көмектен кейінгі ҚҚ: ${sbpAfter}/${dbpAfter} сын.бағ.мм`);
+                }
+            } else {
+                dropEl.className = 'text-xs font-medium text-slate-500 bg-slate-100 rounded-xl px-3 py-2 border border-slate-200';
+                dropEl.textContent = K('Динамика АД: —', 'ҚҚ динамикасы: —');
+            }
+
+            // 4. Светофор тяжести и тактики
+            const hasEclampsia = selected.redFlags.has('eclampsia');
+            const hasSevereSymptoms =
+                selected.redFlags.size > 0 ||
+                isSevereBp ||
+                selected.neuro !== 'clear_ok' ||
+                selected.obstetric.has('uterus_hyper') ||
+                selected.obstetric.has('discharge_blood');
+
+            const tlBox = document.getElementById('traffic-light-box');
+            const tlIcon = document.getElementById('tl-icon');
+            const tlBadge = document.getElementById('tl-badge');
+            const tlTarget = document.getElementById('tl-target-bp');
+            const tlTitle = document.getElementById('tl-title');
+            const tlTactics = document.getElementById('tl-tactics');
+
+            tlTarget.textContent = K('Целевой коридор АД: САД 140–150 / ДАД 90–100 мм рт.ст. (НЕ ниже 130/80!)', 'Мақсатты ҚҚ дәлізі: СҚҚ 140–150 / ДҚҚ 90–100 сын.бағ.мм (130/80-нен төмен ЕМЕС!)');
+
+            if (hasSevereSymptoms) {
+                tlBox.className = 'rounded-2xl p-5 border-2 shadow-sm transition-colors duration-200 bg-red-50 border-red-500';
+                tlIcon.className = 'w-10 h-10 rounded-xl bg-red-600 text-white flex items-center justify-center font-extrabold text-lg shrink-0';
+                tlIcon.textContent = '!';
+                tlBadge.className = 'text-xs font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-red-600 text-white';
+                tlBadge.textContent = hasEclampsia
+                    ? K('КРАСНЫЙ — ЭКЛАМПСИЯ (O15) / КРИТИЧЕСКОЕ СОСТОЯНИЕ', 'ҚЫЗЫЛ — ЭКЛАМПСИЯ (O15) / КРИТИКАЛЫҚ ЖАҒДАЙ')
+                    : K('КРАСНЫЙ — ТЯЖЁЛАЯ ПРЕЭКЛАМПСИЯ (O14.1)', 'ҚЫЗЫЛ — АУЫР ПРЕЭКЛАМПСИЯ (O14.1)');
+                tlTitle.textContent = K('Немедленная магнезиальная терапия + экстренная госпитализация в Перинатальный центр (ОПЦ)', 'Дереу магнезиалды ем + Перинаталдық орталыққа (ОПО) шұғыл госпитализация');
+                tlTactics.textContent = K(
+                    'Тактика: уложить пациентку на левый бок, обеспечить венозный доступ 18G и оксигенотерапию. Ввести нагрузочную дозу магния сульфата 25% — 16–20 мл (4–5 г сухого вещества) в/в медленно за 10–15 мин, затем поддерживающую инфузию 1 г/ч через инфузомат. При АД ≥ 160/110 — нифедипин 10–20 мг per os (не разжёвывая) или урапидил в/в медленно до целевого АД 140–150/90–100. Оповестить ремзал ОПЦ по SBAR.',
+                    'Тактикасы: науқасты сол қырына жатқызу, 18G веналық қолжетімділік және оксигенотерапияны қамтамасыз ету. Магний сульфаты 25% — 16–20 мл (4–5 г құрғақ зат) жүктеме дозасын 10–15 мин ішінде в/і баяу енгізу, содан кейін инфузомат арқылы 1 г/сағ демеуші инфузия. ҚҚ ≥ 160/110 болғанда — нифедипин 10–20 мг per os. ОПО жансақтау залын SBAR бойынша хабардар ету.'
+                );
+            } else if (isModerateBp) {
+                tlBox.className = 'rounded-2xl p-5 border-2 shadow-sm transition-colors duration-200 bg-amber-50 border-amber-500';
+                tlIcon.className = 'w-10 h-10 rounded-xl bg-amber-500 text-white flex items-center justify-center font-extrabold text-lg shrink-0';
+                tlIcon.textContent = '⚠';
+                tlBadge.className = 'text-xs font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-amber-600 text-white';
+                tlBadge.textContent = K('ЖЁЛТЫЙ — УМЕРЕННАЯ ПРЕЭКЛАМПСИЯ / ГЕСТАЦИОННАЯ АГ (O13 / O14.0)', 'САРЫ — ОРТАША ПРЕЭКЛАМПСИЯ / ГЕСТАЦИЯЛЫҚ АГ (O13 / O14.0)');
+                tlTitle.textContent = K('Мягкая коррекция АД и обязательная госпитализация в акушерский стационар', 'ҚҚ жұмсақ түзету және акушерлік стационарға міндетті госпитализация');
+                tlTactics.textContent = K(
+                    'Тактика: уложить на левый бок, дать метилдопу 250–500 мг или нифедипин 10 мг per os. Каждая беременная с АД ≥ 140/90 мм рт.ст. подлежит госпитализации в родильный дом / ОПЦ для исключения протеинурии, тромбоцитопении, цитолиза и страдания плода. Не оставлять на дому!',
+                    'Тактикасы: сол қырына жатқызу, метилдопа 250–500 мг немесе нифедипин 10 мг per os беру. ҚҚ ≥ 140/90 сын.бағ.мм болатын әрбір жүкті әйел протеинурияны, тромбоцитопенияны және ұрықтың қиналуын жоққа шығару үшін перзентханаға / ОПО-ға госпитализацияға жатады. Үйде қалдыруға болмайды!'
+                );
+            } else {
+                tlBox.className = 'rounded-2xl p-5 border-2 shadow-sm transition-colors duration-200 bg-emerald-50 border-emerald-500/60';
+                tlIcon.className = 'w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-extrabold text-lg shrink-0';
+                tlIcon.textContent = '✓';
+                tlBadge.className = 'text-xs font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-600 text-white';
+                tlBadge.textContent = K('ЗЕЛЁНЫЙ — НОРМОТЕНЗИЯ БЕЗ ПРИЗНАКОВ ПРЕЭКЛАМПСИИ', 'ЖАСЫЛ — ПРЕЭКЛАМПСИЯ БЕЛГІЛЕРІ ЖОҚ НОРМОТЕНЗИЯ');
+                tlTitle.textContent = K('Жизнеугрожающих состояний и гипертензии на момент осмотра нет', 'Қарау сәтінде өмірге қауіп төндіретін жағдайлар мен гипертензия жоқ');
+                tlTactics.textContent = K(
+                    'Тактика: контроль АД на обеих руках после 5–10 минут покоя в положении сидя/на левом боку, оценка шевелений плода. Рекомендации по ведению дневника АД, контролю белка в моче и наблюдению в женской консультации / передача актива в ПМСП.',
+                    'Тактикасы: отырған / сол қырында жатқан қалыпта 5–10 минут тыныштықтан кейін екі қолдағы ҚҚ бақылау, ұрық қозғалысын бағалау. ҚҚ күнделігін жүргізу, зәрдегі ақуызды бақылау және әйелдер консультациясында қаралу / МСАК-қа актив беру.'
+                );
+            }
+
+            buildReports({ weeks, sbp, dbp, hr, spo2, sbpAfter, dbpAfter, hasBp, isPostpartum, hasSevereSymptoms, hasEclampsia });
+        }
+
+        function buildReports({ weeks, sbp, dbp, hr, spo2, sbpAfter, dbpAfter, hasBp, isPostpartum, hasSevereSymptoms, hasEclampsia }) {
+            const parts = [];
+            const parity = document.getElementById('parity').value.trim();
+            const dur = document.getElementById('duration').value.trim();
+            const selfMed = document.getElementById('selfMedInput').value.trim();
+
+            // Срок и паритет
+            let intro = K('Осмотр беременной', 'Жүкті әйелді қарау');
+            if (isPostpartum) {
+                intro = K('Осмотр родильницы (послеродовой период)', 'Босанған әйелді қарау (босанғаннан кейінгі кезең)');
+            } else if (!isNaN(weeks)) {
+                intro += K(` в сроке гестации ${weeks} недель`, ` гестация мерзімі ${weeks} апта`);
+            }
+            if (parity) intro += ` (${parity})`;
+            intro += '.';
+            parts.push(intro);
+
+            // Жалобы и красные флаги
+            const rfList = OPTIONS.redFlags.filter(r => selected.redFlags.has(r.id)).map(r => r.textRu);
+            if (rfList.length > 0) {
+                let comp = K(
+                    `При осмотре предъявляет жалобы / выявлены угрожающие симптомы: ${rfList.join(', ')}`,
+                    `Қарау кезінде шағымдары / қауіпті симптомдар анықталды: ${rfList.join(', ')}`
+                );
+                if (dur) comp += K(` (на фоне подъёма АД в течение ${dur})`, ` (${dur} бойы ҚҚ көтерілуі аясында)`);
+                comp += '.';
+                parts.push(comp);
+            } else {
+                let comp = K(
+                    'При осмотре предъявляет жалобы на подъём АД, умеренную общую слабость',
+                    'Қарау кезінде ҚҚ көтерілуіне, орташа жалпы әлсіздікке шағымданады'
+                );
+                if (dur) comp += K(` в течение ${dur}`, ` ${dur} бойы`);
+                comp += K(
+                    '; головную боль, нарушение зрения, боль в эпигастрии и правом подреберье отрицает.',
+                    '; бас ауруын, көрудің бұзылуын, эпигастрий мен оң қабырға астындағы ауырсынуды жоққа шығарады.'
+                );
+                parts.push(comp);
+            }
+
+            // Анамнез и самолечение
+            const histList = OPTIONS.history.filter(h => selected.history.has(h.id)).map(h => K(h.textRu, h.textKz));
+            if (histList.length > 0) {
+                parts.push(`${histList.join('; ')}.`);
+            }
+            if (selfMed) {
+                parts.push(K(`До приезда бригады СМП: ${selfMed}.`, `ЖМЖ бригадасы келгенге дейін: ${selfMed}.`));
+            }
+
+            // Сознание, рефлексы, отёки
+            const neuroObj = OPTIONS.neuro.find(n => n.id === selected.neuro);
+            if (neuroObj) parts.push(`${K(neuroObj.textRu, neuroObj.textKz)}.`);
+
+            const edemaList = OPTIONS.edema.filter(e => selected.edema.has(e.id)).map(e => e.textRu);
+            if (edemaList.length > 0) parts.push(`${edemaList.join('. ')}.`);
+
+            // Гемодинамика
+            const vitals = [];
+            if (hasBp) vitals.push(`АД ${sbp}/${dbp} мм рт.ст.`);
+            if (!isNaN(hr)) vitals.push(`ЧСС ${hr} уд/мин`);
+            if (!isNaN(spo2)) vitals.push(`SpO₂ ${spo2}%`);
+            if (vitals.length > 0) {
+                parts.push(K(`Гемодинамика при осмотре: ${vitals.join(', ')}.`, `Қарау кезіндегі гемодинамика: ${vitals.join(', ')}.`));
+            }
+
+            // Акушерский статус
+            if (!isPostpartum) {
+                const obList = OPTIONS.obstetric.filter(o => selected.obstetric.has(o.id)).map(o => o.textRu);
+                if (obList.length > 0) {
+                    parts.push(K(`Акушерский статус: ${obList.join('. ')}.`, `Акушерлік статус: ${obList.join('. ')}.`));
+                }
+            }
+
+            // Помощь и динамика
+            const therapy = document.getElementById('therapyInput').value.trim();
+            if (therapy) {
+                parts.push(K(`Оказана неотложная помощь: ${therapy}.`, `Көрсетілген шұғыл көмек: ${therapy}.`));
+            }
+            if (!isNaN(sbpAfter) && !isNaN(dbpAfter)) {
+                parts.push(K(
+                    `В динамике через 15–20 минут АД стабилизировалось на уровне ${sbpAfter}/${dbpAfter} мм рт.ст., судорог не отмечалось.`,
+                    `Динамикада 15–20 минуттан кейін ҚҚ ${sbpAfter}/${dbpAfter} сын.бағ.мм деңгейінде тұрақтанды, тырысулар байқалмады.`
+                ));
+            }
+
+            const outcome = document.getElementById('outcomeSelect').value;
+            const dest = document.getElementById('destination').value.trim();
+            const outMap = {
+                hosp_opc: K(
+                    `Пациентка транспортирована на носилках в положении на левом боку в Перинатальный центр III уровня${dest ? ' (' + dest + ')' : ''}.`,
+                    `Науқас сол қырына жатқызылған қалыпта зембілде III деңгейлі Перинаталдық орталыққа${dest ? ' (' + dest + ')' : ''} тасымалданды.`
+                ),
+                hosp_mat: K(
+                    `Пациентка транспортирована в акушерский стационар${dest ? ' (' + dest + ')' : ''}.`,
+                    `Науқас акушерлік стационарға${dest ? ' (' + dest + ')' : ''} тасымалданды.`
+                ),
+                refusal: K(
+                    'От предложенной госпитализации пациентка категорически отказалась; разъяснены угрожающие жизни матери и плода риски (эклампсия, инсульт, отслойка плаценты, антенатальная гибель плода), оформлен письменный отказ, передан актив в женскую консультацию и доложено старшему врачу смены.',
+                    'Ұсынылған госпитализациядан науқас үзілді-кесілді бас тартты; ана мен ұрық өміріне қауіп төндіретін асқынулар түсіндірілді, жазбаша бас тарту ресімделді, әйелдер консультациясына актив берілді.'
+                )
+            };
+            if (outMap[outcome]) parts.push(outMap[outcome]);
+
+            document.getElementById('report-preview').textContent = parts.join(' ');
+
+            // SBAR
+            const diagSummary = hasEclampsia
+                ? 'Эклампсия (O15)'
+                : hasSevereSymptoms
+                    ? 'Тяжёлая преэклампсия (O14.1)'
+                    : 'Умеренная преэклампсия / гестационная АГ (O14.0)';
+
+            const sbarLines = [
+                `S (Ситуация): Бригада СМП доставляет ${isPostpartum ? 'родильницу' : 'беременную'} (${!isNaN(weeks) ? weeks + ' нед.' : 'срок уточняется'}) с диагнозом: ${diagSummary}.`,
+                `B (Анамнез): ${parity || 'Паритет уточняется'}. ${histList.join('; ') || 'Анамнез без особенностей'}.`,
+                `A (Оценка): АД исходное ${hasBp ? sbp + '/' + dbp : '—'} мм рт.ст. (после помощи ${!isNaN(sbpAfter) && !isNaN(dbpAfter) ? sbpAfter + '/' + dbpAfter : '—'}), ЧСС ${!isNaN(hr) ? hr : '—'} уд/мин. Угрожающие симптомы: ${rfList.length > 0 ? rfList.join(', ') : 'отсутствуют'}.`,
+                `R (Помощь/Запрос): ${therapy || 'Венозный доступ, укладка на левый бок'}. Просим подготовить реанимационный зал / мультидисциплинарную бригаду ОПЦ.`
+            ];
+            document.getElementById('sbar-preview').textContent = sbarLines.join('\n');
+        }
+
+        // ═══════════════════════════════════════════════════════════
+        // СЕРТИФИКАЦИОННЫЙ ЗНАК (КГП «ОССМП» УЗКО)
+        // ═══════════════════════════════════════════════════════════
+        const CERT_ORG = 'КГП «ОССМП» УЗКО';
+        function renderCert() {
+            const c = '#006684', c2 = '#005068', bg = '#f0f7fa';
+            const ring = K('УЧЕБНО-СИМУЛЯЦИОННЫЙ ЦЕНТР', 'ОҚУ-СИМУЛЯЦИЯЛЫҚ ОРТАЛЫҒЫ');
+            const uid = 'cs' + Math.random().toString(36).slice(2, 7);
+            const svg = `<svg width="78" height="78" viewBox="0 0 120 120" role="img" style="flex-shrink:0">
+              <defs>
+                <path id="${uid}t" d="M19.9,80.43 A45,45 0 1,1 100.1,80.43" />
+                <path id="${uid}b" d="M19.32,86.41 A48.5,48.5 0 0,0 100.68,86.41" />
+              </defs>
+              <circle cx="60" cy="60" r="58" fill="${bg}" stroke="${c}" stroke-width="2.5"/>
+              <circle cx="60" cy="60" r="37" fill="none" stroke="${c}" stroke-width="1.2"/>
+              <circle cx="60" cy="60" r="54" fill="none" stroke="${c}" stroke-width="0.8" stroke-dasharray="2 2.2"/>
+              <text font-family="Inter, Arial, sans-serif" font-size="${lang === 'kz' ? 8 : 7.6}" font-weight="700" fill="${c2}" letter-spacing="0.5">
+                <textPath href="#${uid}t" startOffset="50%" text-anchor="middle">${ring}</textPath>
+              </text>
+              <text font-family="Inter, Arial, sans-serif" font-size="8.6" font-weight="800" fill="${c2}" letter-spacing="0.6">
+                <textPath href="#${uid}b" startOffset="50%" text-anchor="middle">${CERT_ORG}</textPath>
+              </text>
+              <path d="M53 40 h14 v13 h13 v14 h-13 v13 h-14 v-13 h-13 v-14 h13 z" fill="${c}" opacity="0.92"/>
+              <path d="M51 60 l6 6 l12 -13" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+              <text x="60" y="91" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="8" font-weight="800" fill="${c2}" letter-spacing="1">${K('СМП', 'ЖМЖ')}</text>
+            </svg>`;
+
+            document.getElementById('cert-badge').innerHTML = `${svg}
+              <div class="min-w-0">
+                <div class="text-[11px] font-semibold text-medical-600 tracking-wide">${K('Сертифицировано', 'Сертификатталған')}</div>
+                <div class="text-sm sm:text-base font-bold text-slate-800 leading-snug">${K('Учебно-симуляционный центр', 'Оқу-симуляциялық орталығы')}<br>${CERT_ORG}</div>
+                <div class="text-xs text-slate-500 mt-0.5">${K('Шаблон карты вызова СМП: Преэклампсия / Эклампсия', 'ЖМЖ шақыру картасының үлгісі: Преэклампсия / Эклампсия')}</div>
+              </div>`;
+        }
+
+        // ═══════════════════════════════════════════════════════════
+        // КОПИРОВАНИЕ И СБРОС
+        // ═══════════════════════════════════════════════════════════
+        function copyText(elementId) {
+            const text = document.getElementById(elementId).textContent;
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+                document.execCommand('copy');
+                showToast(K('Скопировано в буфер обмена', 'Алмасу буферіне көшірілді'));
+            } catch (e) {
+                showToast(K('Не удалось скопировать текст', 'Мәтінді көшіру мүмкін болмады'));
+            }
+            document.body.removeChild(ta);
+        }
+
+        function resetForm() {
+            ['gestWeeks', 'parity', 'duration', 'selfMedInput', 'sbp', 'dbp', 'hr', 'spo2', 'therapyInput', 'sbpAfter', 'dbpAfter', 'destination'].forEach(id => {
+                document.getElementById(id).value = '';
+            });
+            document.getElementById('outcomeSelect').value = 'hosp_opc';
+            selected = {
+                history: new Set(['first_htn']),
+                neuro: 'clear_ok',
+                edema: new Set(['edema_legs', 'diuresis_ok']),
+                obstetric: new Set(['uterus_norm', 'fetal_ok', 'discharge_norm']),
+                redFlags: new Set()
+            };
+            renderAllGroups();
+            updateAll();
+            showToast(K('Форма сброшена', 'Пішін тазартылды'));
+        }
+
+        function checkIconSvg() {
+            return `<svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg>`;
+        }
+
+        let toastTimer;
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-message').textContent = msg;
+            toast.classList.remove('opacity-0');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => toast.classList.add('opacity-0'), 2300);
+        }
+
+        // Инициализация
+        updateLangUI();
+        renderAllGroups();
+        renderCert();
+        updateAll();
+    </script>
+</body>
+</html>

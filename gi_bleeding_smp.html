@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Желудочно-кишечное кровотечение (ЖКК) — Карта вызова СМП</title>
+    <!-- Подключение Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Шрифт Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: {
+                        medical: {
+                            50: '#f0f7fa',
+                            100: '#d9ecf4',
+                            600: '#006684',
+                            700: '#005068',
+                            800: '#003c4e',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        input[type='number']::-webkit-inner-spin-button,
+        input[type='number']::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type='number'] {
+            -moz-appearance: textfield;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased pb-28">
+
+    <!-- 1. Верхняя шапка -->
+    <header class="bg-medical-600 text-white sticky top-0 z-20 shadow-md">
+        <div class="max-w-3xl mx-auto px-4 py-3.5 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-8 h-8 rounded-xl bg-white/15 flex items-center justify-center shrink-0">
+                    <svg class="w-5 h-5 text-rose-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 3c-3.5 4.8-6 8.2-6 11.5a6 6 0 0012 0C18 11.2 15.5 7.8 12 3z"></path>
+                    </svg>
+                </div>
+                <div class="min-w-0">
+                    <h1 id="hdr-title" class="text-base sm:text-lg font-bold tracking-tight leading-tight truncate">Желудочно-кишечное кровотечение (ЖКК)</h1>
+                    <p id="hdr-sub" class="text-[11px] text-sky-100/85 truncate">Источник, шоковый индекс Альговера, степень кровопотери, Status localis и SBAR</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 shrink-0">
+                <div class="flex rounded-lg overflow-hidden border border-white/40" role="group" aria-label="Язык / Тіл">
+                    <button type="button" id="btn-lang-ru" onclick="setLang('ru')">RU</button>
+                    <button type="button" id="btn-lang-kz" onclick="setLang('kz')">ҚАЗ</button>
+                </div>
+                <button type="button" onclick="resetForm()" title="Сбросить все поля" class="flex items-center gap-1.5 bg-medical-700 hover:bg-medical-800 active:scale-95 transition px-3 py-1.5 rounded-lg text-sm font-medium shrink-0">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                    </svg>
+                    <span id="btn-reset-text" class="hidden sm:inline">Сброс</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Основной контейнер -->
+    <main class="max-w-3xl mx-auto px-4 pt-5 space-y-5">
+
+        <!-- БЛОК 1: Признаки кровотечения и анамнез -->
+        <section class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 space-y-4">
+            <div class="flex items-center justify-between gap-2">
+                <h2 id="s1-title" class="text-base sm:text-lg font-bold text-medical-600">1. Клинические проявления ЖКК и анамнез</h2>
+                <span id="source-badge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-rose-50 text-rose-800 border border-rose-200">Верхние отделы ЖКТ</span>
+            </div>
+
+            <!-- Давность появления и объём кровопотери со слов -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div>
+                    <label id="lbl-duration" class="block text-xs font-semibold text-slate-600 mb-1">Давность появления признаков кровотечения:</label>
+                    <input type="text" id="duration" placeholder="около 3 часов / с утра" oninput="updateAll()"
+                        class="w-full rounded-xl border-2 border-medical-600/50 bg-medical-50/40 px-3 py-2 text-sm font-bold text-medical-800 focus:bg-white focus:border-medical-600 outline-none transition">
+                </div>
+                <div>
+                    <label id="lbl-volume" class="block text-xs font-semibold text-slate-600 mb-1">Кратность и примерный объём (со слов):</label>
+                    <input type="text" id="bleedVolume" placeholder="двукратная рвота до 300 мл / мелена 2 раза" oninput="updateAll()"
+                        class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-medical-600 outline-none transition">
+                </div>
+            </div>
+
+            <!-- Проявления кровотечения (верхние / нижние отделы) -->
+            <div>
+                <label id="lbl-bleed-signs" class="block text-xs font-semibold text-slate-600 mb-1.5">Характер выделений (локализация источника):</label>
+                <div class="flex flex-wrap gap-2" id="group-bleedSigns"></div>
+            </div>
+
+            <!-- Общеанемические и диспепсические жалобы -->
+            <div>
+                <label id="lbl-general-comp" class="block text-xs font-semibold text-slate-600 mb-1.5">Общие и гемодинамические жалобы:</label>
+                <div class="flex flex-wrap gap-2" id="group-generalComp"></div>
+            </div>
+
+            <!-- Факторы риска и фоновый анамнез -->
+            <div>
+                <label id="lbl-history" class="block text-xs font-semibold text-slate-600 mb-1.5">Фоновые заболевания и факторы риска ЖКК:</label>
+                <div class="flex flex-wrap gap-2" id="group-history"></div>
+            </div>
+        </section>
+
+        <!-- БЛОК 2: Гемодинамика и автоматический расчёт шокового индекса Альговера -->
+        <section class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 space-y-4">
+            <div class="flex items-center justify-between gap-2">
+                <h2 id="s2-title" class="text-base sm:text-lg font-bold text-medical-600">2. Гемодинамика, шоковый индекс и статус</h2>
+                <span id="algover-badge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600">ШИ Альговера: —</span>
+            </div>
+
+            <!-- САД, ДАД, ЧСС, SpO2 -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <div>
+                    <label id="lbl-sbp" class="block text-xs font-semibold text-slate-600 mb-1">САД (мм рт.ст.):</label>
+                    <input type="number" id="sbp" inputmode="numeric" placeholder="95" oninput="updateAll()"
+                        class="w-full rounded-xl border-2 border-medical-600/50 bg-medical-50/40 px-3 py-2.5 text-base font-extrabold text-medical-800 focus:bg-white focus:border-medical-600 outline-none transition">
+                </div>
+                <div>
+                    <label id="lbl-dbp" class="block text-xs font-semibold text-slate-600 mb-1">ДАД (мм рт.ст.):</label>
+                    <input type="number" id="dbp" inputmode="numeric" placeholder="60" oninput="updateAll()"
+                        class="w-full rounded-xl border-2 border-medical-600/50 bg-medical-50/40 px-3 py-2.5 text-base font-extrabold text-medical-800 focus:bg-white focus:border-medical-600 outline-none transition">
+                </div>
+                <div>
+                    <label id="lbl-hr" class="block text-xs font-semibold text-slate-600 mb-1">ЧСС (уд/мин):</label>
+                    <input type="number" id="hr" inputmode="numeric" placeholder="114" oninput="updateAll()"
+                        class="w-full rounded-xl border-2 border-medical-600/50 bg-medical-50/40 px-3 py-2.5 text-base font-extrabold text-medical-800 focus:bg-white focus:border-medical-600 outline-none transition">
+                </div>
+                <div>
+                    <label id="lbl-spo2" class="block text-xs font-semibold text-slate-600 mb-1">SpO₂ (%):</label>
+                    <input type="number" id="spo2" inputmode="numeric" placeholder="96" oninput="updateAll()"
+                        class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-semibold focus:border-medical-600 outline-none transition">
+                </div>
+            </div>
+
+            <!-- Карточка автоматического расчёта индекса Альговера и дефицита ОЦК -->
+            <div id="algover-card" class="rounded-xl p-3.5 bg-slate-100 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div class="text-xs sm:text-sm font-semibold text-slate-700" id="algover-formula">
+                    Шоковый индекс Альговера (ЧСС / САД): введите САД и ЧСС для расчёта
+                </div>
+                <div class="text-xs font-bold text-slate-600" id="algover-stage">
+                    Оценка кровопотери: —
+                </div>
+            </div>
+
+            <!-- Кожа, слизистые и уровень сознания -->
+            <div>
+                <label id="lbl-skin" class="block text-xs font-semibold text-slate-600 mb-1.5">Кожные покровы, видимые слизистые и сознание:</label>
+                <div class="flex flex-wrap gap-2" id="group-skin"></div>
+            </div>
+
+            <!-- Осмотр живота и перистальтика -->
+            <div>
+                <label id="lbl-abdomen" class="block text-xs font-semibold text-slate-600 mb-1.5">Объективный осмотр живота (симптом Бергмана и др.):</label>
+                <div class="flex flex-wrap gap-2" id="group-abdomen"></div>
+            </div>
+        </section>
+
+        <!-- БЛОК 3: Критические «Красные флаги» -->
+        <section class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 space-y-3.5">
+            <div>
+                <h2 id="s3-title" class="text-base sm:text-lg font-bold text-rose-700">3. Критические «Красные флаги» массивного ЖКК / геморрагического шока</h2>
+                <p id="s3-sub" class="text-xs text-slate-500 mt-0.5">Наличие любого признака требует немедленного обеспечения 2 венозных доступов и оповещения ОРИТ</p>
+            </div>
+            <div class="flex flex-wrap gap-2" id="group-redflags"></div>
+        </section>
+
+        <!-- БЛОК 4: Помощь СМП и маршрутизация -->
+        <section class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 space-y-4">
+            <h2 id="s4-title" class="text-base sm:text-lg font-bold text-medical-600">4. Догоспитальная помощь СМП и транспортировка</h2>
+
+            <div>
+                <label id="lbl-therapy" class="block text-xs font-semibold text-slate-600 mb-1.5">Нажмите для добавления в карту (строгий голод, холод на эпигастрий, запрет промывания желудка!):</label>
+                <div class="flex flex-wrap gap-1.5 mb-2.5" id="group-therapy-chips"></div>
+                <textarea id="therapyInput" rows="3" placeholder="Холод на эпигастральную область, голод и строгий горизонтальный покой. Периферический венозный катетер 18G, Sol. Natrii chloridi 0,9% — 500,0 ml в/в капельно, Sol. Acidi tranexamici 1000 mg в/в медленно..." oninput="updateAll()"
+                    class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:border-medical-600 focus:ring-2 focus:ring-medical-600/20 outline-none transition resize-y"></textarea>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div>
+                    <label id="lbl-outcome" class="block text-xs font-semibold text-slate-600 mb-1">Решение бригады:</label>
+                    <select id="outcomeSelect" onchange="updateAll()"
+                        class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm bg-white focus:border-medical-600 outline-none transition">
+                        <option value="hosp_surg">Экстренная госпитализация в хирургический стационар (с эндоскопией 24/7)</option>
+                        <option value="hosp_icu">Экстренная госпитализация в ОРИТ / шоковый зал</option>
+                        <option value="refusal">Категорический отказ от госпитализации (актив в ПМСП)</option>
+                    </select>
+                </div>
+                <div>
+                    <label id="lbl-dest" class="block text-xs font-semibold text-slate-600 mb-1">Стационар назначения:</label>
+                    <input type="text" id="destination" placeholder="Приёмное отделение хирургии / ОРИТ многопрофильного стационара" oninput="updateAll()"
+                        class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-medical-600 outline-none transition">
+                </div>
+            </div>
+        </section>
+
+        <!-- БЛОК 5: СВЕТОФОР ТЯЖЕСТИ И ТАКТИКА БРИГАДЫ -->
+        <section id="traffic-light-box" class="rounded-2xl p-5 border-2 shadow-sm transition-colors duration-200 bg-red-50 border-red-500">
+            <div class="flex items-start gap-3">
+                <div id="tl-icon" class="w-10 h-10 rounded-xl bg-red-600 text-white flex items-center justify-center font-extrabold text-lg shrink-0">
+                    !
+                </div>
+                <div class="space-y-1.5 min-w-0 flex-1">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span id="tl-badge" class="text-xs font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-red-600 text-white"></span>
+                        <span id="tl-rule-tag" class="text-xs font-bold text-rose-900 bg-white/90 px-2.5 py-0.5 rounded-lg border border-rose-300"></span>
+                    </div>
+                    <h3 id="tl-title" class="text-base font-bold text-slate-900"></h3>
+                    <p id="tl-tactics" class="text-xs sm:text-sm text-slate-700 leading-relaxed"></p>
+                </div>
+            </div>
+        </section>
+
+        <!-- БЛОК 6: МОНОЛИТНЫЙ STATUS LOCALIS ДЛЯ КАРТЫ ВЫЗОВА -->
+        <section class="bg-medical-50 rounded-2xl p-5 border border-medical-600/25 shadow-sm">
+            <div class="flex items-center justify-between gap-2 mb-2.5">
+                <h3 id="s6-title" class="text-sm font-bold text-medical-700">Готовый текст для карты вызова (Status localis):</h3>
+                <button type="button" onclick="copyText('report-preview')" class="shrink-0 text-xs font-semibold text-medical-700 bg-white hover:bg-medical-100 px-3 py-1.5 rounded-lg border border-medical-600/30 transition flex items-center gap-1.5">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2"></path>
+                    </svg>
+                    <span id="btn-copy-small">Копировать</span>
+                </button>
+            </div>
+            <div id="report-preview" class="font-sans text-sm text-slate-800 leading-relaxed bg-white p-4 rounded-xl border border-slate-200/80 select-all"></div>
+        </section>
+
+        <!-- БЛОК 7: Доклад SBAR для хирурга / реаниматолога -->
+        <section class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm">
+            <div class="flex items-center justify-between gap-2 mb-2.5">
+                <h3 id="s7-title" class="text-sm font-bold text-slate-800">Передача дежурному хирургу / ОРИТ (SBAR):</h3>
+                <button type="button" onclick="copyText('sbar-preview')" class="shrink-0 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded-lg border border-slate-300 transition flex items-center gap-1.5">
+                    <span id="btn-copy-sbar">Копировать SBAR</span>
+                </button>
+            </div>
+            <div id="sbar-preview" class="font-mono text-xs sm:text-sm text-slate-700 leading-relaxed bg-slate-50 p-3.5 rounded-xl border border-slate-200 whitespace-pre-line select-all"></div>
+        </section>
+
+        <!-- БЛОК 8: Сертификационный знак учебного центра -->
+        <section id="cert-badge" class="flex items-center gap-4 bg-white rounded-2xl p-4 border border-medical-600/25 shadow-sm"></section>
+
+    </main>
+
+    <!-- Закреплённая нижняя панель -->
+    <div class="fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur-md border-t border-slate-200 p-3.5 z-20 shadow-lg">
+        <div class="max-w-3xl mx-auto">
+            <button type="button" onclick="copyText('report-preview')" class="w-full bg-medical-600 hover:bg-medical-700 active:scale-[0.99] text-white font-semibold py-3.5 px-6 rounded-xl shadow-md flex items-center justify-center gap-2 transition text-base">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"></path>
+                </svg>
+                <span id="btn-copy-main">Скопировать Status localis в карту</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Toast уведомление -->
+    <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-sm font-medium px-4 py-2.5 rounded-xl shadow-xl opacity-0 pointer-events-none transition-opacity duration-200 z-50 flex items-center gap-2">
+        <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path>
+        </svg>
+        <span id="toast-message">Скопировано в буфер обмена</span>
+    </div>
+
+    <script>
+        // ═══════════════════════════════════════════════════════════
+        // ЯЗЫК И СПРАВОЧНИКИ (RU / ҚАЗ)
+        // ═══════════════════════════════════════════════════════════
+        let lang = 'ru';
+        try {
+            if (localStorage.getItem('gi_bleeding_lang') === 'kz' || localStorage.getItem('smp_portal_lang') === 'kz') {
+                lang = 'kz';
+            }
+        } catch (e) {}
+
+        const K = (ru, kz) => lang === 'kz' ? kz : ru;
+
+        const OPTIONS = {
+            bleedSigns: [
+                {
+                    id: 'coffee_grounds',
+                    level: 'upper',
+                    ru: 'Рвота содержимым по типу «кофейной гущи»',
+                    kz: '«Кофе қоюы» тәрізді құсық',
+                    textRu: 'рвоту содержимым по типу «кофейной гущи»',
+                    textKz: '«кофе қоюы» тәрізді құсыққа'
+                },
+                {
+                    id: 'hematemesis',
+                    level: 'upper',
+                    ru: 'Рвота алой кровью / со сгустками (гематемезис)',
+                    kz: 'Алқызыл қанмен / ұйыған қанмен құсу (гематемезис)',
+                    textRu: 'рвоту неизменённой алой кровью и сгустками (гематемезис)',
+                    textKz: 'өзгермеген алқызыл қанмен және ұйыған қанмен құсуға (гематемезис)'
+                },
+                {
+                    id: 'melena',
+                    level: 'upper',
+                    ru: 'Чёрный дегтеобразный зловонный стул (мелена)',
+                    kz: 'Қара қарамай тәрізді сасық нәжіс (мелена)',
+                    textRu: 'жидкий чёрный дегтеобразный стул с характерным зловонным запахом (мелена)',
+                    textKz: 'өзіне тән сасық иісті сұйық қара қарамай тәрізді нәжіске (мелена)'
+                },
+                {
+                    id: 'hematochezia',
+                    level: 'lower',
+                    ru: 'Выделение тёмно-вишнёвой или алой крови из прямой кишки (гематохезия)',
+                    kz: 'Тік ішектен қою шие түсті немесе алқызыл қан бөлінуі (гематохезия)',
+                    textRu: 'выделение алой/тёмно-вишнёвой крови из прямой кишки (гематохезия)',
+                    textKz: 'тік ішектен алқызыл/қою шие түсті қан бөлінуіне (гематохезия)'
+                }
+            ],
+            generalComp: [
+                { id: 'weakness', ru: 'Резкая общая слабость, головокружение', kz: 'Күрт жалпы әлсіздік, бас айналу', textRu: 'резкую общую слабость, головокружение', textKz: 'күрт жалпы әлсіздікке, бас айналуға' },
+                { id: 'syncope', ru: 'Обморок / предобморочное состояние при вставании', kz: 'Тұрған кезде естен тану / естен тану алдындағы күй', textRu: 'эпизод синкопального состояния (потери сознания) при попытке встать', textKz: 'тұруға тырысқан кезде естен тану эпизодына' },
+                { id: 'tinnitus', ru: 'Шум в ушах, мелькание «мушек» перед глазами', kz: 'Құлақтағы шу, көз алдында «шіркейлердің» жыпылықтауы', textRu: 'шум в ушах и потемнение в глазах', textKz: 'құлақтағы шу мен көз алдының қарауытуына' },
+                { id: 'thirst', ru: 'Сухость во рту, жажда, сердцебиение', kz: 'Ауыздың құрғауы, шөлдеу, жүрек қағуы', textRu: 'выраженную жажду и сердцебиение', textKz: 'айқын шөлдеу мен жүрек қағуына' }
+            ],
+            history: [
+                { id: 'ulcer', ru: 'Язвенная болезнь желудка / ДПК в анамнезе', kz: 'Анамнезінде асқазан / 12-елі ішек ойық жара ауруы', textRu: 'В анамнезе язвенная болезнь желудка / двенадцатиперстной кишки', textKz: 'Анамнезінде асқазан / он екі елі ішек ойық жара ауруы' },
+                { id: 'nsaids', ru: 'Приём НПВС / антикоагулянтов / антиагрегантов', kz: 'ҚҚСП / антикоагулянттар / антиагреганттар қабылдау', textRu: 'принимает НПВС / антикоагулянты / антиагреганты', textKz: 'ҚҚСП / антикоагулянттар / антиагреганттар қабылдайды' },
+                { id: 'cirrhosis', ru: 'Цирроз печени / портальная гипертензия (риск ВРВП)', kz: 'Бауыр циррозы / порталдық гипертензия (ӨКВҚ қаупі)', textRu: 'страдает циррозом печени с портальной гипертензией (риск кровотечения из ВРВП)', textKz: 'порталдық гипертензиямен бауыр циррозымен ауырады (ӨКВҚ-дан қан кету қаупі)' },
+                { id: 'mallory', ru: 'Предшествующая многократная рвота / алкогольный эксцесс (с-м Мэллори — Вейсса)', kz: 'Алдын ала болған көп реттік құсу (Мэллори — Вейсс синдромы)', textRu: 'заболеванию предшествовала многократная рвота (подозрение на синдром Мэллори — Вейсса)', textKz: 'аурудың алдында көп реттік құсу болған (Мэллори — Вейсс синдромына күдік)' },
+                { id: 'first', ru: 'Кровотечение впервые в жизни', kz: 'Қан кету өмірінде алғаш рет', textRu: 'подобные симптомы отмечает впервые в жизни', textKz: 'мұндай симптомдарды өмірінде алғаш рет байқап отыр' }
+            ],
+            skin: [
+                { id: 'pale_dry', ru: 'Кожа и видимые слизистые бледные', kz: 'Терісі мен көрінетін шырышты қабаттары бозғылт', textRu: 'Кожные покровы и видимые слизистые бледные', textKz: 'Тері жабындары мен көрінетін шырышты қабаттары бозғылт' },
+                { id: 'pale_cold_sweat', ru: 'Выраженная бледность, холодный липкий пот, акроцианоз', kz: 'Айқын бозару, суық жабысқақ тер, акроцианоз', textRu: 'Отмечается резкая бледность кожных покровов и слизистых, холодный липкий пот, акроцианоз, замедление капиллярного наполнения (> 3 сек)', textKz: 'Тері жабындары мен шырышты қабаттарының күрт бозаруы, суық жабысқақ тер, акроцианоз байқалады' },
+                { id: 'conscious_clear', ru: 'Сознание ясное (ШКГ 15 б.), заторможен из-за слабости', kz: 'Есі анық (ГКШ 15 б.), әлсіздікке байланысты тежелген', textRu: 'Сознание ясное (ШКГ 15 баллов), отмечается общая заторможенность вследствие кровопотери', textKz: 'Есі анық (ГКШ 15 балл), қан жоғалту салдарынан жалпы тежелу байқалады' },
+                { id: 'confused', ru: 'Оглушение / спутанность сознания (ШКГ < 15 б.)', kz: 'Есеңгіреу / есінің шатасуы (ГКШ < 15 б.)', textRu: 'Отмечается угнетение сознания до уровня оглушения (гипоперфузия головного мозга)', textKz: 'Есінің есеңгіреу деңгейіне дейін тежелуі байқалады (ми гипоперфузиясы)' }
+            ],
+            abdomen: [
+                { id: 'soft_mild_epi', ru: 'Живот мягкий, умеренно болезненный в эпигастрии, без перитонеальных знаков', kz: 'Іші жұмсақ, эпигастрийде орташа ауырсынады, перитонеальды белгілер жоқ', textRu: 'Живот не вздут, мягкий, при пальпации умеренно болезненный в эпигастральной области, симптомов раздражения брюшины нет', textKz: 'Іші кеппеген, жұмсақ, пальпацияда эпигастрий аймағында орташа ауырсынады, ішперденің тітіркену симптомдары жоқ' },
+                { id: 'bergman', ru: 'Исчезновение язвенных болей с началом кровотечения (симптом Бергмана)', kz: 'Қан кету басталғанда ойық жара ауырсынуының жойылуы (Бергман симптомы)', textRu: 'Отмечает уменьшение/исчезновение предшествующих болей в эпигастрии с началом кровотечения (положительный симптом Бергмана)', textKz: 'Қан кету басталғанда эпигастрийдегі бұрынғы ауырсынудың азаюын/жойылуын байқайды (оң Бергман симптомы)' },
+                { id: 'hyperperistalsis', ru: 'Перистальтика кишечника усилена', kz: 'Ішек перистальтикасы күшейген', textRu: 'Аускультативно перистальтика кишечника усилена', textKz: 'Аускультацияда ішек перистальтикасы күшейген' },
+                { id: 'liver_signs', ru: 'Признаки портальной гипертензии (асцит, телеангиэктазии, иктеричность)', kz: 'Порталдық гипертензия белгілері (асцит, телеангиэктазиялар, сарғаю)', textRu: 'Выявляются стигмы хронического заболевания печени (иктеричность склер, телеангиэктазии, увеличение живота за счёт асцита)', textKz: 'Бауырдың созылмалы ауруының белгілері анықталады (склера сарғаюы, телеангиэктазиялар, асцит)' }
+            ],
+            redFlags: [
+                {
+                    id: 'active_hematemesis',
+                    ru: 'Продолжающаяся рвота алой кровью или обильная свежая мелена',
+                    kz: 'Жалғасып жатқан алқызыл қан құсу немесе көп мөлшердегі жаңа мелена',
+                    textRu: 'признаки продолжающегося профузного кровотечения'
+                },
+                {
+                    id: 'variceal',
+                    ru: 'Подозрение на кровотечение из варикозно расширенных вен пищевода (цирроз)',
+                    kz: 'Өңештің варикозды кеңейген веналарынан қан кетуге күдік (цирроз)',
+                    textRu: 'высокий риск варикозного пищеводного кровотечения на фоне цирроза печени'
+                },
+                {
+                    id: 'hemorrhagic_shock',
+                    ru: 'Геморрагический шок (САД < 90 мм рт.ст. или индекс Альговера ≥ 1,2)',
+                    kz: 'Геморрагиялық шок (СҚҚ < 90 сын.бағ.мм немесе Альговер индексі ≥ 1,2)',
+                    textRu: 'геморрагический шок и тяжёлая гиповолемия'
+                },
+                {
+                    id: 'anticoagulants',
+                    ru: 'Приём варфарина / ПОАК (ривароксабан, апиксабан, дабигатран)',
+                    kz: 'Варфарин / ТОАК (ривароксабан, апиксабан, дабигатран) қабылдау',
+                    textRu: 'медикаментозная гипокоагуляция (приём антикоагулянтов)'
+                }
+            ],
+            therapyChips: [
+                'Строгий горизонтальный покой (положение на боку при рвоте), голод, холод на эпигастрий',
+                'Катетеризация периферической вены (катетер 18G / 2 крупнокалиберных доступа)',
+                'Sol. Natrii chloridi 0,9% — 500,0 ml в/в капельно',
+                'Sol. Sterofundini / Ringeri 500,0 ml в/в капельно',
+                'Sol. Acidi tranexamici 1000 mg (10,0 ml) + Sol. Natrii chloridi 0,9% — 100,0 ml в/в капельно за 10–15 мин',
+                'Оксигенотерапия увлажнённым O₂ (при SpO₂ < 94% или шоке)',
+                'Промывание желудка и приём препаратов внутрь НЕ проводились'
+            ]
+        };
+
+        // Состояние формы
+        let selected = {
+            bleedSigns: new Set(['coffee_grounds', 'melena']),
+            generalComp: new Set(['weakness']),
+            history: new Set(['ulcer']),
+            skin: new Set(['pale_dry', 'conscious_clear']),
+            abdomen: new Set(['soft_mild_epi', 'hyperperistalsis']),
+            redFlags: new Set()
+        };
+
+        // ═══════════════════════════════════════════════════════════
+        // ЯЗЫК И РЕНДЕРИНГ
+        // ═══════════════════════════════════════════════════════════
+        function setLang(l) {
+            lang = l;
+            try {
+                localStorage.setItem('gi_bleeding_lang', l);
+                localStorage.setItem('smp_portal_lang', l);
+            } catch (e) {}
+
+            updateLangUI();
+            renderAllGroups();
+            renderCert();
+            updateAll();
+        }
+
+        function updateLangUI() {
+            const cls = active => 'px-2.5 py-1.5 text-xs font-bold transition ' + (active ? 'bg-white text-medical-700' : 'text-white/85 hover:bg-white/10');
+            document.getElementById('btn-lang-ru').className = cls(lang === 'ru');
+            document.getElementById('btn-lang-kz').className = cls(lang === 'kz');
+
+            document.getElementById('hdr-title').textContent = K('Желудочно-кишечное кровотечение (ЖКК)', 'Асқазан-ішек жолдарынан қан кету (АІЖҚ)');
+            document.getElementById('hdr-sub').textContent = K('Источник, шоковый индекс Альговера, степень кровопотери, Status localis и SBAR', 'Көзі, Альговер шок индексі, қан жоғалту дәрежесі, Status localis және SBAR');
+            document.getElementById('btn-reset-text').textContent = K('Сброс', 'Тазалау');
+
+            document.getElementById('s1-title').textContent = K('1. Клинические проявления ЖКК и анамнез', '1. АІЖҚ клиникалық көріністері және анамнез');
+            document.getElementById('lbl-duration').textContent = K('Давность появления признаков кровотечения:', 'Қан кету белгілерінің басталу мерзімі:');
+            document.getElementById('lbl-volume').textContent = K('Кратность и примерный объём (со слов):', 'Жиілігі және шамамен көлемі (сөзінен):');
+            document.getElementById('lbl-bleed-signs').textContent = K('Характер выделений (локализация источника):', 'Бөліністер сипаты (қан кету көзінің орналасуы):');
+            document.getElementById('lbl-general-comp').textContent = K('Общие и гемодинамические жалобы:', 'Жалпы және гемодинамикалық шағымдар:');
+            document.getElementById('lbl-history').textContent = K('Фоновые заболевания и факторы риска ЖКК:', 'Қосалқы аурулар және АІЖҚ қауіп факторлары:');
+
+            document.getElementById('s2-title').textContent = K('2. Гемодинамика, шоковый индекс и статус', '2. Гемодинамика, шок индексі және статус');
+            document.getElementById('lbl-sbp').textContent = K('САД (мм рт.ст.):', 'СҚҚ (сын.бағ.мм):');
+            document.getElementById('lbl-dbp').textContent = K('ДАД (мм рт.ст.):', 'ДҚҚ (сын.бағ.мм):');
+            document.getElementById('lbl-hr').textContent = K('ЧСС (уд/мин):', 'ЖСЖ (соққы/мин):');
+            document.getElementById('lbl-skin').textContent = K('Кожные покровы, видимые слизистые и сознание:', 'Тері жабындары, көрінетін шырышты қабаттар және есі:');
+            document.getElementById('lbl-abdomen').textContent = K('Объективный осмотр живота (симптом Бергмана и др.):', 'Ішті объективті қарау (Бергман симптомы және т.б.):');
+
+            document.getElementById('s3-title').textContent = K('3. Критические «Красные флаги» массивного ЖКК / геморрагического шока', '3. Жаппай АІЖҚ / геморрагиялық шоктың критикалық «Қызыл жалаушалары»');
+            document.getElementById('s3-sub').textContent = K('Наличие любого признака требует немедленного обеспечения 2 венозных доступов и оповещения ОРИТ', 'Кез келген белгінің болуы дереу 2 веналық қолжетімділікті және ЖРБ-ға хабарлауды талап етеді');
+
+            document.getElementById('s4-title').textContent = K('4. Догоспитальная помощь СМП и транспортировка', '4. ЖМЖ госпитальға дейінгі көмегі және тасымалдау');
+            document.getElementById('lbl-therapy').textContent = K('Нажмите для добавления в карту (строгий голод, холод на эпигастрий, запрет промывания желудка!):', 'Картаға қосу үшін басыңыз (қатаң аштық, эпигастрийге суық, асқазан жууға тыйым салынады!):');
+            document.getElementById('lbl-outcome').textContent = K('Решение бригады:', 'Бригада шешімі:');
+            document.getElementById('lbl-dest').textContent = K('Стационар назначения:', 'Тағайындалған стационар:');
+
+            document.getElementById('s6-title').textContent = K('Готовый текст для карты вызова (Status localis):', 'Шақыру картасына дайын мәтін (Status localis):');
+            document.getElementById('btn-copy-small').textContent = K('Копировать', 'Көшіру');
+            document.getElementById('s7-title').textContent = K('Передача дежурному хирургу / ОРИТ (SBAR):', 'Кезекші хирургқа / ЖРБ-ға хабарлау (SBAR):');
+            document.getElementById('btn-copy-sbar').textContent = K('Копировать SBAR', 'SBAR көшіру');
+            document.getElementById('btn-copy-main').textContent = K('Скопировать Status localis в карту', 'Status localis-ті картаға көшіру');
+        }
+
+        function renderAllGroups() {
+            renderMultiGroup('group-bleedSigns', OPTIONS.bleedSigns, selected.bleedSigns);
+            renderMultiGroup('group-generalComp', OPTIONS.generalComp, selected.generalComp);
+            renderMultiGroup('group-history', OPTIONS.history, selected.history);
+            renderMultiGroup('group-skin', OPTIONS.skin, selected.skin);
+            renderMultiGroup('group-abdomen', OPTIONS.abdomen, selected.abdomen);
+
+            // Red flags
+            const rfBox = document.getElementById('group-redflags');
+            rfBox.innerHTML = '';
+            OPTIONS.redFlags.forEach(opt => {
+                const active = selected.redFlags.has(opt.id);
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium border transition cursor-pointer select-none active:scale-95 text-left ' +
+                    (active
+                        ? 'bg-red-100 text-red-900 border-red-500 shadow-sm'
+                        : 'bg-white text-slate-700 border-slate-300 hover:bg-red-50/50 hover:border-red-300');
+                btn.innerHTML = `${active ? checkIconSvg() : ''}<span class="text-rose-600 font-bold">!</span><span>${K(opt.ru, opt.kz)}</span>`;
+                btn.onclick = () => {
+                    if (active) selected.redFlags.delete(opt.id);
+                    else selected.redFlags.add(opt.id);
+                    renderAllGroups();
+                    updateAll();
+                };
+                rfBox.appendChild(btn);
+            });
+
+            // Therapy chips
+            const thBox = document.getElementById('group-therapy-chips');
+            thBox.innerHTML = '';
+            OPTIONS.therapyChips.forEach(drug => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'px-2.5 py-1 rounded-lg text-xs font-medium bg-medical-50/80 hover:bg-medical-100 text-medical-800 border border-medical-600/20 transition active:scale-95 text-left';
+                btn.textContent = `+ ${drug}`;
+                btn.onclick = () => {
+                    const ta = document.getElementById('therapyInput');
+                    const cur = ta.value.trim();
+                    if (!cur) ta.value = drug;
+                    else if (!cur.includes(drug)) ta.value = `${cur}; ${drug}`;
+                    updateAll();
+                };
+                thBox.appendChild(btn);
+            });
+        }
+
+        function renderMultiGroup(containerId, items, activeSet) {
+            const box = document.getElementById(containerId);
+            box.innerHTML = '';
+            items.forEach(opt => {
+                const active = activeSet.has(opt.id);
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium border transition cursor-pointer select-none active:scale-95 text-left ' +
+                    (active ? 'bg-medical-100 text-medical-800 border-medical-600 shadow-sm' : 'bg-white text-slate-600 border-slate-300 hover:bg-slate-50');
+                btn.innerHTML = `${active ? checkIconSvg() : ''}<span>${K(opt.ru, opt.kz)}</span>`;
+                btn.onclick = () => {
+                    if (active) activeSet.delete(opt.id);
+                    else activeSet.add(opt.id);
+                    renderAllGroups();
+                    updateAll();
+                };
+                box.appendChild(btn);
+            });
+        }
+
+        // ═══════════════════════════════════════════════════════════
+        // РАСЧЁТ ИНДЕКСА АЛЬГОВЕРА, КЛАССИФИКАЦИЯ, СВЕТОФОР И ОТЧЁТ
+        // ═══════════════════════════════════════════════════════════
+        function updateAll() {
+            const sbp = parseInt(document.getElementById('sbp').value, 10);
+            const dbp = parseInt(document.getElementById('dbp').value, 10);
+            const hr = parseInt(document.getElementById('hr').value, 10);
+            const spo2 = parseInt(document.getElementById('spo2').value, 10);
+
+            // Определение предполагаемого уровня источника ЖКК
+            const hasUpper = selected.bleedSigns.has('coffee_grounds') || selected.bleedSigns.has('hematemesis') || selected.bleedSigns.has('melena');
+            const hasLower = selected.bleedSigns.has('hematochezia');
+            const srcBadge = document.getElementById('source-badge');
+            if (hasUpper && hasLower) {
+                srcBadge.textContent = K('Верхние / массивное ЖКК', 'Жоғарғы / жаппай АІЖҚ');
+            } else if (hasLower) {
+                srcBadge.textContent = K('Нижние отделы ЖКТ (K92.2)', 'АІЖ төменгі бөліктері (K92.2)');
+            } else {
+                srcBadge.textContent = K('Верхние отделы ЖКТ (K92.0 / K92.1)', 'АІЖ жоғарғы бөліктері (K92.0 / K92.1)');
+            }
+
+            // Расчёт шокового индекса Альговера = ЧСС / САД
+            let shockIndex = null;
+            let bloodLossStage = '';
+            const algBadge = document.getElementById('algover-badge');
+            const algCard = document.getElementById('algover-card');
+            const algFormula = document.getElementById('algover-formula');
+            const algStage = document.getElementById('algover-stage');
+
+            if (!isNaN(sbp) && sbp > 0 && !isNaN(hr) && hr > 0) {
+                shockIndex = +(hr / sbp).toFixed(2);
+                algFormula.textContent = K(`Шоковый индекс Альговера: ${hr} / ${sbp} = ${shockIndex}`, `Альговер шок индексі: ${hr} / ${sbp} = ${shockIndex}`);
+
+                if (shockIndex < 0.8) {
+                    bloodLossStage = K('Норма / Кровопотеря I ст. (дефицит ОЦК ≤ 10–15%)', 'Қалыпты / I дәр. қан жоғалту (АҚК тапшылығы ≤ 10–15%)');
+                    algBadge.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300';
+                    algCard.className = 'rounded-xl p-3.5 bg-emerald-50/70 border border-emerald-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2';
+                } else if (shockIndex < 1.0) {
+                    bloodLossStage = K('Кровопотеря I–II ст. (дефицит ОЦК ~15–20%)', 'I–II дәр. қан жоғалту (АҚК тапшылығы ~15–20%)');
+                    algBadge.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300';
+                    algCard.className = 'rounded-xl p-3.5 bg-amber-50/80 border border-amber-300 flex flex-col sm:flex-row sm:items-center justify-between gap-2';
+                } else if (shockIndex < 1.5) {
+                    bloodLossStage = K('Кровопотеря II–III ст. / Шок I–II ст. (дефицит ОЦК 20–30%)', 'II–III дәр. қан жоғалту / Шок I–II дәр. (АҚК тапшылығы 20–30%)');
+                    algBadge.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-red-100 text-red-800 border border-red-300';
+                    algCard.className = 'rounded-xl p-3.5 bg-red-50 border border-red-300 flex flex-col sm:flex-row sm:items-center justify-between gap-2';
+                } else {
+                    bloodLossStage = K('Массивная кровопотеря III–IV ст. / Тяжёлый шок (дефицит ОЦК > 30–40%)', 'Жаппай III–IV дәр. қан жоғалту / Ауыр шок (АҚК тапшылығы > 30–40%)');
+                    algBadge.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-red-600 text-white';
+                    algCard.className = 'rounded-xl p-3.5 bg-red-100 border border-red-400 flex flex-col sm:flex-row sm:items-center justify-between gap-2';
+                }
+                algBadge.textContent = K(`ШИ Альговера: ${shockIndex}`, `Альговер ШИ: ${shockIndex}`);
+                algStage.textContent = bloodLossStage;
+            } else {
+                algBadge.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600';
+                algBadge.textContent = K('ШИ Альговера: —', 'Альговер ШИ: —');
+                algCard.className = 'rounded-xl p-3.5 bg-slate-100 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2';
+                algFormula.textContent = K('Шоковый индекс Альговера (ЧСС / САД): введите САД и ЧСС для расчёта', 'Альговер шок индексі (ЖСЖ / СҚҚ): есептеу үшін СҚҚ және ЖСЖ енгізіңіз');
+                algStage.textContent = K('Оценка кровопотери: —', 'Қан жоғалтуды бағалау: —');
+            }
+
+            // Определение уровня светофора
+            const isCritical =
+                selected.redFlags.size > 0 ||
+                selected.bleedSigns.has('hematemesis') ||
+                (!isNaN(sbp) && sbp < 95) ||
+                (shockIndex !== null && shockIndex >= 1.0) ||
+                selected.skin.has('confused');
+
+            const tlBox = document.getElementById('traffic-light-box');
+            const tlIcon = document.getElementById('tl-icon');
+            const tlBadge = document.getElementById('tl-badge');
+            const tlRule = document.getElementById('tl-rule-tag');
+            const tlTitle = document.getElementById('tl-title');
+            const tlTactics = document.getElementById('tl-tactics');
+
+            tlRule.textContent = K('ЗАПРЕЩЕНО: промывать желудок, давать воду/таблетки внутрь, грелку!', 'ТЫЙЫМ САЛЫНАДЫ: асқазанды жуу, ішке су/дәрі беру, жылытқыш қою!');
+
+            if (isCritical) {
+                tlBox.className = 'rounded-2xl p-5 border-2 shadow-sm transition-colors duration-200 bg-red-50 border-red-500';
+                tlIcon.className = 'w-10 h-10 rounded-xl bg-red-600 text-white flex items-center justify-center font-extrabold text-lg shrink-0';
+                tlIcon.textContent = '!';
+                tlBadge.className = 'text-xs font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-red-600 text-white';
+                tlBadge.textContent = K('КРАСНЫЙ — ПРОДОЛЖАЮЩЕЕСЯ ЖКК / ГЕМОРРАГИЧЕСКИЙ ШОК', 'ҚЫЗЫЛ — ЖАЛҒАСЫП ЖАТҚАН АІЖҚ / ГЕМОРРАГИЯЛЫҚ ШОК');
+                tlTitle.textContent = K('Экстренная транспортировка на носилках в хирургический стационар / ОРИТ на фоне инфузии', 'Инфузия аясында хирургиялық стационарға / ЖРБ-ға зембілде шұғыл тасымалдау');
+                tlTactics.textContent = K(
+                    'Тактика: строгий горизонтальный покой (при рвоте — положение на боку), холод на эпигастрий, запрет приёма пищи/жидкости. Обеспечить 1–2 периферических венозных катетера большого диаметра (16–18G), начать инфузию кристаллоидов (NaCl 0,9% / Рингер) под контролем АД (целевое САД при активном кровотечении 85–95 мм рт.ст. до эндоскопического гемостаза), транексамовая кислота 1000 мг в/в, оксигенотерапия.',
+                    'Тактикасы: қатаң көлденең тыныштық (құсқанда — қырынан жатқызу), эпигастрийге суық басу, тамақ/сұйықтық ішуге тыйым салу. 1–2 ірі перифериялық веналық катетер орнату, кристаллоидтар инфузиясын бастау (СҚҚ бақылауымен), транексам қышқылы 1000 мг в/і, оксигенотерапия.'
+                );
+            } else {
+                tlBox.className = 'rounded-2xl p-5 border-2 shadow-sm transition-colors duration-200 bg-amber-50 border-amber-500';
+                tlIcon.className = 'w-10 h-10 rounded-xl bg-amber-500 text-white flex items-center justify-center font-extrabold text-lg shrink-0';
+                tlIcon.textContent = '⚠';
+                tlBadge.className = 'text-xs font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-amber-600 text-white';
+                tlBadge.textContent = K('ЖЁЛТЫЙ — ЖКК СО СТАБИЛЬНОЙ ГЕМОДИНАМИКОЙ', 'САРЫ — ГЕМОДИНАМИКАСЫ ТҰРАҚТЫ АІЖҚ');
+                tlTitle.textContent = K('Обязательная госпитализация на носилках в хирургический стационар для экстренной ФГДС', 'Шұғыл ФГДС жүргізу үшін хирургиялық стационарға зембілде міндетті госпитализация');
+                tlTactics.textContent = K(
+                    'Тактика: даже при стабильном АД и ЧСС пациент с признаками ЖКК («кофейная гуща», мелена) имеет высокий риск рецидива массивного кровотечения и подлежит транспортировке строго на носилках в стационар с круглосуточной эндоскопической службой. Венозный доступ, холод на эпигастрий, голод.',
+                    'Тактикасы: ҚҚ мен ЖСЖ тұрақты болса да, АІЖҚ белгілері бар науқаста («кофе қоюы», мелена) жаппай қан кетудің қайталану қаупі жоғары және тәулік бойы эндоскопиялық қызметі бар стационарға тек зембілде тасымалдауға жатады.'
+                );
+            }
+
+            buildReports({ sbp, dbp, hr, spo2, shockIndex, bloodLossStage, hasUpper, hasLower });
+        }
+
+        function buildReports({ sbp, dbp, hr, spo2, shockIndex, bloodLossStage, hasUpper, hasLower }) {
+            const parts = [];
+            const dur = document.getElementById('duration').value.trim();
+            const vol = document.getElementById('bleedVolume').value.trim();
+
+            const bleedList = OPTIONS.bleedSigns.filter(b => selected.bleedSigns.has(b.id)).map(b => K(b.textRu, b.textKz));
+            const genList = OPTIONS.generalComp.filter(g => selected.generalComp.has(g.id)).map(g => K(g.textRu, g.textKz));
+
+            // Жалобы
+            let comp = K('При осмотре предъявляет жалобы на ', 'Қарау кезінде ');
+            const allComp = [...bleedList, ...genList];
+            if (allComp.length > 0) {
+                comp += `${allComp.join(', ')}${lang === 'kz' ? ' шағымданады' : ''}.`;
+                parts.push(comp);
+            }
+
+            // Анамнез
+            if (dur || vol) {
+                let anam = K('Вышеуказанные симптомы появились ', 'Жоғарыда аталған симптомдар ');
+                if (dur) anam += K(`в течение ${dur}`, `${dur} бұрын пайда болды`);
+                if (vol) anam += K(` (${vol})`, ` (${vol})`);
+                anam += '.';
+                parts.push(anam);
+            }
+
+            const histList = OPTIONS.history.filter(h => selected.history.has(h.id)).map(h => K(h.textRu, h.textKz));
+            if (histList.length > 0) {
+                parts.push(`${histList.join('; ')}.`);
+            }
+
+            // Объективный статус
+            const skinList = OPTIONS.skin.filter(s => selected.skin.has(s.id)).map(s => K(s.textRu, s.textKz));
+            if (skinList.length > 0) parts.push(`${skinList.join('. ')}.`);
+
+            const abdList = OPTIONS.abdomen.filter(a => selected.abdomen.has(a.id)).map(a => K(a.textRu, a.textKz));
+            if (abdList.length > 0) parts.push(`${abdList.join('. ')}.`);
+
+            // Гемодинамика и шоковый индекс
+            const vitals = [];
+            if (!isNaN(sbp) && !isNaN(dbp)) vitals.push(`АД ${sbp}/${dbp} мм рт.ст.`);
+            if (!isNaN(hr)) vitals.push(`ЧСС ${hr} уд/мин`);
+            if (!isNaN(spo2)) vitals.push(`SpO₂ ${spo2}%`);
+            if (shockIndex !== null) vitals.push(`шоковый индекс Альговера ${shockIndex} (${bloodLossStage})`);
+
+            if (vitals.length > 0) {
+                parts.push(K(`Гемодинамика при осмотре: ${vitals.join(', ')}.`, `Қарау кезіндегі гемодинамика: ${vitals.join(', ')}.`));
+            }
+
+            // Красные флаги
+            if (selected.redFlags.size > 0) {
+                const rfList = OPTIONS.redFlags.filter(r => selected.redFlags.has(r.id)).map(r => r.textRu);
+                parts.push(K(`Критические признаки: ${rfList.join('; ')}.`, `Критикалық белгілер: ${rfList.join('; ')}.`));
+            }
+
+            // Помощь и исход
+            const therapy = document.getElementById('therapyInput').value.trim();
+            if (therapy) {
+                parts.push(K(`Оказана помощь: ${therapy}.`, `Көрсетілген көмек: ${therapy}.`));
+            }
+
+            const outcome = document.getElementById('outcomeSelect').value;
+            const dest = document.getElementById('destination').value.trim();
+            const outMap = {
+                hosp_surg: K(
+                    `Пациент транспортирован строго на носилках в экстренном порядке в хирургический стационар${dest ? ' (' + dest + ')' : ''}.`,
+                    `Науқас шұғыл түрде тек зембілде хирургиялық стационарға${dest ? ' (' + dest + ')' : ''} тасымалданды.`
+                ),
+                hosp_icu: K(
+                    `Пациент транспортирован на носилках на фоне продолжающейся инфузионной терапии в ОРИТ / противошоковую палату${dest ? ' (' + dest + ')' : ''}.`,
+                    `Науқас жалғасып жатқан инфузиялық терапия аясында зембілде ЖРБ-ға${dest ? ' (' + dest + ')' : ''} тасымалданды.`
+                ),
+                refusal: K(
+                    'От предложенной экстренной госпитализации пациент категорически отказался; разъяснены угрожающие жизни риски рецидива массивного кровотечения и летального исхода, оформлен письменный отказ, передан актив в поликлинику.',
+                    'Ұсынылған шұғыл госпитализациядан науқас үзілді-кесілді бас тартты; жаппай қан кетудің қайталану және өлім қаупі түсіндірілді, жазбаша бас тарту ресімделді, емханаға актив берілді.'
+                )
+            };
+            if (outMap[outcome]) parts.push(outMap[outcome]);
+
+            document.getElementById('report-preview').textContent = parts.join(' ');
+
+            // SBAR
+            const sourceText = hasLower && !hasUpper ? 'ЖКК из нижних отделов' : 'ЖКК из верхних отделов';
+            const sbarLines = [
+                `S (Ситуация): Бригада СМП доставляет пациента с диагнозом: ${sourceText}${vol ? ' (' + vol + ')' : ''}.`,
+                `B (Анамнез): Давность — ${dur || 'уточняется'}. ${histList.join('; ') || 'Факторы риска уточняются'}.`,
+                `A (Оценка): АД ${!isNaN(sbp) && !isNaN(dbp) ? sbp + '/' + dbp : '—'} мм рт.ст., ЧСС ${!isNaN(hr) ? hr : '—'} уд/мин, ШИ Альговера ${shockIndex !== null ? shockIndex : '—'}.`,
+                `R (Помощь/Запрос): ${therapy || 'Венозный доступ, кристаллоиды, транексамовая кислота'}. Требуется экстренный осмотр хирурга, ФГДС, ОАК, группа крови.`
+            ];
+            document.getElementById('sbar-preview').textContent = sbarLines.join('\n');
+        }
+
+        // ═══════════════════════════════════════════════════════════
+        // СЕРТИФИКАЦИОННЫЙ ЗНАК (КГП «ОССМП» УЗКО)
+        // ═══════════════════════════════════════════════════════════
+        const CERT_ORG = 'КГП «ОССМП» УЗКО';
+        function renderCert() {
+            const c = '#006684', c2 = '#005068', bg = '#f0f7fa';
+            const ring = K('УЧЕБНО-СИМУЛЯЦИОННЫЙ ЦЕНТР', 'ОҚУ-СИМУЛЯЦИЯЛЫҚ ОРТАЛЫҒЫ');
+            const uid = 'cs' + Math.random().toString(36).slice(2, 7);
+            const svg = `<svg width="78" height="78" viewBox="0 0 120 120" role="img" style="flex-shrink:0">
+              <defs>
+                <path id="${uid}t" d="M19.9,80.43 A45,45 0 1,1 100.1,80.43" />
+                <path id="${uid}b" d="M19.32,86.41 A48.5,48.5 0 0,0 100.68,86.41" />
+              </defs>
+              <circle cx="60" cy="60" r="58" fill="${bg}" stroke="${c}" stroke-width="2.5"/>
+              <circle cx="60" cy="60" r="37" fill="none" stroke="${c}" stroke-width="1.2"/>
+              <circle cx="60" cy="60" r="54" fill="none" stroke="${c}" stroke-width="0.8" stroke-dasharray="2 2.2"/>
+              <text font-family="Inter, Arial, sans-serif" font-size="${lang === 'kz' ? 8 : 7.6}" font-weight="700" fill="${c2}" letter-spacing="0.5">
+                <textPath href="#${uid}t" startOffset="50%" text-anchor="middle">${ring}</textPath>
+              </text>
+              <text font-family="Inter, Arial, sans-serif" font-size="8.6" font-weight="800" fill="${c2}" letter-spacing="0.6">
+                <textPath href="#${uid}b" startOffset="50%" text-anchor="middle">${CERT_ORG}</textPath>
+              </text>
+              <path d="M53 40 h14 v13 h13 v14 h-13 v13 h-14 v-13 h-13 v-14 h13 z" fill="${c}" opacity="0.92"/>
+              <path d="M51 60 l6 6 l12 -13" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+              <text x="60" y="91" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="8" font-weight="800" fill="${c2}" letter-spacing="1">${K('СМП', 'ЖМЖ')}</text>
+            </svg>`;
+
+            document.getElementById('cert-badge').innerHTML = `${svg}
+              <div class="min-w-0">
+                <div class="text-[11px] font-semibold text-medical-600 tracking-wide">${K('Сертифицировано', 'Сертификатталған')}</div>
+                <div class="text-sm sm:text-base font-bold text-slate-800 leading-snug">${K('Учебно-симуляционный центр', 'Оқу-симуляциялық орталығы')}<br>${CERT_ORG}</div>
+                <div class="text-xs text-slate-500 mt-0.5">${K('Шаблон карты вызова СМП: Желудочно-кишечное кровотечение', 'ЖМЖ шақыру картасының үлгісі: Асқазан-ішек жолдарынан қан кету')}</div>
+              </div>`;
+        }
+
+        // ═══════════════════════════════════════════════════════════
+        // КОПИРОВАНИЕ И СБРОС
+        // ═══════════════════════════════════════════════════════════
+        function copyText(elementId) {
+            const text = document.getElementById(elementId).textContent;
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+                document.execCommand('copy');
+                showToast(K('Скопировано в буфер обмена', 'Алмасу буферіне көшірілді'));
+            } catch (e) {
+                showToast(K('Не удалось скопировать текст', 'Мәтінді көшіру мүмкін болмады'));
+            }
+            document.body.removeChild(ta);
+        }
+
+        function resetForm() {
+            ['duration', 'bleedVolume', 'sbp', 'dbp', 'hr', 'spo2', 'therapyInput', 'destination'].forEach(id => {
+                document.getElementById(id).value = '';
+            });
+            document.getElementById('outcomeSelect').value = 'hosp_surg';
+            selected = {
+                bleedSigns: new Set(['coffee_grounds', 'melena']),
+                generalComp: new Set(['weakness']),
+                history: new Set(['ulcer']),
+                skin: new Set(['pale_dry', 'conscious_clear']),
+                abdomen: new Set(['soft_mild_epi', 'hyperperistalsis']),
+                redFlags: new Set()
+            };
+            renderAllGroups();
+            updateAll();
+            showToast(K('Форма сброшена', 'Пішін тазартылды'));
+        }
+
+        function checkIconSvg() {
+            return `<svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg>`;
+        }
+
+        let toastTimer;
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-message').textContent = msg;
+            toast.classList.remove('opacity-0');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => toast.classList.add('opacity-0'), 2300);
+        }
+
+        // Инициализация
+        updateLangUI();
+        renderAllGroups();
+        renderCert();
+        updateAll();
+    </script>
+</body>
+</html>

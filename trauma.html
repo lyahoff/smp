@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Карта вызова СМП — ДТП, пожар, ЧС</title>
+    <!-- Подключение Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Шрифт Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        medical: {
+                            50: '#f0f7fa',
+                            100: '#d9ecf4',
+                            600: '#006684',
+                            700: '#005068',
+                            800: '#003c4e',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Убираем стандартные стрелки у числовых полей */
+        input[type='number']::-webkit-inner-spin-button,
+        input[type='number']::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type='number'] {
+            -moz-appearance: textfield;
+        }
+        .card-animate {
+            animation: cardSlideIn 0.2s ease-out forwards;
+        }
+        @keyframes cardSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(6px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased pb-28">
+
+    <!-- 1. Верхняя шапка -->
+    <header class="bg-medical-600 text-white sticky top-0 z-20 shadow-md">
+        <div class="max-w-3xl mx-auto px-4 py-3.5 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <!-- Медицинская иконка креста СМП -->
+                <div class="w-8 h-8 rounded-xl bg-white/15 flex items-center justify-center shrink-0">
+                    <svg class="w-5 h-5 text-sky-100" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4.5v15m7.5-7.5h-15"></path>
+                    </svg>
+                </div>
+                <div class="min-w-0">
+                    <h1 class="text-base sm:text-lg font-bold tracking-tight leading-tight truncate">Карта вызова СМП — ДТП, пожар, ЧС</h1>
+                    <p class="text-[11px] text-sky-100/85 hidden sm:block">Оперативное заполнение карты вызова с учётом каждого пострадавшего</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+                <button type="button" onclick="askResetForm()" title="Сбросить все поля" class="flex items-center gap-1.5 bg-medical-700 hover:bg-medical-800 active:scale-95 transition px-3 py-1.5 rounded-lg text-sm font-medium shrink-0">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                    </svg>
+                    <span>Сброс</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Основной контейнер формы -->
+    <main class="max-w-3xl mx-auto px-4 pt-5 space-y-5">
+
+        <!-- БЛОК 1: Выбор типа происшествия -->
+        <section class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 space-y-3.5">
+            <div class="flex items-center justify-between gap-2">
+                <h2 class="text-base sm:text-lg font-bold text-medical-600">1. Тип происшествия</h2>
+                <span id="incident-type-badge" class="text-xs font-bold text-medical-700 bg-medical-50 px-2.5 py-0.5 rounded-full border border-medical-600/20">Шаблон (ДТП)</span>
+            </div>
+
+            <!-- Интерактивные кнопки-табы/чипы выбора ЧС -->
+            <div class="flex flex-wrap gap-2" id="group-incidentType"></div>
+
+            <!-- Дополнительное поле при выборе "Иное ЧС" -->
+            <div id="custom-incident-box" class="hidden pt-1">
+                <label class="block text-xs font-medium text-slate-500 mb-1">Уточните вид ЧС для заголовка шаблона (необязательно)</label>
+                <input type="text" id="customIncidentTitle" placeholder="Например: Утопление, Поражение электротоком, Массовое отравление..." oninput="updateAll()"
+                    class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:border-medical-600 focus:ring-2 focus:ring-medical-600/20 outline-none transition">
+            </div>
+        </section>
+
+        <!-- БЛОК 2: Общие сведения о происшествии -->
+        <section class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 space-y-4">
+            <h2 class="text-base sm:text-lg font-bold text-medical-600">2. Общие сведения о происшествии</h2>
+
+            <!-- Динамическое поле обстоятельств -->
+            <div>
+                <div class="flex items-center justify-between mb-1">
+                    <label id="incident-details-label" class="block text-xs font-semibold text-slate-600">Данные автомобиля:</label>
+                    <button type="button" onclick="clearIncidentDetails()" class="text-xs text-slate-400 hover:text-slate-600 transition">Очистить</button>
+                </div>
+                <textarea id="incidentDetails" rows="2" placeholder="Марка, модель, госномер, характер столкновения..." oninput="updateAll()"
+                    class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:border-medical-600 focus:ring-2 focus:ring-medical-600/20 outline-none transition resize-y"></textarea>
+
+                <!-- Тематические чипы-подсказки -->
+                <div class="mt-2 flex flex-wrap gap-1.5" id="group-incidentChips"></div>
+            </div>
+
+            <hr class="border-slate-100">
+
+            <!-- Счётчик количества пострадавших (от 1 до 30) -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <label for="casualtyCount" class="block text-sm font-bold text-slate-800">Количество пострадавших:</label>
+                    <p class="text-xs text-slate-500 mt-0.5">От 1 до 30. Карточки пострадавших создаются автоматически без потери данных</p>
+                </div>
+
+                <div class="flex items-center gap-2 self-start sm:self-auto">
+                    <button type="button" onclick="changeCasualtyCount(-1)" aria-label="Уменьшить количество"
+                        class="w-11 h-11 rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-700 font-bold text-xl flex items-center justify-center border border-slate-300 transition select-none">
+                        −
+                    </button>
+                    <input type="number" id="casualtyCount" min="1" max="30" inputmode="numeric" value="1" oninput="handleCountInput(this.value)" onblur="normalizeCountInput(this.value)"
+                        class="w-16 h-11 text-center text-lg font-extrabold text-medical-800 bg-medical-50 border-2 border-medical-600 rounded-xl focus:outline-none focus:ring-2 focus:ring-medical-600/20">
+                    <button type="button" onclick="changeCasualtyCount(1)" aria-label="Увеличить количество"
+                        class="w-11 h-11 rounded-xl bg-medical-600 hover:bg-medical-700 active:scale-95 text-white font-bold text-xl flex items-center justify-center shadow-sm transition select-none">
+                        +
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- БЛОК 3: Карточки пострадавших -->
+        <div id="casualties-container" class="space-y-5"></div>
+
+        <!-- Кнопка "+ Добавить пострадавшего" -->
+        <div>
+            <button type="button" onclick="changeCasualtyCount(1)"
+                class="w-full py-3.5 px-4 rounded-2xl border-2 border-dashed border-medical-600/40 bg-white hover:bg-medical-50 active:scale-[0.99] text-medical-700 font-semibold text-sm flex items-center justify-center gap-2 transition shadow-xs">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 4.5v15m7.5-7.5h-15"></path>
+                </svg>
+                <span>Добавить пострадавшего</span>
+            </button>
+        </div>
+
+        <!-- БЛОК 4: Готовый монолитный текст шаблона для карты / рапорта -->
+        <section class="bg-medical-50 rounded-2xl p-5 border border-medical-600/25 shadow-sm">
+            <div class="flex items-center justify-between gap-2 mb-2.5">
+                <h3 class="text-sm font-bold text-medical-700">Готовый шаблон карты вызова:</h3>
+                <button type="button" onclick="copyTemplate()" class="shrink-0 text-xs font-semibold text-medical-700 bg-white hover:bg-medical-100 px-3 py-1.5 rounded-lg border border-medical-600/30 transition flex items-center gap-1.5">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2"></path>
+                    </svg>
+                    <span>Скопировать шаблон</span>
+                </button>
+            </div>
+            <div id="report-preview" class="font-sans text-sm text-slate-800 leading-relaxed bg-white p-4 rounded-xl border border-slate-200/80 whitespace-pre-line select-all"></div>
+        </section>
+
+        <!-- БЛОК 5: Сертификационный знак учебного центра (перенесён 1-в-1) -->
+        <section id="cert-badge" class="flex items-center gap-4 bg-white rounded-2xl p-4 border border-medical-600/25 shadow-sm"></section>
+
+    </main>
+
+    <!-- Закреплённая нижняя панель -->
+    <div class="fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur-md border-t border-slate-200 p-3.5 z-20 shadow-lg">
+        <div class="max-w-3xl mx-auto">
+            <button type="button" onclick="copyTemplate()" class="w-full bg-medical-600 hover:bg-medical-700 active:scale-[0.99] text-white font-semibold py-3.5 px-6 rounded-xl shadow-md flex items-center justify-center gap-2 transition text-base">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"></path>
+                </svg>
+                <span>Скопировать заполненный шаблон</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Модальное окно подтверждения сброса -->
+    <div id="reset-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl border border-slate-200 space-y-4">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-red-100 text-red-600 flex items-center justify-center shrink-0">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+                    </svg>
+                </div>
+                <div>
+                    <h3 class="text-base font-bold text-slate-900">Сбросить карту вызова?</h3>
+                    <p class="text-xs text-slate-500">Все введённые поля будут очищены, а количество пострадавших вернётся к 1.</p>
+                </div>
+            </div>
+            <div class="flex items-center justify-end gap-2">
+                <button type="button" onclick="closeResetModal()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-medium transition">Отмена</button>
+                <button type="button" onclick="confirmResetForm()" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-sm font-medium transition">Да, сбросить</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast уведомление -->
+    <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-sm font-medium px-4 py-2.5 rounded-xl shadow-xl opacity-0 pointer-events-none transition-opacity duration-200 z-50 flex items-center gap-2">
+        <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path>
+        </svg>
+        <span id="toast-message">Шаблон скопирован в буфер обмена</span>
+    </div>
+
+    <script>
+        // ═══════════════════════════════════════════════════════════
+        // СПРАВОЧНИК ТИПОВ ПРОИСШЕСТВИЙ (ДТП И ЧС)
+        // ═══════════════════════════════════════════════════════════
+        const INCIDENT_CONFIGS = [
+            {
+                id: 'dtp',
+                tabTitle: 'ДТП',
+                reportTitle: 'ДТП',
+                detailsLabel: 'Данные автомобиля:',
+                detailsPlaceholder: 'Марка, модель, госномер, характер столкновения (лобовое, боковое, наезд на пешехода, опрокидывание)...',
+                chips: [
+                    'Лобовое столкновение',
+                    'Боковое столкновение',
+                    'Наезд на пешехода',
+                    'Опрокидывание ТС',
+                    'Наезд на препятствие',
+                    'Водитель',
+                    'Пассажир',
+                    'Пешеход'
+                ],
+                diagnoses: [
+                    'ЗЧМТ, СГМ',
+                    'Ушиб грудной клетки',
+                    'Перелом костей таза',
+                    'Закрытый перелом бедра',
+                    'Перелом рёбер',
+                    'Тупая травма живота',
+                    'Политравма, травматический шок',
+                    'Ссадины и ушибы мягких тканей'
+                ]
+            },
+            {
+                id: 'fire',
+                tabTitle: 'Пожар / Задымление',
+                reportTitle: 'Пожар / Задымление',
+                detailsLabel: 'Данные объекта возгорания / задымления:',
+                detailsPlaceholder: 'Тип объекта (квартира, частный дом, подъезд, автотранспорт), этаж, площадь возгорания, задымление...',
+                chips: [
+                    'Квартира',
+                    'Частный дом',
+                    'Подъезд / подвал',
+                    'Производственное помещение',
+                    'Автотранспорт',
+                    'Открытое горение',
+                    'Сильное задымление',
+                    'Эвакуирован силами ДЧС'
+                ],
+                diagnoses: [
+                    'Отравление продуктами горения',
+                    'Отравление угарным газом (CO)',
+                    'Термический ожог пламенем I–II ст.',
+                    'Термический ожог пламенем II–III ст. (...%)',
+                    'Ожог верхних дыхательных путей',
+                    'Ожоговый шок',
+                    'Острая реакция на стресс'
+                ]
+            },
+            {
+                id: 'collapse',
+                tabTitle: 'Обрушение здания',
+                reportTitle: 'Обрушение здания',
+                detailsLabel: 'Данные объекта обрушения:',
+                detailsPlaceholder: 'Тип здания или конструкции, этаж/площадь обрушения, наличие завалов, извлечение спасателями...',
+                chips: [
+                    'Частичное обрушение перекрытий',
+                    'Полное обрушение конструкции',
+                    'Строительный объект',
+                    'Жилой дом',
+                    'Наличие завалов',
+                    'Извлечён спасателями из-под завала'
+                ],
+                diagnoses: [
+                    'Синдром длительного сдавления (СДС)',
+                    'Политравма',
+                    'Множественные переломы костей',
+                    'ЗЧМТ, СГМ',
+                    'Травматический шок',
+                    'Ушибы и ссадины туловища и конечностей'
+                ]
+            },
+            {
+                id: 'gas',
+                tabTitle: 'Взрыв / Утечка газа',
+                reportTitle: 'Взрыв / Утечка газа',
+                detailsLabel: 'Данные происшествия (взрыв / утечка):',
+                detailsPlaceholder: 'Вид газа/вещества, характер взрыва или утечки, разрушения остекления/конструкций...',
+                chips: [
+                    'Взрыв бытового газа',
+                    'Хлопок газовоздушной смеси',
+                    'Утечка природного газа',
+                    'Утечка токсичного газа',
+                    'Разрушение перегородок и остекления'
+                ],
+                diagnoses: [
+                    'Баротравма',
+                    'Термический ожог пламенем (...%)',
+                    'Отравление бытовым газом',
+                    'Множественные осколочные ранения',
+                    'ЗЧМТ, контузия',
+                    'Острая реакция на стресс'
+                ]
+            },
+            {
+                id: 'other',
+                tabTitle: 'Иное ЧС',
+                reportTitle: 'ЧС',
+                detailsLabel: 'Данные происшествия / ЧС:',
+                detailsPlaceholder: 'Описание чрезвычайной ситуации, поражающего фактора и обстановки на месте...',
+                chips: [
+                    'Массовое обращение',
+                    'Поражение электротоком',
+                    'Утопление',
+                    'Общее переохлаждение',
+                    'Химическое / пищевое отравление'
+                ],
+                diagnoses: [
+                    'Острое отравление неизвестным веществом',
+                    'Электротравма',
+                    'Общее переохлаждение',
+                    'Состояние после утопления',
+                    'Острая реакция на стресс'
+                ]
+            }
+        ];
+
+        // Варианты степени тяжести состояния
+        const SEVERITY_OPTIONS = [
+            {
+                value: 'тяжёлое',
+                label: 'тяжёлое',
+                activeClass: 'bg-red-100 text-red-900 border-red-500 shadow-sm',
+                inactiveClass: 'bg-white text-red-700 border-red-200 hover:bg-red-50'
+            },
+            {
+                value: 'средней тяжести',
+                label: 'средней тяжести',
+                activeClass: 'bg-amber-100 text-amber-900 border-amber-500 shadow-sm',
+                inactiveClass: 'bg-white text-amber-700 border-amber-200 hover:bg-amber-50'
+            },
+            {
+                value: 'лёгкое',
+                label: 'лёгкое',
+                activeClass: 'bg-emerald-100 text-emerald-900 border-emerald-500 shadow-sm',
+                inactiveClass: 'bg-white text-emerald-700 border-emerald-200 hover:bg-emerald-50'
+            }
+        ];
+
+        // Быстрые варианты госпитализации
+        const HOSPITAL_CHIPS = [
+            'ОМБ г. Темиртау',
+            'Областная клиническая больница',
+            'Центральная больница',
+            'Травмпункт',
+            'Отказ от госпитализации',
+            'Смерть до приезда СМП'
+        ];
+
+        // ═══════════════════════════════════════════════════════════
+        // СОСТОЯНИЕ ПРИЛОЖЕНИЯ
+        // ═══════════════════════════════════════════════════════════
+        let state = {
+            incidentId: 'dtp',
+            customIncidentTitle: '',
+            incidentDetails: '',
+            casualties: [createCasualty()]
+        };
+
+        function createCasualty() {
+            return {
+                id: Date.now() + Math.random(),
+                collapsed: false,
+                cardNumber: '',
+                fullName: '',
+                birthDate: '',
+                address: '',
+                severity: '',
+                diagnosis: '',
+                hospital: ''
+            };
+        }
+
+        function getCurrentIncident() {
+            return INCIDENT_CONFIGS.find(c => c.id === state.incidentId) || INCIDENT_CONFIGS[0];
+        }
+
+        // ═══════════════════════════════════════════════════════════
+        // СЕРТИФИКАЦИОННЫЙ ЗНАК (перенесён 1-в-1 из шаблона)
+        // ═══════════════════════════════════════════════════════════
+        const CERT_ORG = 'КГП «ОССМП» УЗКО';
+        function certSealSvg(size) {
+            const c = '#006684', c2 = '#005068', bg = '#f0f7fa';
+            const ring = 'УЧЕБНО-СИМУЛЯЦИОННЫЙ ЦЕНТР';
+            const uid = 'cs' + Math.random().toString(36).slice(2, 7);
+            return `<svg width="${size}" height="${size}" viewBox="0 0 120 120" role="img" style="flex-shrink:0">
+              <defs>
+                <path id="${uid}t" d="M19.9,80.43 A45,45 0 1,1 100.1,80.43" />
+                <path id="${uid}b" d="M19.32,86.41 A48.5,48.5 0 0,0 100.68,86.41" />
+              </defs>
+              <circle cx="60" cy="60" r="58" fill="${bg}" stroke="${c}" stroke-width="2.5"/>
+              <circle cx="60" cy="60" r="37" fill="none" stroke="${c}" stroke-width="1.2"/>
+              <circle cx="60" cy="60" r="54" fill="none" stroke="${c}" stroke-width="0.8" stroke-dasharray="2 2.2"/>
+              <text font-family="Inter, Arial, sans-serif" font-size="7.6" font-weight="700" fill="${c2}" letter-spacing="0.5">
+                <textPath href="#${uid}t" startOffset="50%" text-anchor="middle">${ring}</textPath>
+              </text>
+              <text font-family="Inter, Arial, sans-serif" font-size="8.6" font-weight="800" fill="${c2}" letter-spacing="0.6">
+                <textPath href="#${uid}b" startOffset="50%" text-anchor="middle">${CERT_ORG}</textPath>
+              </text>
+              <path d="M53 40 h14 v13 h13 v14 h-13 v13 h-14 v-13 h-13 v-14 h13 z" fill="${c}" opacity="0.92"/>
+              <path d="M51 60 l6 6 l12 -13" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+              <text x="60" y="91" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="7.5" font-weight="800" fill="${c2}" letter-spacing="0.8">СМП / ЧС</text>
+            </svg>`;
+        }
+
+        function renderCert() {
+            document.getElementById('cert-badge').innerHTML = `${certSealSvg(80)}
+              <div class="min-w-0">
+                <div class="text-[11px] font-semibold text-medical-600 tracking-wide">Сертифицировано</div>
+                <div class="text-sm sm:text-base font-bold text-slate-800 leading-snug">Учебно-симуляционный центр<br>${CERT_ORG}</div>
+                <div class="text-xs text-slate-500 mt-0.5">Шаблон карты вызова СМП (ДТП, пожар, ЧС)</div>
+              </div>`;
+        }
+
+        // ═══════════════════════════════════════════════════════════
+        // БЛОК 1 И БЛОК 2: ТИП ПРОИСШЕСТВИЯ И ОБЩИЕ СВЕДЕНИЯ
+        // ═══════════════════════════════════════════════════════════
+        function renderIncidentSelector() {
+            const container = document.getElementById('group-incidentType');
+            container.innerHTML = '';
+
+            INCIDENT_CONFIGS.forEach(cfg => {
+                const isSelected = cfg.id === state.incidentId;
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = "inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-medium border transition cursor-pointer select-none active:scale-95 " +
+                    (isSelected
+                        ? "bg-medical-100 text-medical-800 border-medical-600 shadow-sm"
+                        : "bg-white text-slate-600 border-slate-300 hover:bg-slate-50");
+                btn.innerHTML = `${isSelected ? checkIconSvg() : ''}<span>${cfg.tabTitle}</span>`;
+                btn.onclick = () => {
+                    state.incidentId = cfg.id;
+                    renderIncidentSelector();
+                    applyIncidentConfig();
+                    renderCasualties();
+                    updateAll();
+                };
+                container.appendChild(btn);
+            });
+        }
+
+        function applyIncidentConfig() {
+            const cfg = getCurrentIncident();
+            const customBox = document.getElementById('custom-incident-box');
+            customBox.classList.toggle('hidden', cfg.id !== 'other');
+
+            const headerTitle = (cfg.id === 'other' && state.customIncidentTitle.trim())
+                ? state.customIncidentTitle.trim()
+                : cfg.reportTitle;
+            document.getElementById('incident-type-badge').textContent = `Шаблон (${headerTitle})`;
+
+            document.getElementById('incident-details-label').textContent = cfg.detailsLabel;
+            document.getElementById('incidentDetails').placeholder = cfg.detailsPlaceholder;
+
+            const chipsContainer = document.getElementById('group-incidentChips');
+            chipsContainer.innerHTML = '';
+            cfg.chips.forEach(chipText => {
+                const chip = document.createElement('button');
+                chip.type = 'button';
+                chip.className = "px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 hover:bg-medical-50 text-slate-700 hover:text-medical-700 border border-slate-200 transition active:scale-95";
+                chip.textContent = `+ ${chipText}`;
+                chip.onclick = () => {
+                    const input = document.getElementById('incidentDetails');
+                    const cur = input.value.trim();
+                    if (!cur) {
+                        input.value = chipText;
+                    } else if (!cur.toLowerCase().includes(chipText.toLowerCase())) {
+                        input.value = `${cur}, ${chipText.toLowerCase()}`;
+                    }
+                    state.incidentDetails = input.value;
+                    updateAll();
+                };
+                chipsContainer.appendChild(chip);
+            });
+        }
+
+        function clearIncidentDetails() {
+            document.getElementById('incidentDetails').value = '';
+            state.incidentDetails = '';
+            updateAll();
+        }
+
+        // ═══════════════════════════════════════════════════════════
+        // УПРАВЛЕНИЕ КОЛИЧЕСТВОМ ПОСТРАДАВШИХ (1–30)
+        // ═══════════════════════════════════════════════════════════
+        function changeCasualtyCount(delta) {
+            const nextCount = Math.max(1, Math.min(30, state.casualties.length + delta));
+            setCasualtyCount(nextCount);
+        }
+
+        function handleCountInput(rawValue) {
+            if (rawValue === '') return;
+            const parsed = parseInt(rawValue, 10);
+            if (!isNaN(parsed)) {
+                setCasualtyCount(Math.max(1, Math.min(30, parsed)));
+            }
+        }
+
+        function normalizeCountInput(rawValue) {
+            const parsed = parseInt(rawValue, 10);
+            const safe = isNaN(parsed) ? 1 : Math.max(1, Math.min(30, parsed));
+            setCasualtyCount(safe);
+        }
+
+        function setCasualtyCount(targetCount) {
+            const safeCount = Math.max(1, Math.min(30, targetCount));
+            const currentLen = state.casualties.length;
+            if (safeCount > currentLen) {
+                for (let i = currentLen; i < safeCount; i++) {
+                    state.casualties.push(createCasualty());
+                }
+            } else if (safeCount < currentLen) {
+                state.casualties = state.casualties.slice(0, safeCount);
+            }
+            document.getElementById('casualtyCount').value = safeCount;
+            renderCasualties();
+            updateAll();
+        }
+
+        // ═══════════════════════════════════════════════════════════
+        // БЛОК 3: КАРТОЧКИ ПОСТРАДАВШИХ
+        // ═══════════════════════════════════════════════════════════
+        function renderCasualties() {
+            const container = document.getElementById('casualties-container');
+            container.innerHTML = '';
+            const count = state.casualties.length;
+            document.getElementById('casualtyCount').value = count;
+            const cfg = getCurrentIncident();
+
+            state.casualties.forEach((person, idx) => {
+                const card = document.createElement('section');
+                card.className = "bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 space-y-4 card-animate";
+
+                // Шапка карточки: Пострадавший №X + номер карты бейдж + очистить / свернуть / удалить
+                const cardBadge = person.cardNumber.trim()
+                    ? `<span class="text-[11px] font-semibold text-medical-700 bg-medical-50 px-2 py-0.5 rounded-md border border-medical-600/20">Карта: ${escapeHtml(person.cardNumber.trim())}</span>`
+                    : '';
+                const namePreview = person.collapsed && person.fullName.trim()
+                    ? `<span class="text-xs text-slate-500 truncate max-w-[160px] sm:max-w-[240px]">— ${escapeHtml(person.fullName.trim())}</span>`
+                    : '';
+
+                const headerDiv = document.createElement('div');
+                headerDiv.className = `flex items-center justify-between gap-2 ${person.collapsed ? '' : 'pb-2.5 border-b border-slate-100'}`;
+                headerDiv.innerHTML = `
+                    <div class="flex items-center gap-2 min-w-0 flex-wrap">
+                        <span class="w-7 h-7 rounded-lg bg-medical-600 text-white text-xs font-extrabold flex items-center justify-center shadow-xs shrink-0">${idx + 1}</span>
+                        <h3 class="text-base sm:text-lg font-bold text-medical-600 shrink-0">Пострадавший №${idx + 1}</h3>
+                        ${cardBadge}
+                        ${namePreview}
+                    </div>
+                    <div class="flex items-center gap-1 shrink-0">
+                        <button type="button" data-clear="${idx}" title="Очистить карточку" class="text-xs font-medium text-slate-400 hover:text-amber-600 px-2 py-1 rounded-lg hover:bg-amber-50 transition">
+                            Очистить
+                        </button>
+                        <button type="button" data-toggle="${idx}" title="${person.collapsed ? 'Развернуть' : 'Свернуть'}" class="text-xs font-medium text-slate-500 hover:text-medical-700 px-2 py-1 rounded-lg hover:bg-medical-50 transition flex items-center gap-1">
+                            <svg class="w-4 h-4 transition-transform ${person.collapsed ? 'rotate-180' : ''}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7"></path>
+                            </svg>
+                            <span class="hidden sm:inline">${person.collapsed ? 'Развернуть' : 'Свернуть'}</span>
+                        </button>
+                        ${count > 1 ? `
+                            <button type="button" data-remove="${idx}" title="Удалить пострадавшего" class="text-xs font-medium text-slate-400 hover:text-red-600 px-2 py-1 rounded-lg hover:bg-red-50 transition flex items-center gap-1">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                            </button>
+                        ` : ''}
+                    </div>
+                `;
+                card.appendChild(headerDiv);
+
+                // Если карточка свёрнута — подключаем только обработчики шапки
+                if (person.collapsed) {
+                    bindHeaderActions(card, idx);
+                    container.appendChild(card);
+                    return;
+                }
+
+                // Тело карточки
+                const bodyDiv = document.createElement('div');
+                bodyDiv.className = "space-y-4";
+
+                // 1. Номер карты вызова + Данные пострадавшего (ФИО, пол)
+                const rowOne = document.createElement('div');
+                rowOne.className = "grid grid-cols-1 sm:grid-cols-12 gap-3.5";
+                rowOne.innerHTML = `
+                    <div class="sm:col-span-4">
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Номер карты вызова:</label>
+                        <input type="text" data-input="cardNumber" value="${escapeHtml(person.cardNumber)}" placeholder="№ 1245/1"
+                            class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-semibold text-medical-800 bg-medical-50/40 focus:bg-white focus:border-medical-600 focus:ring-2 focus:ring-medical-600/20 outline-none transition">
+                    </div>
+                    <div class="sm:col-span-8">
+                        <div class="flex flex-wrap items-center justify-between gap-1.5 mb-1">
+                            <label class="block text-xs font-semibold text-slate-600">Данные пострадавшего (ФИО, пол):</label>
+                            <div class="flex flex-wrap gap-1">
+                                <button type="button" data-unknown="Неизвестный мужчина (на вид ~35–40 лет)" class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-slate-100 hover:bg-medical-50 text-slate-700 hover:text-medical-700 border border-slate-200 transition">Неизв. муж.</button>
+                                <button type="button" data-unknown="Неизвестная женщина (на вид ~30–35 лет)" class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-slate-100 hover:bg-medical-50 text-slate-700 hover:text-medical-700 border border-slate-200 transition">Неизв. жен.</button>
+                                <button type="button" data-unknown="Ребёнок" class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 transition">Ребёнок</button>
+                            </div>
+                        </div>
+                        <input type="text" data-input="fullName" value="${escapeHtml(person.fullName)}" placeholder="Иванов Иван Иванович, муж."
+                            class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:border-medical-600 focus:ring-2 focus:ring-medical-600/20 outline-none transition">
+                    </div>
+                `;
+                bodyDiv.appendChild(rowOne);
+
+                // 2. Дата рождения и Домашний адрес
+                const rowTwo = document.createElement('div');
+                rowTwo.className = "grid grid-cols-1 sm:grid-cols-12 gap-3.5";
+                rowTwo.innerHTML = `
+                    <div class="sm:col-span-4">
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Дата рождения:</label>
+                        <input type="text" data-input="birthDate" value="${escapeHtml(person.birthDate)}" placeholder="15.05.1988 или ~35 лет"
+                            class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:border-medical-600 focus:ring-2 focus:ring-medical-600/20 outline-none transition">
+                    </div>
+                    <div class="sm:col-span-8">
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Домашний адрес:</label>
+                        <input type="text" data-input="address" value="${escapeHtml(person.address)}" placeholder="г. Темиртау, пр. Мира, д. 12, кв. 45"
+                            class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:border-medical-600 focus:ring-2 focus:ring-medical-600/20 outline-none transition">
+                    </div>
+                `;
+                bodyDiv.appendChild(rowTwo);
+
+                // 3. Состояние (тяжёлое / средней тяжести / лёгкое)
+                const sevBlock = document.createElement('div');
+                sevBlock.innerHTML = `<label class="block text-xs font-semibold text-slate-600 mb-1.5">Состояние:</label>`;
+                const sevGroup = document.createElement('div');
+                sevGroup.className = "flex flex-wrap gap-2";
+
+                SEVERITY_OPTIONS.forEach(opt => {
+                    const isSelected = person.severity === opt.value;
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = "inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-medium border transition cursor-pointer select-none active:scale-95 " +
+                        (isSelected ? opt.activeClass : opt.inactiveClass);
+                    btn.innerHTML = `${isSelected ? checkIconSvg() : ''}<span>${opt.label}</span>`;
+                    btn.onclick = () => {
+                        state.casualties[idx].severity = isSelected ? '' : opt.value;
+                        renderCasualties();
+                        updateAll();
+                    };
+                    sevGroup.appendChild(btn);
+                });
+                sevBlock.appendChild(sevGroup);
+                bodyDiv.appendChild(sevBlock);
+
+                // 4. Диагноз + быстрые кликабельные подсказки-чипы
+                const diagBlock = document.createElement('div');
+                diagBlock.innerHTML = `
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Диагноз:</label>
+                    <textarea data-input="diagnosis" rows="2" placeholder="Предварительный клинический диагноз..."
+                        class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:border-medical-600 focus:ring-2 focus:ring-medical-600/20 outline-none transition resize-y">${escapeHtml(person.diagnosis)}</textarea>
+                `;
+                const diagChips = document.createElement('div');
+                diagChips.className = "mt-2 flex flex-wrap gap-1.5";
+                cfg.diagnoses.forEach(dText => {
+                    const chip = document.createElement('button');
+                    chip.type = 'button';
+                    chip.className = "px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 hover:bg-medical-50 text-slate-700 hover:text-medical-700 border border-slate-200 transition active:scale-95";
+                    chip.textContent = `+ ${dText}`;
+                    chip.onclick = () => {
+                        const ta = diagBlock.querySelector('[data-input="diagnosis"]');
+                        const cur = ta.value.trim();
+                        if (!cur) {
+                            ta.value = dText;
+                        } else if (!cur.toLowerCase().includes(dText.toLowerCase())) {
+                            ta.value = `${cur}. ${dText}`;
+                        }
+                        state.casualties[idx].diagnosis = ta.value;
+                        updateAll();
+                    };
+                    diagChips.appendChild(chip);
+                });
+                diagBlock.appendChild(diagChips);
+                bodyDiv.appendChild(diagBlock);
+
+                // 5. Куда госпитализирован + быстрые чипы выбора
+                const hospBlock = document.createElement('div');
+                hospBlock.innerHTML = `
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Куда госпитализирован:</label>
+                    <input type="text" data-input="hospital" value="${escapeHtml(person.hospital)}" placeholder="Название стационара, отделение или отказ от госпитализации"
+                        class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:border-medical-600 focus:ring-2 focus:ring-medical-600/20 outline-none transition">
+                `;
+                const hospChips = document.createElement('div');
+                hospChips.className = "mt-2 flex flex-wrap gap-1.5";
+                HOSPITAL_CHIPS.forEach(hText => {
+                    const chip = document.createElement('button');
+                    chip.type = 'button';
+                    chip.className = "px-2.5 py-1 rounded-lg text-xs font-medium bg-medical-50/70 hover:bg-medical-100 text-medical-800 border border-medical-600/20 transition active:scale-95";
+                    chip.textContent = hText;
+                    chip.onclick = () => {
+                        const inp = hospBlock.querySelector('[data-input="hospital"]');
+                        inp.value = hText;
+                        state.casualties[idx].hospital = hText;
+                        updateAll();
+                    };
+                    hospChips.appendChild(chip);
+                });
+                hospBlock.appendChild(hospChips);
+                bodyDiv.appendChild(hospBlock);
+
+                card.appendChild(bodyDiv);
+
+                // Привязываем обработчики полей ввода и кнопок карточки
+                bindHeaderActions(card, idx);
+
+                card.querySelectorAll('[data-input]').forEach(el => {
+                    el.addEventListener('input', e => {
+                        const field = e.target.getAttribute('data-input');
+                        state.casualties[idx][field] = e.target.value;
+                        updateAll();
+                    });
+                });
+
+                card.querySelectorAll('[data-unknown]').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const val = btn.getAttribute('data-unknown');
+                        state.casualties[idx].fullName = val;
+                        const inp = card.querySelector('[data-input="fullName"]');
+                        if (inp) inp.value = val;
+                        updateAll();
+                    });
+                });
+
+                container.appendChild(card);
+            });
+        }
+
+        function bindHeaderActions(card, idx) {
+            const removeBtn = card.querySelector('[data-remove]');
+            if (removeBtn) {
+                removeBtn.addEventListener('click', () => {
+                    if (state.casualties.length > 1) {
+                        state.casualties.splice(idx, 1);
+                        renderCasualties();
+                        updateAll();
+                    }
+                });
+            }
+
+            const toggleBtn = card.querySelector('[data-toggle]');
+            if (toggleBtn) {
+                toggleBtn.addEventListener('click', () => {
+                    state.casualties[idx].collapsed = !state.casualties[idx].collapsed;
+                    renderCasualties();
+                });
+            }
+
+            const clearBtn = card.querySelector('[data-clear]');
+            if (clearBtn) {
+                clearBtn.addEventListener('click', () => {
+                    const keepId = state.casualties[idx].id;
+                    state.casualties[idx] = { ...createCasualty(), id: keepId };
+                    renderCasualties();
+                    updateAll();
+                    showToast(`Карточка пострадавшего №${idx + 1} очищена`);
+                });
+            }
+        }
+
+        // ═══════════════════════════════════════════════════════════
+        // БЛОК 4: ФОРМИРОВАНИЕ ГОТОВОГО ТЕКСТА ШАБЛОНА В РЕАЛЬНОМ ВРЕМЕНИ
+        // ═══════════════════════════════════════════════════════════
+        function updateAll() {
+            const cfg = getCurrentIncident();
+            const headerTitle = (cfg.id === 'other' && state.customIncidentTitle.trim())
+                ? state.customIncidentTitle.trim()
+                : cfg.reportTitle;
+
+            document.getElementById('incident-type-badge').textContent = `Шаблон (${headerTitle})`;
+
+            const lines = [];
+            lines.push(`Шаблон (${headerTitle})`);
+            lines.push(`${cfg.detailsLabel} ${state.incidentDetails.trim()}`);
+            lines.push(`Количество пострадавших: ${state.casualties.length}`);
+
+            if (state.casualties.length === 1) {
+                const p = state.casualties[0];
+                lines.push(`Номер карты вызова: ${p.cardNumber.trim()}`);
+                lines.push(`Данные пострадавшего: ${p.fullName.trim()}`);
+                lines.push(`Дата рождения: ${p.birthDate.trim()}`);
+                lines.push(`Домашний адрес: ${p.address.trim()}`);
+                lines.push(`Состояние: ${p.severity}`);
+                lines.push(`Диагноз: ${p.diagnosis.trim()}`);
+                lines.push(`Куда госпитализирован: ${p.hospital.trim()}`);
+            } else {
+                lines.push('');
+                state.casualties.forEach((p, idx) => {
+                    lines.push(`Пострадавший №${idx + 1}:`);
+                    lines.push(`Номер карты вызова: ${p.cardNumber.trim()}`);
+                    lines.push(`Данные пострадавшего: ${p.fullName.trim()}`);
+                    lines.push(`Дата рождения: ${p.birthDate.trim()}`);
+                    lines.push(`Домашний адрес: ${p.address.trim()}`);
+                    lines.push(`Состояние: ${p.severity}`);
+                    lines.push(`Диагноз: ${p.diagnosis.trim()}`);
+                    lines.push(`Куда госпитализирован: ${p.hospital.trim()}`);
+                    if (idx < state.casualties.length - 1) {
+                        lines.push('');
+                    }
+                });
+            }
+
+            document.getElementById('report-preview').textContent = lines.join('\n');
+        }
+
+        // ═══════════════════════════════════════════════════════════
+        // КОПИРОВАНИЕ ШАБЛОНА И СБРОС ФОРМЫ
+        // ═══════════════════════════════════════════════════════════
+        function copyTemplate() {
+            const text = document.getElementById('report-preview').textContent;
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showToast('Шаблон скопирован в буфер обмена');
+            } catch (err) {
+                showToast('Не удалось скопировать шаблон');
+            }
+            document.body.removeChild(textarea);
+        }
+
+        function askResetForm() {
+            document.getElementById('reset-modal').classList.remove('hidden');
+        }
+
+        function closeResetModal() {
+            document.getElementById('reset-modal').classList.add('hidden');
+        }
+
+        function confirmResetForm() {
+            state = {
+                incidentId: 'dtp',
+                customIncidentTitle: '',
+                incidentDetails: '',
+                casualties: [createCasualty()]
+            };
+            document.getElementById('customIncidentTitle').value = '';
+            document.getElementById('incidentDetails').value = '';
+            document.getElementById('casualtyCount').value = 1;
+
+            closeResetModal();
+            renderIncidentSelector();
+            applyIncidentConfig();
+            renderCasualties();
+            updateAll();
+            showToast('Форма сброшена');
+        }
+
+        // ═══════════════════════════════════════════════════════════
+        // ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ
+        // ═══════════════════════════════════════════════════════════
+        function checkIconSvg() {
+            return `<svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg>`;
+        }
+
+        function escapeHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        let toastTimeout;
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-message').textContent = message;
+            toast.classList.remove('opacity-0');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('opacity-0');
+            }, 2500);
+        }
+
+        // Привязка поля названия при выборе "Иное ЧС"
+        document.getElementById('customIncidentTitle').addEventListener('input', e => {
+            state.customIncidentTitle = e.target.value;
+            updateAll();
+        });
+
+        // Инициализация приложения
+        renderCert();
+        renderIncidentSelector();
+        applyIncidentConfig();
+        renderCasualties();
+        updateAll();
+    </script>
+</body>
+</html>

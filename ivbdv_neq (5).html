@@ -1,0 +1,1733 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ИВБДВ — Единый чек-лист, светофор и памятка родителям</title>
+    <!-- Подключение Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Шрифт Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        medical: {
+                            50: '#f0f7fa',
+                            100: '#d9ecf4',
+                            600: '#006684',
+                            700: '#005068',
+                            800: '#003c4e',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased pb-28">
+
+    <!-- Верхняя панель навигации -->
+    <header class="bg-medical-600 text-white sticky top-0 z-20 shadow-md">
+        <div class="max-w-3xl mx-auto px-4 py-3.5 flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+                <svg class="w-6 h-6 text-sky-200 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                </svg>
+                <div>
+                    <h1 class="text-base sm:text-lg font-bold tracking-tight leading-tight">Осмотр по ИВБДВ + Светофор</h1>
+                    <p class="text-[11px] text-sky-100/80 hidden sm:block">Локальный статус, классификация тяжести и рекомендации родителям</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+            <div class="flex rounded-lg overflow-hidden border border-white/40" role="group" aria-label="Язык / Тіл">
+                <button type="button" id="btn-lang-ru" onclick="setLang('ru')">RU</button>
+                <button type="button" id="btn-lang-kz" onclick="setLang('kz')">ҚАЗ</button>
+            </div>
+            <button onclick="resetForm()" title="Сбросить к норме" class="flex items-center gap-1.5 bg-medical-700 hover:bg-medical-800 active:scale-95 transition px-3 py-1.5 rounded-lg text-sm font-medium shrink-0">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                </svg>
+                <span>Сброс</span>
+            </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Основной контейнер формы -->
+    <main class="max-w-3xl mx-auto px-4 pt-5 space-y-5">
+
+        <!-- БЛОК 1: Возраст, вес и витальные показатели -->
+        <section class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 space-y-4">
+            <h2 class="text-base sm:text-lg font-bold text-medical-600">1. Возраст, вес и витальные показатели</h2>
+            
+            <div>
+                <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Возрастная группа (порог ЧД):</p>
+                <div class="flex flex-wrap gap-2" id="group-ageGroup"></div>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
+                <div>
+                    <label class="block text-xs font-medium text-slate-500 mb-1">Вес (кг) <span class="font-normal text-slate-400">(необяз.)</span></label>
+                    <input type="number" step="0.1" inputmode="decimal" id="weight" placeholder="12.5" oninput="updateAll()"
+                        class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:border-medical-600 focus:ring-2 focus:ring-medical-600/20 outline-none transition">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-500 mb-1">Часы бодрствования <span class="font-normal text-slate-400">(необяз.)</span></label>
+                    <input type="number" step="0.5" min="0" max="24" inputmode="decimal" id="wake" placeholder="напр. 4" oninput="updateAll()"
+                        class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:border-medical-600 focus:ring-2 focus:ring-medical-600/20 outline-none transition">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-500 mb-1">Температура (°C)</label>
+                    <input type="text" inputmode="decimal" id="temp" placeholder="36.6" oninput="updateAll()"
+                        class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:border-medical-600 focus:ring-2 focus:ring-medical-600/20 outline-none transition">
+                </div>
+                <div>
+                    <div class="flex items-center justify-between mb-1">
+                        <label class="block text-xs font-medium text-slate-500">ЧД (в мин)</label>
+                        <span id="rr-badge" class="text-[11px] font-semibold"></span>
+                    </div>
+                    <input type="number" inputmode="numeric" id="rr" placeholder="24" oninput="updateAll()"
+                        class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:border-medical-600 focus:ring-2 focus:ring-medical-600/20 outline-none transition">
+                </div>
+                <div>
+                    <div class="flex items-center justify-between mb-1">
+                        <label class="block text-xs font-medium text-slate-500">SpO₂ (%)</label>
+                        <span id="spo2-badge" class="text-[11px] font-semibold"></span>
+                    </div>
+                    <input type="number" inputmode="numeric" id="spo2" placeholder="98" oninput="updateAll()"
+                        class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:border-medical-600 focus:ring-2 focus:ring-medical-600/20 outline-none transition">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-500 mb-1">ЧСС (уд/мин)</label>
+                    <input type="number" inputmode="numeric" id="hr" placeholder="110" oninput="updateAll()"
+                        class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:border-medical-600 focus:ring-2 focus:ring-medical-600/20 outline-none transition">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-500 mb-1">Пульс (уд/мин)</label>
+                    <input type="number" inputmode="numeric" id="pulse" placeholder="110" oninput="updateAll()"
+                        class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:border-medical-600 focus:ring-2 focus:ring-medical-600/20 outline-none transition">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-500 mb-1">АД (мм рт. ст.)</label>
+                    <input type="text" id="bp" placeholder="100/60" oninput="updateAll()"
+                        class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:border-medical-600 focus:ring-2 focus:ring-medical-600/20 outline-none transition">
+                </div>
+            </div>
+            <div id="fluid-calc" class="hidden text-sm text-sky-900 bg-sky-50 border border-sky-200 rounded-xl px-3.5 py-2.5 leading-relaxed"></div>
+        </section>
+
+        <!-- БЛОК 2: Неотложные признаки (НП по ABCDE) -->
+        <section class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 space-y-4">
+            <div class="flex items-center justify-between">
+                <h2 class="text-base sm:text-lg font-bold text-medical-600">2. Неотложные признаки (НП по ABCDE)</h2>
+                <span class="text-xs text-slate-400 font-medium">Шок / Кома / Судороги / ДН</span>
+            </div>
+            
+            <div>
+                <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">A/B — Дыхательные пути и дыхание:</p>
+                <div class="flex flex-wrap gap-2" id="group-npAB"></div>
+            </div>
+
+            <hr class="border-slate-100">
+
+            <div>
+                <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">C — Кровообращение (признаки шока):</p>
+                <div class="flex flex-wrap gap-2" id="group-npC"></div>
+            </div>
+
+            <hr class="border-slate-100">
+
+            <div>
+                <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">D — Кома и судороги (AVPU):</p>
+                <div class="flex flex-wrap gap-2" id="group-npD"></div>
+            </div>
+
+            <hr class="border-slate-100">
+
+            <div>
+                <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">E — Тяжелое обезвоживание / гипотермия:</p>
+                <div class="flex flex-wrap gap-2" id="group-npE"></div>
+            </div>
+        </section>
+
+        <!-- БЛОК 3: Общие признаки опасности (ОПО) -->
+        <section class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 space-y-3">
+            <div class="flex items-center justify-between">
+                <h2 class="text-base sm:text-lg font-bold text-medical-600">3. Общие признаки опасности (ОПО)</h2>
+                <span class="text-xs text-slate-400 font-medium">Если не выбрано — «ОПО нет»</span>
+            </div>
+            <div class="flex flex-wrap gap-2" id="group-opo"></div>
+        </section>
+
+        <!-- БЛОК 4: Посистемный объективный осмотр -->
+        <section class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 space-y-4">
+            <h2 class="text-base sm:text-lg font-bold text-medical-600">4. Посистемный осмотр</h2>
+            
+            <!-- Кожа, слизистые, питание -->
+            <div>
+                <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Кожные покровы, анемия и питание:</p>
+                <div class="flex flex-wrap gap-2 mb-2" id="group-skinColor"></div>
+                <div class="flex flex-wrap gap-2 mb-2" id="group-palmarPallor"></div>
+                <div class="flex flex-wrap gap-2" id="group-nutrition"></div>
+            </div>
+
+            <hr class="border-slate-100">
+
+            <!-- Большой родничок -->
+            <div id="fontanelle-block">
+                <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Большой родничок:</p>
+                <div class="flex flex-wrap gap-2" id="group-fontanelle"></div>
+            </div>
+
+            <hr id="fontanelle-hr" class="border-slate-100">
+
+            <!-- Дыхательная система -->
+            <div>
+                <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Дыхательная система:</p>
+                <div class="flex flex-wrap gap-2 mb-2" id="group-respMechanics"></div>
+                <div class="flex flex-wrap gap-2" id="group-auscultation"></div>
+                
+                <div id="noise-details-container" class="hidden mt-2.5">
+                    <input type="text" id="noiseDetails" placeholder="Уточните локализацию и характер хрипов (напр. влажные мелкопузырчатые справа)" oninput="updateAll()"
+                        class="w-full rounded-xl border border-amber-300 bg-amber-50/40 px-3.5 py-2.5 text-sm focus:border-medical-600 focus:ring-2 focus:ring-medical-600/20 outline-none transition">
+                </div>
+            </div>
+
+            <hr class="border-slate-100">
+
+            <!-- Сердечно-сосудистая система -->
+            <div>
+                <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Сердечно-сосудистая система:</p>
+                <div class="flex flex-wrap gap-2" id="group-cardio"></div>
+            </div>
+
+            <hr class="border-slate-100">
+
+            <!-- ЖКТ и гидратация -->
+            <div>
+                <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Пищеварительная система и гидратация:</p>
+                <div class="flex flex-wrap gap-2 mb-2" id="group-turgor"></div>
+                <div class="flex flex-wrap gap-2" id="group-giSymptoms"></div>
+            </div>
+
+            <hr class="border-slate-100">
+
+            <!-- ЛОР-органы (разбиты по органам и сторонам) -->
+            <div>
+                <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">ЛОР-органы (зев, миндалины, уши):</p>
+                <div class="space-y-2.5">
+                    <div>
+                        <span class="block text-xs text-slate-400 mb-1">Зев:</span>
+                        <div class="flex flex-wrap gap-2" id="group-throat"></div>
+                    </div>
+                    <div>
+                        <span class="block text-xs text-slate-400 mb-1">Миндалины:</span>
+                        <div class="flex flex-wrap gap-2" id="group-tonsils"></div>
+                    </div>
+                    <div>
+                        <span class="block text-xs text-slate-400 mb-1">Уши:</span>
+                        <div class="flex flex-wrap gap-2" id="group-ears"></div>
+                        <div id="ear-side-container" class="hidden mt-2 pl-2 border-l-2 border-amber-300">
+                            <span class="block text-xs text-amber-700 font-medium mb-1">Укажите сторону:</span>
+                            <div class="flex flex-wrap gap-2" id="group-earSide"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- БЛОК 4.1: ПОСИМПТОМНАЯ ОЦЕНКА ИВБДВ -->
+        <section class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 space-y-3">
+            <div class="flex items-start justify-between gap-3">
+                <div>
+                    <h2 class="text-base sm:text-lg font-bold text-medical-600">5. Посимптомная оценка (ИВБДВ)</h2>
+                    <p id="sym-age-note" class="text-xs text-slate-500"></p>
+                </div>
+                <span class="text-xs text-slate-400 font-medium text-right">Признаки из осмотра<br>отмечаются сами</span>
+            </div>
+            <div id="symptom-container" class="space-y-2.5"></div>
+        </section>
+
+        <!-- БЛОК 5: СВЕТОФОР ТЯЖЕСТИ ПО ИВБДВ -->
+        <section id="traffic-light-card" class="rounded-2xl p-5 border-2 shadow-sm transition-colors duration-300 bg-emerald-50 border-emerald-500">
+            <div class="flex items-start justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <!-- Индикаторы светофора -->
+                    <div class="flex flex-col gap-1.5 bg-slate-900 p-2 rounded-xl shrink-0 shadow-inner">
+                        <span id="light-red" class="w-4 h-4 rounded-full bg-red-950 transition-all duration-300"></span>
+                        <span id="light-yellow" class="w-4 h-4 rounded-full bg-amber-950 transition-all duration-300"></span>
+                        <span id="light-green" class="w-4 h-4 rounded-full bg-emerald-400 shadow-[0_0_10px_#34d399] transition-all duration-300"></span>
+                    </div>
+                    <div>
+                        <span id="tl-badge" class="inline-block text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-600 text-white mb-1">
+                            ЗЕЛЕНЫЙ УРОВЕНЬ — ЛЕЧЕНИЕ НА ДОМУ
+                        </span>
+                        <h3 id="tl-title" class="text-base sm:text-lg font-extrabold text-emerald-950">
+                            Признаков опасности и тяжелого заболевания не выявлено
+                        </h3>
+                    </div>
+                </div>
+            </div>
+            <div id="tl-reasons" class="mt-3 text-sm text-slate-700 space-y-1"></div>
+        </section>
+
+        <!-- БЛОК 6: МОНОЛИТНЫЙ СТАТУС ДЛЯ КАРТЫ -->
+        <section class="bg-medical-50 rounded-2xl p-5 border border-medical-600/25 shadow-sm">
+            <div class="flex items-center justify-between mb-2.5">
+                <h3 class="text-sm font-bold text-medical-700">Монолитный статус для медицинской карты:</h3>
+                <button onclick="copyText('report-preview', 'Локальный статус скопирован в карту!')" class="text-xs font-semibold text-medical-700 bg-white hover:bg-medical-100 px-3 py-1.5 rounded-lg border border-medical-600/30 transition flex items-center gap-1.5">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2"></path>
+                    </svg>
+                    <span>Копировать статус</span>
+                </button>
+            </div>
+            <div id="report-preview" class="font-sans text-sm text-slate-800 leading-relaxed bg-white p-4 rounded-xl border border-slate-200/80 select-all"></div>
+        </section>
+
+        <!-- БЛОК 7: РЕКОМЕНДАЦИИ ДЛЯ РОДИТЕЛЕЙ (ЕСЛИ РЕБЕНОК ОСТАЕТСЯ ДОМА) -->
+        <section id="home-care-section" class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm space-y-3">
+            <div class="flex items-center justify-between gap-2">
+                <div>
+                    <h3 class="text-base font-bold text-medical-600">Памятка и рекомендации для родителей (лечение на дому)</h3>
+                    <p class="text-xs text-slate-500">Формируется автоматически по выявленным симптомам и возрасту/весу</p>
+                </div>
+                <div class="flex flex-wrap gap-1.5 justify-end shrink-0">
+                <button onclick="copyText('parent-advice-preview', 'Рекомендации для родителей скопированы!')" class="shrink-0 text-xs font-semibold text-medical-700 bg-medical-50 hover:bg-medical-100 px-3 py-1.5 rounded-lg border border-medical-600/30 transition flex items-center gap-1.5">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2"></path>
+                    </svg>
+                    <span>Копировать памятку</span>
+                </button>
+                </div>
+            </div>
+            <div id="parent-advice-preview" class="text-sm text-slate-800 leading-relaxed bg-slate-50 p-4 rounded-xl border border-slate-200 whitespace-pre-line select-all"></div>
+        </section>
+
+        <!-- СЕРТИФИКАЦИОННЫЙ ЗНАК -->
+        <section id="cert-badge" class="flex items-center gap-4 bg-white rounded-2xl p-4 border border-medical-600/25 shadow-sm"></section>
+
+    </main>
+
+    <!-- Фиксированная нижняя панель с кнопкой копирования статуса -->
+    <div class="fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur-md border-t border-slate-200 p-3.5 z-20 shadow-lg">
+        <div class="max-w-3xl mx-auto">
+            <button onclick="copyText('report-preview', 'Локальный статус скопирован в карту!')" class="w-full bg-medical-600 hover:bg-medical-700 active:scale-[0.99] text-white font-semibold py-3.5 px-6 rounded-xl shadow-md flex items-center justify-center gap-2 transition text-base">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"></path>
+                </svg>
+                <span>Скопировать статус в карту</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Всплывающее уведомление (Toast) -->
+    <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-sm font-medium px-4 py-2.5 rounded-xl shadow-xl opacity-0 pointer-events-none transition-opacity duration-200 z-50 flex items-center gap-2">
+        <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path>
+        </svg>
+        <span id="toast-message">Скопировано в буфер обмена</span>
+    </div>
+
+    <script>
+        // ═══════════════════════════════════════════════════════════
+        // ЯЗЫК ИНТЕРФЕЙСА (RU / ҚАЗ)
+        // Внутренние значения хранятся на русском; перевод — при выводе.
+        // ═══════════════════════════════════════════════════════════
+        const KZ = {
+            // ── Шапка и статичный текст ──
+            'ИВБДВ — Единый чек-лист, светофор и памятка родителям': 'АББЖ — Бірыңғай чек-парақ, бағдаршам және ата-анаға жадынама',
+            'Осмотр по ИВБДВ + Светофор': 'АББЖ бойынша қарау + Бағдаршам',
+            'Локальный статус, классификация тяжести и рекомендации родителям': 'Жергілікті статус, ауырлықты жіктеу және ата-анаға ұсыныстар',
+            'RU': 'RU', 'ҚАЗ': 'ҚАЗ',
+            'Сброс': 'Тазарту',
+            'Сбросить к норме': 'Қалыпқа қайтару',
+            '1. Возраст, вес и витальные показатели': '1. Жасы, салмағы және өмірлік көрсеткіштер',
+            'Возрастная группа (порог ЧД):': 'Жас тобы (ТАЖ шегі):',
+            'Вес (кг)': 'Салмағы (кг)',
+            '(необяз.)': '(міндетті емес)',
+            'Часы бодрствования': 'Сергектік сағаттары',
+            'Температура (°C)': 'Дене қызуы (°C)',
+            'ЧД (в мин)': 'ТАЖ (мин ішінде)',
+            'SpO₂ (%)': 'SpO₂ (%)',
+            'ЧСС (уд/мин)': 'ЖСЖ (рет/мин)',
+            'Пульс (уд/мин)': 'Пульс (рет/мин)',
+            'АД (мм рт. ст.)': 'АҚ (мм с.б.)',
+            'напр. 4': 'мыс. 4',
+            '2. Неотложные признаки (НП по ABCDE)': '2. Шұғыл белгілер (ABCDE бойынша ШБ)',
+            'Шок / Кома / Судороги / ДН': 'Шок / Кома / Тырысу / ТЖ',
+            'A/B — Дыхательные пути и дыхание:': 'A/B — Тыныс жолдары және тыныс алу:',
+            'C — Кровообращение (признаки шока):': 'C — Қан айналымы (шок белгілері):',
+            'D — Кома и судороги (AVPU):': 'D — Кома және тырысу (AVPU):',
+            'E — Тяжелое обезвоживание / гипотермия:': 'E — Ауыр сусыздану / гипотермия:',
+            '3. Общие признаки опасности (ОПО)': '3. Жалпы қауіп белгілері (ЖҚБ)',
+            'Если не выбрано — «ОПО нет»': 'Таңдалмаса — «ЖҚБ жоқ»',
+            '4. Посистемный осмотр': '4. Жүйелер бойынша қарау',
+            'Кожные покровы, анемия и питание:': 'Тері жабындары, анемия және тамақтану:',
+            'Большой родничок:': 'Үлкен еңбек:',
+            'родничок нормотоничен': 'еңбегі қалыпты (нормотонусты)',
+            'родничок напряжён': 'еңбегі керілген',
+            'родничок запавший': 'еңбегі шұңқырайған',
+            'родничок закрыт': 'еңбегі бітелген',
+            'напряжённый (выбухающий) родничок': 'еңбегі керілген (томпайған)',
+            'запавший родничок': 'еңбегі шұңқырайған',
+            'Напряжённый (выбухающий) родничок — подозрение на менингит': 'Еңбегі керілген (томпайған) — менингитке күдік',
+            'Запавший родничок — признак обезвоживания': 'Еңбегі шұңқырайған — сусыздану белгісі',
+            'Дыхательная система:': 'Тыныс алу жүйесі:',
+            'Сердечно-сосудистая система:': 'Жүрек-қантамыр жүйесі:',
+            'Пищеварительная система и гидратация:': 'Ас қорыту жүйесі және гидратация:',
+            'ЛОР-органы (зев, миндалины, уши):': 'ЛОР-ағзалар (жұтқыншақ, бадамша бездер, құлақтар):',
+            'Зев:': 'Жұтқыншақ:',
+            'Миндалины:': 'Бадамша бездер:',
+            'Уши:': 'Құлақтар:',
+            'Укажите сторону:': 'Жағын көрсетіңіз:',
+            'Уточните локализацию и характер хрипов (напр. влажные мелкопузырчатые справа)': 'Сырылдардың орны мен сипатын нақтылаңыз (мыс. оң жақта ылғалды ұсақ көпіршікті)',
+            '5. Посимптомная оценка (ИВБДВ)': '5. Симптомдар бойынша бағалау (АББЖ)',
+            'Признаки из осмотра': 'Қараудағы белгілер',
+            'отмечаются сами': 'өздігінен белгіленеді',
+            'Монолитный статус для медицинской карты:': 'Медициналық картаға арналған біртұтас статус:',
+            'Копировать статус': 'Статусты көшіру',
+            'Памятка и рекомендации для родителей (лечение на дому)': 'Ата-анаға жадынама және ұсыныстар (үйде емдеу)',
+            'Формируется автоматически по выявленным симптомам и возрасту/весу': 'Анықталған симптомдар мен жасы/салмағы бойынша автоматты түрде құрылады',
+            'Копировать памятку': 'Жадынаманы көшіру',
+            'Скопировать статус в карту': 'Статусты картаға көшіру',
+            'Скопировано в буфер обмена': 'Алмасу буферіне көшірілді',
+
+            // ── Возрастные группы ──
+            'до 2 мес (<60)': '2 айға дейін (<60)',
+            '2–12 мес (<50)': '2–12 ай (<50)',
+            '1–5 лет (<40)': '1–5 жас (<40)',
+            '>5 лет (<30)': '>5 жас (<30)',
+
+            // ── Неотложные признаки ──
+            'дыхание не нарушено': 'тыныс алу бұзылмаған',
+            'обструкция дыхательных путей': 'тыныс жолдарының обструкциясы',
+            'центральный цианоз': 'орталық цианоз',
+            'тяжелая дыхательная недостаточность': 'ауыр тыныс жетіспеушілігі',
+            'признаков шока нет (конечности теплые, ВЗК < 3 сек)': 'шок белгілері жоқ (аяқ-қолы жылы, КТУ < 3 сек)',
+            'холодные конечности': 'аяқ-қолы суық',
+            'ВЗК > 3 сек': 'КТУ > 3 сек',
+            'слабый и частый пульс (НП шок)': 'пульсі әлсіз және жиі (ШБ — шок)',
+            'в сознании (A по AVPU)': 'есі бар (AVPU бойынша A)',
+            'реагирует на голос (V)': 'дауысқа жауап береді (V)',
+            'реагирует только на боль (P)': 'тек ауырсынуға жауап береді (P)',
+            'не реагирует / кома (U — НП кома)': 'жауап бермейді / кома (U — ШБ кома)',
+            'судороги в данный момент': 'қазір тырысу бар',
+            'без признаков тяжелого обезвоживания': 'ауыр сусыздану белгілері жоқ',
+            'выраженная вялость при диарее': 'диарея кезінде айқын әлсіздік',
+            'запавшие глаза': 'көздері шүңірейген',
+            'кожная складка расправляется очень медленно (> 2 сек)': 'тері қатпары өте баяу жазылады (> 2 сек)',
+
+            // ── ОПО ──
+            'ОПО нет': 'ЖҚБ жоқ',
+            'не может пить или сосать грудь': 'іше алмайды немесе еме алмайды',
+            'рвота после каждой пищи или питья': 'әр тамақтан не сусыннан кейін құсады',
+            'судороги в анамнезе данного заболевания': 'осы ауру кезінде тырысу болған',
+            'вялый или без сознания': 'летаргиялық немесе ес-түссіз',
+
+            // ── Посистемный осмотр ──
+            'кожные покровы обычной окраски': 'тері жабындары қалыпты түсті',
+            'кожные покровы бледные': 'тері жабындары бозғылт',
+            'акроцианоз': 'акроцианоз',
+            'иктеричность': 'сарғаю (иктерус)',
+            'бледности ладоней нет': 'алақандары бозармаған',
+            'умеренная бледность ладоней': 'алақандарының шамалы бозаруы',
+            'выраженная бледность ладоней': 'алақандарының айқын бозаруы',
+            'масса тела соответствует возрасту': 'дене салмағы жасына сәйкес',
+            'низкий вес': 'салмағы төмен',
+            'отеки обеих стоп': 'екі аяғының ісінуі',
+            'вспомогательная мускулатура не участвует, втяжения уступчивых мест нет': 'қосалқы бұлшықеттер қатыспайды, кеуденің ішке тартылуы жоқ',
+            'участие вспомогательной мускулатуры': 'қосалқы бұлшықеттер қатысады',
+            'втяжение нижней стенки грудной клетки': 'кеуде қуысының төменгі бөлігінің ішке тартылуы',
+            'дыхание проводится по всем полям, хрипов нет': 'тыныс барлық өрістерде өтеді, сырыл жоқ',
+            'жесткое дыхание': 'қатаң тыныс',
+            'астмоидное (свистящее) дыхание': 'астмоидты (ысқырықты) тыныс',
+            'стридор у спокойного ребенка': 'тыныш баладағы стридор',
+            'патологические хрипы': 'патологиялық сырылдар',
+            'тоны сердца ясные, ритмичные': 'жүрек тондары анық, ырғақты',
+            'тоны сердца приглушены': 'жүрек тондары бәсеңдеген',
+            'тахикардия': 'тахикардия',
+            'систолический шум': 'систолалық шу',
+            'кожный тургор сохранен (складка расправляется немедленно)': 'тері тургоры сақталған (қатпар бірден жазылады)',
+            'кожный тургор снижен (расправляется медленно < 2 сек)': 'тері тургоры төмендеген (баяу жазылады, < 2 сек)',
+            'кожный тургор резко снижен (> 2 сек)': 'тері тургоры күрт төмендеген (> 2 сек)',
+            'живот мягкий, безболезненный, стул оформлен': 'іші жұмсақ, ауырсынусыз, нәжісі қалыпты',
+            'жидкий стул (диарея)': 'сұйық нәжіс (диарея)',
+            'примесь крови в стуле': 'нәжісте қан қоспасы',
+            'пьет жадно (жажда)': 'сарандықпен ішеді (шөлдеу)',
+            'пьет плохо': 'нашар ішеді',
+            'спокоен': 'тыныш',
+            'гиперемирован': 'гиперемияланған',
+            'зернистость задней стенки глотки': 'жұтқыншақтың артқы қабырғасы түйіршікті',
+            'не увеличены': 'ұлғаймаған',
+            'увеличены, чистые': 'ұлғайған, таза',
+            'увеличены с гнойными пробками': 'ұлғайған, іріңді тығындары бар',
+            'сплошной налет на миндалинах': 'бадамша бездерде тұтас өңез',
+            'без особенностей': 'ерекшеліксіз',
+            'боль при надавливании на козелок': 'құлақ тұмсықшасын басқанда ауырсыну',
+            'гнойные выделения из уха': 'құлақтан іріңді бөліністер',
+            'болезненная припухлость за ухом': 'құлақ артындағы ауырсынатын ісік',
+            'справа': 'оң жақта',
+            'слева': 'сол жақта',
+            'с обеих сторон': 'екі жақта',
+
+            // ── Бейджи ЧД / SpO₂ ──
+            'Учащено!': 'Жиілеген!',
+            'Норма': 'Қалыпты',
+            'Гипоксемия!': 'Гипоксемия!',
+            'Снижена': 'Төмендеген',
+            'учащенное дыхание': 'жиілеген тыныс',
+            'норма': 'қалыпты',
+            'гипоксемия <90%': 'гипоксемия <90%',
+            'снижена': 'төмендеген',
+
+            // ── Посимптомная оценка: общие ──
+            'Алгоритм для ребёнка 2 мес – 5 лет': '2 ай – 5 жастағы балаға арналған алгоритм',
+            'Алгоритм для младенца до 2 месяцев': '2 айға дейінгі нәрестеге арналған алгоритм',
+            'Алгоритм ИВБДВ 2 мес – 5 лет (для детей старше 5 лет — ориентировочно)': 'АББЖ алгоритмі 2 ай – 5 жас (5 жастан асқан балаларға — шамамен)',
+            'Нет': 'Жоқ',
+            'Есть': 'Бар',
+            'оценивается всегда': 'әрқашан бағаланады',
+            'Отмечено в осмотре выше': 'Жоғарыдағы қарауда белгіленген',
+            'из осмотра': 'қараудан',
+            'МКБ-10': 'АХЖ-10',
+            'лёгкая': 'жеңіл',
+            'умеренная': 'орташа',
+            'тяжёлая': 'ауыр',
+            'Признаки обезвоживания': 'Сусыздану белгілері',
+            'Дополнительно': 'Қосымша',
+
+            // Кашель
+            'Кашель или затруднённое дыхание': 'Жөтел немесе тыныс алудың қиындауы',
+            'любой общий признак опасности': 'кез келген жалпы қауіп белгісі',
+            'втяжение нижней части грудной клетки': 'кеуде қуысының төменгі бөлігінің ішке тартылуы',
+            'стридор у спокойного ребёнка': 'тыныш баладағы стридор',
+            'SpO₂ < 90% / центральный цианоз': 'SpO₂ < 90% / орталық цианоз',
+            'учащённое дыхание (по возрастному порогу)': 'жиілеген тыныс (жас шегі бойынша)',
+            'кашель ≥ 14 дней': 'жөтел ≥ 14 күн',
+            'ТЯЖЁЛАЯ ПНЕВМОНИЯ ИЛИ ОЧЕНЬ ТЯЖЁЛОЕ ЗАБОЛЕВАНИЕ': 'АУЫР ПНЕВМОНИЯ НЕМЕСЕ ӨТЕ АУЫР АУРУ',
+            'ТЯЖЁЛАЯ ПНЕВМОНИЯ ИЛИ ОЧЕНЬ ТЯЖЁЛОЕ ЗАБОЛЕВАНИЕ (с астмоидным дыханием)': 'АУЫР ПНЕВМОНИЯ НЕМЕСЕ ӨТЕ АУЫР АУРУ (астмоидты тыныспен)',
+            'ПНЕВМОНИЯ': 'ПНЕВМОНИЯ',
+            'ПНЕВМОНИЯ (с астмоидным дыханием)': 'ПНЕВМОНИЯ (астмоидты тыныспен)',
+            'ПНЕВМОНИИ НЕТ. АСТМОИДНОЕ ДЫХАНИЕ': 'ПНЕВМОНИЯ ЖОҚ. АСТМОИДТЫ ТЫНЫС',
+            'ПНЕВМОНИИ НЕТ. КАШЕЛЬ ИЛИ ПРОСТУДА': 'ПНЕВМОНИЯ ЖОҚ. ЖӨТЕЛ НЕМЕСЕ СУЫҚ ТИЮ',
+            'КАШЕЛЬ ≥ 14 ДНЕЙ — направить на обследование (астма, коклюш, туберкулёз)': 'ЖӨТЕЛ ≥ 14 КҮН — тексеруге жолдау (астма, көкжөтел, туберкулез)',
+            'Антибиотик (амоксициллин) — давать полный курс по назначению врача.': 'Антибиотик (амоксициллин) — дәрігер тағайындағандай толық курсын беріңіз.',
+            'Антибиотик (амоксициллин) — давать полный курс по назначению врача; бронхолитик (сальбутамол) по назначению.': 'Антибиотик (амоксициллин) — дәрігер тағайындағандай толық курсын беріңіз; бронхолитик (сальбутамол) тағайындау бойынша.',
+            'Бронхолитик (сальбутамол) по назначению врача; антибиотики не нужны.': 'Бронхолитик (сальбутамол) дәрігердің тағайындауы бойынша; антибиотик қажет емес.',
+            'Антибиотики не нужны; смягчать горло тёплым питьём.': 'Антибиотик қажет емес; тамақты жылы сусынмен жұмсартыңыз.',
+
+            // Диарея
+            'Диарея': 'Диарея',
+            'летаргичен или без сознания': 'летаргиялық немесе ес-түссіз',
+            'не может пить или пьёт плохо': 'іше алмайды немесе нашар ішеді',
+            'беспокоен, раздражителен': 'мазасыз, ашуланшақ',
+            'пьёт с жадностью, жажда': 'сарандықпен ішеді, шөлдейді',
+            'кожная складка расправляется медленно': 'тері қатпары баяу жазылады',
+            'диарея ≥ 14 дней': 'диарея ≥ 14 күн',
+            'кровь в стуле': 'нәжісте қан',
+            'ТЯЖЁЛОЕ ОБЕЗВОЖИВАНИЕ': 'АУЫР СУСЫЗДАНУ',
+            'УМЕРЕННОЕ ОБЕЗВОЖИВАНИЕ': 'ОРТАША СУСЫЗДАНУ',
+            'НЕТ ОБЕЗВОЖИВАНИЯ': 'СУСЫЗДАНУ ЖОҚ',
+            'ТЯЖЁЛАЯ ЗАТЯЖНАЯ ДИАРЕЯ': 'АУЫР СОЗЫЛМАЛЫ ДИАРЕЯ',
+            'ЗАТЯЖНАЯ ДИАРЕЯ': 'СОЗЫЛМАЛЫ ДИАРЕЯ',
+            'ДИЗЕНТЕРИЯ': 'ДИЗЕНТЕРИЯ',
+            'ДИЗЕНТЕРИЯ С ТЯЖЁЛЫМ ОБЕЗВОЖИВАНИЕМ': 'АУЫР СУСЫЗДАНУМЕН ДИЗЕНТЕРИЯ',
+            'ДИЗЕНТЕРИЯ С УМЕРЕННЫМ ОБЕЗВОЖИВАНИЕМ': 'ОРТАША СУСЫЗДАНУМЕН ДИЗЕНТЕРИЯ',
+            'План Б: ОРС ≈ 75 мл/кг за 4 часа в амбулатории, затем План А дома; цинк 10–14 дней.': 'Б жоспары: амбулаторияда 4 сағатта ПРТ ≈ 75 мл/кг, содан кейін үйде А жоспары; мырыш 10–14 күн.',
+            'План А: ОРС после каждого жидкого стула, цинк 10–14 дней, продолжать кормление.': 'А жоспары: әр сұйық нәжістен кейін ПРТ, мырыш 10–14 күн, тамақтандыруды жалғастыру.',
+            'Кормить чаще небольшими порциями, уменьшить животное молоко (заменить кефиром/айраном); поливитамины и минералы 14 дней.': 'Жиі әрі аз-аздан тамақтандырыңыз, жануар сүтін азайтыңыз (кефирмен/айранмен алмастырыңыз); поливитаминдер мен минералдар 14 күн.',
+            'Антибиотик (ципрофлоксацин) 3 дня по назначению врача; лечить обезвоживание.': 'Антибиотик (ципрофлоксацин) дәрігердің тағайындауы бойынша 3 күн; сусыздануды емдеу.',
+            'План А: чаще кормить грудью, ОРС после каждого жидкого стула.': 'А жоспары: жиі емізу, әр сұйық нәжістен кейін ПРТ.',
+            'План Б: ОРС в амбулатории 4 часа; продолжать грудное вскармливание.': 'Б жоспары: амбулаторияда 4 сағат ПРТ; емізуді жалғастыру.',
+
+            // Горло
+            'Боль в горле': 'Тамақтың ауыруы',
+            'не может пить': 'іше алмайды',
+            'белый налёт / гнойные пробки на миндалинах': 'бадамша бездерде ақ өңез / іріңді тығындар',
+            'увеличенные болезненные шейные лимфоузлы': 'ұлғайған ауырсынатын мойын лимфа түйіндері',
+            'АБСЦЕСС ГЛОТКИ': 'ЖҰТҚЫНШАҚ АБСЦЕСІ',
+            'СТРЕПТОКОККОВЫЙ ФАРИНГИТ': 'СТРЕПТОКОККТЫ ФАРИНГИТ',
+            'НЕСТРЕПТОКОККОВЫЙ ФАРИНГИТ': 'СТРЕПТОКОККТЫ ЕМЕС ФАРИНГИТ',
+            'Антибиотик (пенициллин/амоксициллин 10 дней или бензатин-пенициллин однократно) по назначению врача.': 'Антибиотик (пенициллин/амоксициллин 10 күн немесе бензатин-пенициллин бір рет) дәрігердің тағайындауы бойынша.',
+            'Антибиотики не нужны; тёплое питьё, жаропонижающее при боли.': 'Антибиотик қажет емес; жылы сусын, ауырсынғанда қызу түсіретін дәрі.',
+
+            // Ухо
+            'Проблемы с ухом': 'Құлақ мәселелері',
+            'боль в ухе': 'құлақтың ауыруы',
+            'гнойные выделения < 14 дней': 'іріңді бөліністер < 14 күн',
+            'гнойные выделения ≥ 14 дней': 'іріңді бөліністер ≥ 14 күн',
+            'МАСТОИДИТ': 'МАСТОИДИТ',
+            'ОСТРАЯ ИНФЕКЦИЯ УХА': 'ЖЕДЕЛ ҚҰЛАҚ ИНФЕКЦИЯСЫ',
+            'ХРОНИЧЕСКАЯ ИНФЕКЦИЯ УХА': 'СОЗЫЛМАЛЫ ҚҰЛАҚ ИНФЕКЦИЯСЫ',
+            'НЕТ ИНФЕКЦИИ УХА': 'ҚҰЛАҚ ИНФЕКЦИЯСЫ ЖОҚ',
+            'Сушить ухо турундой 3 раза в день; обезболивающее; антибиотик — по назначению врача.': 'Құлақты күніне 3 рет турундамен құрғату; ауырсынуды басатын дәрі; антибиотик — дәрігердің тағайындауы бойынша.',
+            'Сушить ухо турундой 3 раза в день; капли с ципрофлоксацином 2 недели.': 'Құлақты күніне 3 рет турундамен құрғату; ципрофлоксацині бар тамшылар 2 апта.',
+
+            // Лихорадка
+            'Лихорадка': 'Қызба',
+            'ригидность затылочных мышц': 'желке бұлшықеттерінің сіресуі',
+            'лихорадка ≥ 5 дней': 'қызба ≥ 5 күн',
+            'есть пневмония / дизентерия / фарингит / инфекция уха': 'пневмония / дизентерия / фарингит / құлақ инфекциясы бар',
+            'Корь (сейчас или в последние 3 месяца)': 'Қызылша (қазір немесе соңғы 3 айда)',
+            'генерализованная сыпь + кашель/насморк/красные глаза': 'жайылған бөртпе + жөтел/тұмау/көздің қызаруы',
+            'помутнение роговицы': 'мөлдір қабықтың бұлыңғырлануы',
+            'глубокие или обширные язвы во рту': 'ауыздағы терең немесе кең ойық жаралар',
+            'гнойные выделения из глаз': 'көзден іріңді бөліністер',
+            'язвы во рту': 'ауыздағы ойық жаралар',
+            'ОЧЕНЬ ТЯЖЁЛОЕ ФЕБРИЛЬНОЕ ЗАБОЛЕВАНИЕ': 'ӨТЕ АУЫР ФЕБРИЛЬДІ АУРУ',
+            'ЗАТЯЖНАЯ ЛИХОРАДКА': 'СОЗЫЛМАЛЫ ҚЫЗБА',
+            'ВОЗМОЖНАЯ БАКТЕРИАЛЬНАЯ ИНФЕКЦИЯ': 'БАКТЕРИЯЛЫҚ ИНФЕКЦИЯ БОЛУЫ МҮМКІН',
+            'НЕОСЛОЖНЁННАЯ ЛИХОРАДКА': 'АСҚЫНБАҒАН ҚЫЗБА',
+            'ТЯЖЁЛАЯ ОСЛОЖНЁННАЯ КОРЬ': 'АУЫР АСҚЫНҒАН ҚЫЗЫЛША',
+            'КОРЬ С ОСЛОЖНЕНИЯМИ — РОТ И ГЛАЗА': 'АУЫЗ БЕН КӨЗ АСҚЫНУЛАРЫ БАР ҚЫЗЫЛША',
+            'КОРЬ': 'ҚЫЗЫЛША',
+            'Направление на обследование (ОАК, моча).': 'Тексеруге жолдау (ҚЖА, зәр).',
+            'Витамин А 2 дня; тетрациклиновая мазь в глаза 3 раза в день; обработка язв рта.': 'А дәрумені 2 күн; көзге күніне 3 рет тетрациклин жақпамайы; ауыздағы жараларды өңдеу.',
+            'Витамин А 2 дня; изоляция; питьё и питание.': 'А дәрумені 2 күн; оқшаулау; сусын және тамақтану.',
+
+            // Питание
+            'Питание и анемия': 'Тамақтану және анемия',
+            'видимое тяжёлое истощение': 'көзге көрінетін қатты арықтау',
+            'отёки обеих стоп': 'екі аяғының ісінуі',
+            'низкий вес для возраста': 'жасына қарай салмағы төмен',
+            'ТЯЖЁЛОЕ НАРУШЕНИЕ ПИТАНИЯ ИЛИ ТЯЖЁЛАЯ АНЕМИЯ': 'ТАМАҚТАНУДЫҢ АУЫР БҰЗЫЛУЫ НЕМЕСЕ АУЫР АНЕМИЯ',
+            'НИЗКИЙ ВЕС ИЛИ АНЕМИЯ': 'ТӨМЕН САЛМАҚ НЕМЕСЕ АНЕМИЯ',
+            'НЕТ НИЗКОГО ВЕСА И НЕТ АНЕМИИ': 'ТӨМЕН САЛМАҚ ЖӘНЕ АНЕМИЯ ЖОҚ',
+            'Препараты железа по назначению врача; кормить чаще, разнообразно, с мясом, рыбой, бобовыми.': 'Темір препараттары дәрігердің тағайындауы бойынша; жиі әрі алуан түрлі, етпен, балықпен, бұршақ тұқымдастармен тамақтандыру.',
+            'кормить чаще, разнообразно, с мясом, рыбой, бобовыми.': 'жиі әрі алуан түрлі, етпен, балықпен, бұршақ тұқымдастармен тамақтандыру.',
+
+            // Младенцы
+            'Очень тяжёлое заболевание / местная инфекция': 'Өте ауыр ауру / жергілікті инфекция',
+            'Признаки очень тяжёлого заболевания': 'Өте ауыр ауру белгілері',
+            'не сосёт / отказывается от еды': 'ембейді / тамақтан бас тартады',
+            'судороги': 'тырысу',
+            'учащённое дыхание ≥ 60 в мин': 'жиілеген тыныс ≥ 60 мин ішінде',
+            'выраженное втяжение грудной клетки': 'кеуде қуысының қатты ішке тартылуы',
+            'температура ≥ 37,5 °C': 'дене қызуы ≥ 37,5 °C',
+            'температура < 35,5 °C': 'дене қызуы < 35,5 °C',
+            'движения только при стимуляции или нет движений': 'тек ынталандырғанда қимылдайды немесе қимылы жоқ',
+            'Признаки местной бактериальной инфекции': 'Жергілікті бактериялық инфекция белгілері',
+            'покраснение пупка или гнойные выделения': 'кіндіктің қызаруы немесе іріңді бөліністер',
+            'гнойнички на коже': 'терідегі іріңді бөртпелер',
+            'ОЧЕНЬ ТЯЖЁЛОЕ ЗАБОЛЕВАНИЕ': 'ӨТЕ АУЫР АУРУ',
+            'МЕСТНАЯ БАКТЕРИАЛЬНАЯ ИНФЕКЦИЯ': 'ЖЕРГІЛІКТІ БАКТЕРИЯЛЫҚ ИНФЕКЦИЯ',
+            'МАЛОВЕРОЯТНО ТЯЖЁЛОЕ ЗАБОЛЕВАНИЕ ИЛИ МЕСТНАЯ ИНФЕКЦИЯ': 'АУЫР АУРУ НЕМЕСЕ ЖЕРГІЛІКТІ ИНФЕКЦИЯ БОЛУЫ ЕКІТАЛАЙ',
+            'Обрабатывать пупок/гнойнички 2 раза в день 5 дней; оральный антибиотик по назначению врача.': 'Кіндікті/іріңді бөртпелерді 5 күн бойы күніне 2 рет өңдеу; ауыз арқылы антибиотик дәрігердің тағайындауы бойынша.',
+            'Кормление и низкий вес': 'Тамақтандыру және төмен салмақ',
+            'плохо приложен к груди / сосёт неэффективно': 'емшекке дұрыс салынбаған / тиімсіз емеді',
+            'кормлений грудью < 8 раз за 24 часа': 'тәулігіне емізу < 8 рет',
+            'получает другую пищу или жидкости': 'басқа тамақ немесе сұйықтық алады',
+            'молочница (белые пятна во рту)': 'ауыздың ұйлуы (ауызда ақ дақтар)',
+            'ПРОБЛЕМА КОРМЛЕНИЯ ИЛИ НИЗКИЙ ВЕС': 'ТАМАҚТАНДЫРУ МӘСЕЛЕСІ НЕМЕСЕ ТӨМЕН САЛМАҚ',
+            'НЕТ ПРОБЛЕМ КОРМЛЕНИЯ': 'ТАМАҚТАНДЫРУ МӘСЕЛЕСІ ЖОҚ',
+            'Кормить грудью по требованию днём и ночью (≥ 8 раз), правильно прикладывать, не давать другую пищу и воду.': 'Күндіз де, түнде де талап бойынша емізу (≥ 8 рет), емшекке дұрыс салу, басқа тамақ пен су бермеу.',
+            'Кормить грудью по требованию днём и ночью (≥ 8 раз), правильно прикладывать, не давать другую пищу и воду; лечить молочницу 4 раза в день 7 дней.': 'Күндіз де, түнде де талап бойынша емізу (≥ 8 рет), емшекке дұрыс салу, басқа тамақ пен су бермеу; ауыздың ұйлуын 7 күн бойы күніне 4 рет емдеу.',
+            'Желтуха': 'Сарғаю',
+            'появилась в первые 24 часа жизни': 'өмірдің алғашқы 24 сағатында пайда болды',
+            'жёлтые ладони и подошвы': 'алақандары мен табандары сары',
+            'появилась после 24 часов, ладони и подошвы не жёлтые': '24 сағаттан кейін пайда болды, алақандары мен табандары сары емес',
+            'ТЯЖЁЛАЯ ЖЕЛТУХА': 'АУЫР САРҒАЮ',
+            'ЖЕЛТУХА': 'САРҒАЮ',
+            'Кормить грудью часто и долго, днём и ночью; осмотр на следующий день.': 'Күндіз де, түнде де жиі әрі ұзақ емізу; келесі күні қайта қарау.',
+
+            // ── Светофор ──
+            'НП (дыхание)': 'ШБ (тыныс алу)',
+            'НП (кровообращение)': 'ШБ (қан айналымы)',
+            'НП (неврология)': 'ШБ (неврология)',
+            'НП (тяжелое обезвоживание)': 'ШБ (ауыр сусыздану)',
+            'Общие признаки опасности (ОПО)': 'Жалпы қауіп белгілері (ЖҚБ)',
+            'Критическая гипоксемия (SpO₂ < 90%)': 'Сыни гипоксемия (SpO₂ < 90%)',
+            'Тяжелая пневмония: втяжение нижней стенки грудной клетки': 'Ауыр пневмония: кеуде қуысының төменгі бөлігінің ішке тартылуы',
+            'Стридор у спокойного ребенка': 'Тыныш баладағы стридор',
+            'Тяжелое обезвоживание (тургор > 2 сек)': 'Ауыр сусыздану (тургор > 2 сек)',
+            'Тяжелая анемия (выраженная бледность ладоней)': 'Ауыр анемия (алақандарының айқын бозаруы)',
+            'Тяжелое нарушение питания (отеки обеих стоп)': 'Тамақтанудың ауыр бұзылуы (екі аяғының ісінуі)',
+            'Мастоидит (припухлость за ухом)': 'Мастоидит (құлақ артындағы ісік)',
+            'Пневмония / тахипноэ (учащенное дыхание)': 'Пневмония / тахипноэ (жиілеген тыныс)',
+            'Умеренное снижение сатурации (SpO₂ 90–93%)': 'Сатурацияның шамалы төмендеуі (SpO₂ 90–93%)',
+            'Аускультация': 'Аускультация',
+            'Диарея / признаки обезвоживания': 'Диарея / сусыздану белгілері',
+            'Острый тонзиллит / фарингит': 'Жедел тонзиллит / фарингит',
+            'Инфекция уха': 'Құлақ инфекциясы',
+            'Низкий вес или умеренная анемия': 'Төмен салмақ немесе орташа анемия',
+            'КРАСНЫЙ УРОВЕНЬ — СРОЧНАЯ ГОСПИТАЛИЗАЦИЯ': 'ҚЫЗЫЛ ДЕҢГЕЙ — ШҰҒЫЛ ТҮРДЕ АУРУХАНАҒА ЖАТҚЫЗУ',
+            'Требуется неотложная помощь и направление в стационар!': 'Шұғыл көмек және стационарға жолдау қажет!',
+            'ЖЕЛТЫЙ УРОВЕНЬ — АМБУЛАТОРНОЕ ЛЕЧЕНИЕ': 'САРЫ ДЕҢГЕЙ — АМБУЛАТОРИЯЛЫҚ ЕМ',
+            'Лечение на дому по протоколу ИВБДВ + активный контроль': 'АББЖ хаттамасы бойынша үйде емдеу + белсенді бақылау',
+            'ЗЕЛЕНЫЙ УРОВЕНЬ — ЛЕЧЕНИЕ НА ДОМУ': 'ЖАСЫЛ ДЕҢГЕЙ — ҮЙДЕ ЕМДЕУ',
+            'Признаков опасности и тяжелого заболевания не выявлено': 'Қауіп белгілері мен ауыр ауру анықталмады',
+            'Показано наблюдение на дому и соблюдение общих правил ухода.': 'Үйде бақылау және күтімнің жалпы ережелерін сақтау ұсынылады.',
+
+            // ── Уведомления ──
+            'Форма сброшена к норме': 'Пішін қалыпқа қайтарылды',
+            'Не удалось скопировать текст': 'Мәтінді көшіру мүмкін болмады',
+            'Локальный статус скопирован в карту!': 'Жергілікті статус картаға көшірілді!',
+            'Рекомендации для родителей скопированы!': 'Ата-анаға арналған ұсыныстар көшірілді!',
+        };
+
+        let lang = 'ru';
+        try { if (localStorage.getItem('ivbdv_neq_lang') === 'kz') lang = 'kz'; } catch (e) {}
+        const L = s => {
+            if (lang !== 'kz' || s == null) return s;
+            if (KZ[s] !== undefined) return KZ[s];
+            if (window.__kzMiss) window.__kzMiss.add(s);
+            return s;
+        };
+        const LJ = (arr, sep = ', ') => arr.map(L).join(sep);
+        const K = (ru, kz) => lang === 'kz' ? kz : ru;
+
+        const KZ_DYNAMIC_IDS = ['cert-badge','report-preview','parent-advice-preview','symptom-container','tl-reasons','tl-badge','tl-title','rr-badge','spo2-badge','fluid-calc','sym-age-note','toast-message'];
+        function translateStatic() {
+            document.documentElement.lang = lang === 'kz' ? 'kk' : 'ru';
+            if (!document.__ruTitle) document.__ruTitle = document.title;
+            document.title = lang === 'kz' ? (KZ[document.__ruTitle] || document.__ruTitle) : document.__ruTitle;
+            const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
+                acceptNode: n => {
+                    const p = n.parentElement;
+                    if (!p || p.closest('script,style') || p.closest('[id^="group-"]')) return NodeFilter.FILTER_REJECT;
+                    if (KZ_DYNAMIC_IDS.some(id => p.closest('#' + id))) return NodeFilter.FILTER_REJECT;
+                    return n.nodeValue.trim() ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
+                }
+            });
+            let n;
+            while ((n = walker.nextNode())) {
+                if (n.__ru === undefined) n.__ru = n.nodeValue;
+                const t = n.__ru.trim().replace(/\s+/g, ' ');
+                if (lang === 'kz' && KZ[t] === undefined && window.__kzMiss) window.__kzMiss.add(t);
+                n.nodeValue = lang === 'kz' && KZ[t] !== undefined ? n.__ru.replace(n.__ru.trim(), KZ[t]) : n.__ru;
+            }
+            document.querySelectorAll('[placeholder],[title]').forEach(el => {
+                ['placeholder','title'].forEach(attr => {
+                    if (!el.hasAttribute(attr)) return;
+                    const key = 'ru_' + attr;
+                    if (el.dataset[key] === undefined) el.dataset[key] = el.getAttribute(attr);
+                    const ru = el.dataset[key];
+                    if (lang === 'kz' && KZ[ru] === undefined && window.__kzMiss && /[а-яё]/i.test(ru)) window.__kzMiss.add(ru);
+                    el.setAttribute(attr, lang === 'kz' && KZ[ru] !== undefined ? KZ[ru] : ru);
+                });
+            });
+            document.getElementById('btn-lang-ru').className = langBtnClass(lang === 'ru');
+            document.getElementById('btn-lang-kz').className = langBtnClass(lang === 'kz');
+        }
+        function langBtnClass(active) {
+            return 'px-2.5 py-1.5 text-xs font-bold transition ' + (active ? 'bg-white text-medical-700' : 'text-white/85 hover:bg-white/10');
+        }
+        function setLang(l) {
+            lang = l;
+            try { localStorage.setItem('ivbdv_neq_lang', l); } catch (e) {}
+            translateStatic();
+            renderCert();
+            renderAllChips();
+            updateAll();
+        }
+
+        // ═══════════════════════════════════════════════════════════
+        // СЕРТИФИКАЦИОННЫЙ ЗНАК
+        // ═══════════════════════════════════════════════════════════
+        const CERT_ORG = 'КГП «ОССМП» УЗКО';
+        function certSealSvg(size, mono) {
+            const c = mono ? '#000' : '#006684', c2 = mono ? '#000' : '#005068', bg = mono ? '#fff' : '#f0f7fa';
+            const ring = K('УЧЕБНО-СИМУЛЯЦИОННЫЙ ЦЕНТР', 'ОҚУ-СИМУЛЯЦИЯЛЫҚ ОРТАЛЫҒЫ');
+            const uid = 'cs' + Math.random().toString(36).slice(2, 7);
+            return `<svg width="${size}" height="${size}" viewBox="0 0 120 120" role="img" aria-label="${K('Сертификационный знак', 'Сертификаттау белгісі')}: ${ring} ${CERT_ORG}" style="flex-shrink:0">
+              <defs>
+                <path id="${uid}t" d="M19.9,80.43 A45,45 0 1,1 100.1,80.43" />
+                <path id="${uid}b" d="M19.32,86.41 A48.5,48.5 0 0,0 100.68,86.41" />
+              </defs>
+              <circle cx="60" cy="60" r="58" fill="${bg}" stroke="${c}" stroke-width="2.5"/>
+              
+              <circle cx="60" cy="60" r="37" fill="none" stroke="${c}" stroke-width="1.2"/>
+              <circle cx="60" cy="60" r="54" fill="none" stroke="${c}" stroke-width="0.8" stroke-dasharray="2 2.2"/>
+              <text font-family="Inter, Arial, sans-serif" font-size="${lang === 'kz' ? 8 : 7.6}" font-weight="700" fill="${c2}" letter-spacing="0.5">
+                <textPath href="#${uid}t" startOffset="50%" text-anchor="middle">${ring}</textPath>
+              </text>
+              <text font-family="Inter, Arial, sans-serif" font-size="8.6" font-weight="800" fill="${c2}" letter-spacing="0.6">
+                <textPath href="#${uid}b" startOffset="50%" text-anchor="middle">${CERT_ORG}</textPath>
+              </text>
+              <path d="M53 40 h14 v13 h13 v14 h-13 v13 h-14 v-13 h-13 v-14 h13 z" fill="${c}" opacity="${mono ? 1 : 0.92}"/>
+              <path d="M51 60 l6 6 l12 -13" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+              <text x="60" y="91" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="8" font-weight="800" fill="${c2}" letter-spacing="1">${K('ИВБДВ', 'АББЖ')}</text>
+            </svg>`;
+        }
+        function renderCert() {
+            document.getElementById('cert-badge').innerHTML = `${certSealSvg(84)}
+              <div class="min-w-0">
+                <div class="text-[11px] font-semibold text-medical-600 tracking-wide">${K('Сертифицировано', 'Сертификатталған')}</div>
+                <div class="text-sm sm:text-base font-bold text-slate-800 leading-snug">${K('Учебно-симуляционный центр', 'Оқу-симуляциялық орталығы')}<br>${CERT_ORG}</div>
+                <div class="text-xs text-slate-500 mt-0.5">${K('Инструмент осмотра по ИВБДВ / ABCDE', 'АББЖ / ABCDE бойынша қарау құралы')}</div>
+              </div>`;
+        }
+
+        // Справочник опций по системе ABCDE / ИВБДВ
+        const OPTIONS = {
+            ageGroup: ["до 2 мес (<60)", "2–12 мес (<50)", "1–5 лет (<40)", ">5 лет (<30)"],
+            npAB: ["дыхание не нарушено", "обструкция дыхательных путей", "центральный цианоз", "тяжелая дыхательная недостаточность"],
+            npC: ["признаков шока нет (конечности теплые, ВЗК < 3 сек)", "холодные конечности", "ВЗК > 3 сек", "слабый и частый пульс (НП шок)"],
+            npD: ["в сознании (A по AVPU)", "реагирует на голос (V)", "реагирует только на боль (P)", "не реагирует / кома (U — НП кома)", "судороги в данный момент"],
+            npE: ["без признаков тяжелого обезвоживания", "выраженная вялость при диарее", "запавшие глаза", "кожная складка расправляется очень медленно (> 2 сек)"],
+            opo: [
+                "не может пить или сосать грудь",
+                "рвота после каждой пищи или питья",
+                "судороги в анамнезе данного заболевания",
+                "вялый или без сознания"
+            ],
+            skinColor: ["кожные покровы обычной окраски", "кожные покровы бледные", "акроцианоз", "иктеричность"],
+            palmarPallor: ["бледности ладоней нет", "умеренная бледность ладоней", "выраженная бледность ладоней"],
+            nutrition: ["масса тела соответствует возрасту", "низкий вес", "отеки обеих стоп"],
+            respMechanics: ["вспомогательная мускулатура не участвует, втяжения уступчивых мест нет", "участие вспомогательной мускулатуры", "втяжение нижней стенки грудной клетки"],
+            auscultation: ["дыхание проводится по всем полям, хрипов нет", "жесткое дыхание", "астмоидное (свистящее) дыхание", "стридор у спокойного ребенка", "патологические хрипы"],
+            cardio: ["тоны сердца ясные, ритмичные", "тоны сердца приглушены", "тахикардия", "систолический шум"],
+            turgor: ["кожный тургор сохранен (складка расправляется немедленно)", "кожный тургор снижен (расправляется медленно < 2 сек)", "кожный тургор резко снижен (> 2 сек)"],
+            giSymptoms: ["живот мягкий, безболезненный, стул оформлен", "жидкий стул (диарея)", "примесь крови в стуле", "пьет жадно (жажда)", "пьет плохо"],
+            throat: ["спокоен", "гиперемирован", "зернистость задней стенки глотки"],
+            tonsils: ["не увеличены", "увеличены, чистые", "увеличены с гнойными пробками", "сплошной налет на миндалинах"],
+            ears: ["без особенностей", "боль при надавливании на козелок", "гнойные выделения из уха", "болезненная припухлость за ухом"],
+            earSide: ["справа", "слева", "с обеих сторон"],
+            fontanelle: ["родничок нормотоничен", "родничок напряжён", "родничок запавший", "родничок закрыт"]
+        };
+
+        let state = {};
+
+        function initDefaultState() {
+            state = {
+                ageGroup: OPTIONS.ageGroup[2],
+                npAB: [OPTIONS.npAB[0]],
+                npC: [OPTIONS.npC[0]],
+                npD: [OPTIONS.npD[0]],
+                npE: [OPTIONS.npE[0]],
+                opo: [],
+                skinColor: OPTIONS.skinColor[0],
+                palmarPallor: OPTIONS.palmarPallor[0],
+                nutrition: [OPTIONS.nutrition[0]],
+                fontanelle: OPTIONS.fontanelle[0],
+                respMechanics: [OPTIONS.respMechanics[0]],
+                auscultation: OPTIONS.auscultation[0],
+                cardio: [OPTIONS.cardio[0]],
+                turgor: OPTIONS.turgor[0],
+                giSymptoms: [OPTIONS.giSymptoms[0]],
+                throat: OPTIONS.throat[0],
+                tonsils: OPTIONS.tonsils[0],
+                ears: OPTIONS.ears[0],
+                earSide: OPTIONS.earSide[0],
+                sym: {}
+            };
+        }
+
+        function renderAllChips() {
+            renderSingleChoice('group-ageGroup', 'ageGroup', OPTIONS.ageGroup, false);
+            renderMultiWithNormal('group-npAB', 'npAB', OPTIONS.npAB, true);
+            renderMultiWithNormal('group-npC', 'npC', OPTIONS.npC, true);
+            renderMultiWithNormal('group-npD', 'npD', OPTIONS.npD, true);
+            renderMultiWithNormal('group-npE', 'npE', OPTIONS.npE, true);
+            renderOpoChips();
+
+            renderSingleChoice('group-skinColor', 'skinColor', OPTIONS.skinColor);
+            renderSingleChoice('group-palmarPallor', 'palmarPallor', OPTIONS.palmarPallor);
+            renderNutritionChips();
+
+            renderMultiWithNormal('group-respMechanics', 'respMechanics', OPTIONS.respMechanics);
+            renderSingleChoice('group-auscultation', 'auscultation', OPTIONS.auscultation);
+            renderMultiWithNormal('group-cardio', 'cardio', OPTIONS.cardio);
+            renderSingleChoice('group-turgor', 'turgor', OPTIONS.turgor);
+            renderMultiWithNormal('group-giSymptoms', 'giSymptoms', OPTIONS.giSymptoms);
+
+            renderSingleChoice('group-throat', 'throat', OPTIONS.throat);
+            renderSingleChoice('group-tonsils', 'tonsils', OPTIONS.tonsils);
+            renderSingleChoice('group-ears', 'ears', OPTIONS.ears);
+            renderSingleChoice('group-earSide', 'earSide', OPTIONS.earSide, false);
+        }
+
+        function renderOpoChips() {
+            const container = document.getElementById('group-opo');
+            container.innerHTML = '';
+
+            const isNone = state.opo.length === 0;
+            const noneBtn = document.createElement('button');
+            noneBtn.type = 'button';
+            noneBtn.className = getChipClasses(isNone, false, false);
+            noneBtn.innerHTML = `${isNone ? checkIconSvg() : ''}<span>${L('ОПО нет')}</span>`;
+            noneBtn.onclick = () => {
+                state.opo = [];
+                renderOpoChips();
+                updateAll();
+            };
+            container.appendChild(noneBtn);
+
+            OPTIONS.opo.forEach(item => {
+                const isSelected = state.opo.includes(item);
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = getChipClasses(isSelected, true, true);
+                btn.innerHTML = `${isSelected ? checkIconSvg() : ''}<span>${L(item)}</span>`;
+                btn.onclick = () => {
+                    if (isSelected) {
+                        state.opo = state.opo.filter(i => i !== item);
+                    } else {
+                        state.opo.push(item);
+                    }
+                    renderOpoChips();
+                    updateAll();
+                };
+                container.appendChild(btn);
+            });
+        }
+
+        function renderMultiWithNormal(containerId, stateKey, items, isCritical = false) {
+            const container = document.getElementById(containerId);
+            container.innerHTML = '';
+            const normalOpt = items[0];
+
+            items.forEach((item, index) => {
+                const isSelected = state[stateKey].includes(item);
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = getChipClasses(isSelected, index !== 0, isCritical);
+                btn.innerHTML = `${isSelected ? checkIconSvg() : ''}<span>${L(item)}</span>`;
+                btn.onclick = () => {
+                    if (item === normalOpt) {
+                        state[stateKey] = [normalOpt];
+                    } else {
+                        state[stateKey] = state[stateKey].filter(i => i !== normalOpt);
+                        if (isSelected) {
+                            state[stateKey] = state[stateKey].filter(i => i !== item);
+                            if (state[stateKey].length === 0) state[stateKey] = [normalOpt];
+                        } else {
+                            state[stateKey].push(item);
+                        }
+                    }
+                    renderMultiWithNormal(containerId, stateKey, items, isCritical);
+                    updateAll();
+                };
+                container.appendChild(btn);
+            });
+        }
+
+        function renderSingleChoice(containerId, stateKey, items, highlightNonFirst = true) {
+            const container = document.getElementById(containerId);
+            container.innerHTML = '';
+
+            items.forEach((item, index) => {
+                const isSelected = state[stateKey] === item;
+                const isWarning = highlightNonFirst && index !== 0;
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = getChipClasses(isSelected, isWarning, false);
+                btn.innerHTML = `${isSelected ? checkIconSvg() : ''}<span>${L(item)}</span>`;
+                btn.onclick = () => {
+                    state[stateKey] = item;
+                    if (stateKey === 'auscultation') {
+                        const detailsBox = document.getElementById('noise-details-container');
+                        if (item !== OPTIONS.auscultation[0]) {
+                            detailsBox.classList.remove('hidden');
+                        } else {
+                            detailsBox.classList.add('hidden');
+                        }
+                    }
+                    if (stateKey === 'ears') {
+                        const earSideBox = document.getElementById('ear-side-container');
+                        if (item !== OPTIONS.ears[0]) {
+                            earSideBox.classList.remove('hidden');
+                        } else {
+                            earSideBox.classList.add('hidden');
+                        }
+                    }
+                    renderSingleChoice(containerId, stateKey, items, highlightNonFirst);
+                    updateAll();
+                };
+                container.appendChild(btn);
+            });
+        }
+
+        // Родничок: у детей старше 5 лет не оценивается; вариант «закрыт» — с 2 месяцев
+        function fontanelleVisible() { return !state.ageGroup.startsWith('>5'); }
+        function fontanelleOptions() {
+            return state.ageGroup.startsWith('до 2 мес') ? OPTIONS.fontanelle.slice(0, 3) : OPTIONS.fontanelle;
+        }
+        function renderFontanelle() {
+            const vis = fontanelleVisible();
+            document.getElementById('fontanelle-block').classList.toggle('hidden', !vis);
+            document.getElementById('fontanelle-hr').classList.toggle('hidden', !vis);
+            const opts = fontanelleOptions();
+            if (!opts.includes(state.fontanelle)) state.fontanelle = opts[0];
+            // «закрыт» — норма для возраста, не подсвечиваем как отклонение
+            const container = document.getElementById('group-fontanelle');
+            container.innerHTML = '';
+            opts.forEach(item => {
+                const isSelected = state.fontanelle === item;
+                const abnormal = item === 'родничок напряжён' || item === 'родничок запавший';
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = getChipClasses(isSelected, abnormal, item === 'родничок напряжён');
+                btn.innerHTML = `${isSelected ? checkIconSvg() : ''}<span>${L(item)}</span>`;
+                btn.onclick = () => { state.fontanelle = item; updateAll(); };
+                container.appendChild(btn);
+            });
+        }
+        function fontanelleIs(v) { return fontanelleVisible() && state.fontanelle === v; }
+
+        function renderNutritionChips() {
+            const container = document.getElementById('group-nutrition');
+            container.innerHTML = '';
+
+            OPTIONS.nutrition.forEach((item, index) => {
+                const isSelected = state.nutrition.includes(item);
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = getChipClasses(isSelected, index !== 0, false);
+                btn.innerHTML = `${isSelected ? checkIconSvg() : ''}<span>${L(item)}</span>`;
+                btn.onclick = () => {
+                    if (item === OPTIONS.nutrition[0]) {
+                        state.nutrition = state.nutrition.filter(n => n !== OPTIONS.nutrition[1]);
+                        if (!isSelected) state.nutrition.push(item);
+                        else state.nutrition = state.nutrition.filter(n => n !== item);
+                    } else if (item === OPTIONS.nutrition[1]) {
+                        state.nutrition = state.nutrition.filter(n => n !== OPTIONS.nutrition[0]);
+                        if (!isSelected) state.nutrition.push(item);
+                        else state.nutrition = state.nutrition.filter(n => n !== item);
+                    } else {
+                        if (isSelected) state.nutrition = state.nutrition.filter(n => n !== item);
+                        else state.nutrition.push(item);
+                    }
+                    if (state.nutrition.length === 0) state.nutrition = [OPTIONS.nutrition[0]];
+                    renderNutritionChips();
+                    updateAll();
+                };
+                container.appendChild(btn);
+            });
+        }
+
+        function getChipClasses(isSelected, isWarning, isCritical) {
+            const base = "inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-medium border transition cursor-pointer select-none active:scale-95 ";
+            if (!isSelected) {
+                return base + "bg-white text-slate-600 border-slate-300 hover:bg-slate-50";
+            }
+            if (isWarning && isCritical) {
+                return base + "bg-red-100 text-red-900 border-red-400 shadow-sm";
+            }
+            if (isWarning) {
+                return base + "bg-amber-100 text-amber-900 border-amber-400 shadow-sm";
+            }
+            return base + "bg-medical-100 text-medical-800 border-medical-600 shadow-sm";
+        }
+
+        function checkIconSvg() {
+            return `<svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg>`;
+        }
+
+        // Проверка порога ЧД по возрасту ИВБДВ
+        function checkRespiratoryRate(rrVal) {
+            const rrNum = parseInt(rrVal, 10);
+            const badge = document.getElementById('rr-badge');
+            if (isNaN(rrNum) || rrNum <= 0) {
+                badge.textContent = '';
+                return { isFast: false, note: '' };
+            }
+            let threshold = 40;
+            if (state.ageGroup.startsWith("до 2 мес")) threshold = 60;
+            else if (state.ageGroup.startsWith("2–12 мес")) threshold = 50;
+            else if (state.ageGroup.startsWith("1–5 лет")) threshold = 40;
+            else threshold = 30;
+
+            if (rrNum >= threshold) {
+                badge.textContent = L('Учащено!');
+                badge.className = 'text-[11px] font-bold text-red-600';
+                return { isFast: true, note: ' (' + L('учащенное дыхание') + ')' };
+            } else {
+                badge.textContent = L('Норма');
+                badge.className = 'text-[11px] font-semibold text-emerald-600';
+                return { isFast: false, note: ' (' + L('норма') + ')' };
+            }
+        }
+
+        // Проверка сатурации SpO2
+        function checkSpo2(spo2Val) {
+            const num = parseInt(spo2Val, 10);
+            const badge = document.getElementById('spo2-badge');
+            if (isNaN(num) || num <= 0) {
+                badge.textContent = '';
+                return { isHypoxia: false, isLow: false, note: '' };
+            }
+            if (num < 90) {
+                badge.textContent = L('Гипоксемия!');
+                badge.className = 'text-[11px] font-bold text-red-600';
+                return { isHypoxia: true, isLow: true, note: ' (' + L('гипоксемия <90%') + ')' };
+            } else if (num < 94) {
+                badge.textContent = L('Снижена');
+                badge.className = 'text-[11px] font-bold text-amber-600';
+                return { isHypoxia: false, isLow: true, note: ' (' + L('снижена') + ')' };
+            } else {
+                badge.textContent = L('Норма');
+                badge.className = 'text-[11px] font-semibold text-emerald-600';
+                return { isHypoxia: false, isLow: false, note: '' };
+            }
+        }
+
+        // ═══════════════════════════════════════════════════════════
+        // ПОСИМПТОМНАЯ ОЦЕНКА ИВБДВ (зависит от возрастной группы)
+        // Признаки, уже отмеченные в осмотре, подтягиваются автоматически.
+        // ═══════════════════════════════════════════════════════════
+        const tHas = (arr, s) => Array.isArray(arr) ? arr.some(x => x.includes(s)) : String(arr || '').includes(s);
+
+        const SYMPTOMS_CHILD = [
+            { id:'cough', title:'Кашель или затруднённое дыхание', icon:'🫁',
+              autoOn: c => c.rrFast || state.auscultation !== OPTIONS.auscultation[0] || state.respMechanics[0] !== OPTIONS.respMechanics[0],
+              signs: [
+                { id:'opo', label:'любой общий признак опасности', auto: c => c.opo },
+                { id:'indrawing', label:'втяжение нижней части грудной клетки', auto: () => tHas(state.respMechanics, 'втяжение') },
+                { id:'stridor', label:'стридор у спокойного ребёнка', auto: () => state.auscultation === 'стридор у спокойного ребенка' },
+                { id:'spo2', label:'SpO₂ < 90% / центральный цианоз', auto: c => c.spo2Hyp || tHas(state.npAB, 'цианоз') },
+                { id:'fast', label:'учащённое дыхание (по возрастному порогу)', auto: c => c.rrFast },
+                { id:'wheeze', label:'астмоидное (свистящее) дыхание', auto: () => state.auscultation === 'астмоидное (свистящее) дыхание' },
+                { id:'long', label:'кашель ≥ 14 дней' },
+              ],
+              classify: h => {
+                const wz = h('wheeze');
+                const res = [];
+                if (h('opo') || h('indrawing') || h('stridor') || h('spo2'))
+                    res.push({ label: 'ТЯЖЁЛАЯ ПНЕВМОНИЯ ИЛИ ОЧЕНЬ ТЯЖЁЛОЕ ЗАБОЛЕВАНИЕ' + (wz ? ' (с астмоидным дыханием)' : ''), sev:'CRITICAL', code: wz ? 'J18.9 / J45' : 'J18.9' });
+                else if (h('fast'))
+                    res.push({ label: 'ПНЕВМОНИЯ' + (wz ? ' (с астмоидным дыханием)' : ''), sev:'MILD', code: wz ? 'J18.9 / J45' : 'J18.9', follow:2,
+                               home: 'Антибиотик (амоксициллин) — давать полный курс по назначению врача' + (wz ? '; бронхолитик (сальбутамол) по назначению' : '') + '.' });
+                else if (wz)
+                    res.push({ label:'ПНЕВМОНИИ НЕТ. АСТМОИДНОЕ ДЫХАНИЕ', sev:'MILD', code:'J45.9', follow:2, home:'Бронхолитик (сальбутамол) по назначению врача; антибиотики не нужны.' });
+                else
+                    res.push({ label:'ПНЕВМОНИИ НЕТ. КАШЕЛЬ ИЛИ ПРОСТУДА', sev:'NONE', code:'J06.9', follow:5, home:'Антибиотики не нужны; смягчать горло тёплым питьём.' });
+                if (h('long')) res.push({ label:'КАШЕЛЬ ≥ 14 ДНЕЙ — направить на обследование (астма, коклюш, туберкулёз)', sev:'MILD', code:null });
+                return res;
+              } },
+            { id:'diarrhea', title:'Диарея', icon:'💧',
+              autoOn: () => tHas(state.giSymptoms, 'жидкий стул') || tHas(state.giSymptoms, 'кровь'),
+              signs: [
+                { group:'Признаки обезвоживания' },
+                { id:'lethargic', label:'летаргичен или без сознания', auto: () => state.npD[0] !== OPTIONS.npD[0] || tHas(state.opo, 'вялый') || tHas(state.npE, 'вялость') },
+                { id:'cantdrink', label:'не может пить или пьёт плохо', auto: () => tHas(state.opo, 'не может пить') || tHas(state.giSymptoms, 'пьет плохо') },
+                { id:'sunken', label:'запавшие глаза', auto: () => tHas(state.npE, 'запавшие') },
+                { id:'sunkenFont', label:'запавший родничок', auto: () => fontanelleIs('родничок запавший') },
+                { id:'verySlow', label:'кожная складка расправляется очень медленно (> 2 сек)', auto: () => state.turgor.includes('> 2 сек') || tHas(state.npE, 'очень медленно') },
+                { id:'restless', label:'беспокоен, раздражителен' },
+                { id:'eager', label:'пьёт с жадностью, жажда', auto: () => tHas(state.giSymptoms, 'жадно') },
+                { id:'slow', label:'кожная складка расправляется медленно', auto: () => state.turgor.includes('< 2 сек') },
+                { group:'Дополнительно' },
+                { id:'prolonged', label:'диарея ≥ 14 дней' },
+                { id:'blood', label:'кровь в стуле', auto: () => tHas(state.giSymptoms, 'кровь') },
+              ],
+              classify: h => {
+                const severe = ['lethargic','cantdrink','sunken','verySlow'].filter(h).length >= 2;
+                const moderate = !severe && ['restless','sunken','eager','slow'].filter(h).length >= 2;
+                const res = [];
+                if (severe) res.push({ label:'ТЯЖЁЛОЕ ОБЕЗВОЖИВАНИЕ', sev:'CRITICAL', code:'A09 / E86' });
+                else if (moderate) res.push({ label:'УМЕРЕННОЕ ОБЕЗВОЖИВАНИЕ', sev:'MILD', code:'A09 / E86.0', follow:5, home:'План Б: ОРС ≈ 75 мл/кг за 4 часа в амбулатории, затем План А дома; цинк 10–14 дней.' });
+                else res.push({ label:'НЕТ ОБЕЗВОЖИВАНИЯ', sev:'NONE', code:'A09', follow:5, home:'План А: ОРС после каждого жидкого стула, цинк 10–14 дней, продолжать кормление.' });
+                if (h('prolonged')) {
+                    if (severe || moderate) res.push({ label:'ТЯЖЁЛАЯ ЗАТЯЖНАЯ ДИАРЕЯ', sev:'CRITICAL', code:'A09.0' });
+                    else res.push({ label:'ЗАТЯЖНАЯ ДИАРЕЯ', sev:'MILD', code:'A09.0', follow:5, home:'Кормить чаще небольшими порциями, уменьшить животное молоко (заменить кефиром/айраном); поливитамины и минералы 14 дней.' });
+                }
+                if (h('blood')) res.push({ label:'ДИЗЕНТЕРИЯ', sev:'MILD', code:'A06.0', follow:2, home:'Антибиотик (ципрофлоксацин) 3 дня по назначению врача; лечить обезвоживание.' });
+                return res;
+              } },
+            { id:'throat', title:'Боль в горле', icon:'👄',
+              autoOn: () => state.throat !== OPTIONS.throat[0] || state.tonsils !== OPTIONS.tonsils[0],
+              signs: [
+                { id:'cantdrink', label:'не может пить', auto: () => tHas(state.opo, 'не может пить') },
+                { id:'plaque', label:'белый налёт / гнойные пробки на миндалинах', auto: () => /пробками|налет/.test(state.tonsils) },
+                { id:'nodes', label:'увеличенные болезненные шейные лимфоузлы' },
+              ],
+              classify: h => {
+                if (h('cantdrink')) return [{ label:'АБСЦЕСС ГЛОТКИ', sev:'CRITICAL', code:'J36' }];
+                if (h('plaque') && h('nodes')) return [{ label:'СТРЕПТОКОККОВЫЙ ФАРИНГИТ', sev:'MILD', code:'J02.0', follow:2, home:'Антибиотик (пенициллин/амоксициллин 10 дней или бензатин-пенициллин однократно) по назначению врача.' }];
+                return [{ label:'НЕСТРЕПТОКОККОВЫЙ ФАРИНГИТ', sev:'NONE', code:'J02.9', follow:2, home:'Антибиотики не нужны; тёплое питьё, жаропонижающее при боли.' }];
+              } },
+            { id:'ear', title:'Проблемы с ухом', icon:'👂',
+              autoOn: () => state.ears !== OPTIONS.ears[0],
+              signs: [
+                { id:'swelling', label:'болезненная припухлость за ухом', auto: () => state.ears === 'болезненная припухлость за ухом' },
+                { id:'pain', label:'боль в ухе', auto: () => state.ears === 'боль при надавливании на козелок' },
+                { id:'dischShort', label:'гнойные выделения < 14 дней' },
+                { id:'dischLong', label:'гнойные выделения ≥ 14 дней' },
+              ],
+              classify: h => {
+                if (h('swelling')) return [{ label:'МАСТОИДИТ', sev:'CRITICAL', code:'H70.9' }];
+                if (h('pain') || h('dischShort')) return [{ label:'ОСТРАЯ ИНФЕКЦИЯ УХА', sev:'MILD', code:'H66.0', follow:5, home:'Сушить ухо турундой 3 раза в день; обезболивающее; антибиотик — по назначению врача.' }];
+                if (h('dischLong')) return [{ label:'ХРОНИЧЕСКАЯ ИНФЕКЦИЯ УХА', sev:'MILD', code:'H66.1', follow:5, home:'Сушить ухо турундой 3 раза в день; капли с ципрофлоксацином 2 недели.' }];
+                return [{ label:'НЕТ ИНФЕКЦИИ УХА', sev:'NONE', code:null }];
+              } },
+            { id:'fever', title:'Лихорадка', icon:'🌡️',
+              autoOn: c => c.temp !== null && c.temp >= 37.5,
+              signs: [
+                { id:'opo', label:'любой общий признак опасности', auto: c => c.opo },
+                { id:'neck', label:'ригидность затылочных мышц' },
+                { id:'bulging', label:'напряжённый (выбухающий) родничок', auto: () => fontanelleIs('родничок напряжён') },
+                { id:'days5', label:'лихорадка ≥ 5 дней' },
+                { id:'bact', label:'есть пневмония / дизентерия / фарингит / инфекция уха', auto: (c, prev) => prev.some(r => /ПНЕВМОНИЯ|ДИЗЕНТЕРИЯ|СТРЕПТОКОККОВЫЙ|ИНФЕКЦИЯ УХА|МАСТОИДИТ/.test(r.label) && !/ПНЕВМОНИИ НЕТ/.test(r.label)) },
+                { group:'Корь (сейчас или в последние 3 месяца)' },
+                { id:'measles', label:'генерализованная сыпь + кашель/насморк/красные глаза' },
+                { id:'cornea', label:'помутнение роговицы' },
+                { id:'deepUlcers', label:'глубокие или обширные язвы во рту' },
+                { id:'eyePus', label:'гнойные выделения из глаз' },
+                { id:'ulcers', label:'язвы во рту' },
+              ],
+              classify: h => {
+                const res = [];
+                if (h('opo') || h('neck') || h('bulging')) res.push({ label:'ОЧЕНЬ ТЯЖЁЛОЕ ФЕБРИЛЬНОЕ ЗАБОЛЕВАНИЕ', sev:'CRITICAL', code:'R50.9' });
+                else {
+                    if (h('days5')) res.push({ label:'ЗАТЯЖНАЯ ЛИХОРАДКА', sev:'MILD', code:'R50.9', follow:2, home:'Направление на обследование (ОАК, моча).' });
+                    if (h('bact')) res.push({ label:'ВОЗМОЖНАЯ БАКТЕРИАЛЬНАЯ ИНФЕКЦИЯ', sev:'MILD', code:'R50.9 / A49.9', follow:2 });
+                    if (!h('days5') && !h('bact')) res.push({ label:'НЕОСЛОЖНЁННАЯ ЛИХОРАДКА', sev:'NONE', code:'R50.9', follow:2 });
+                }
+                if (h('measles') || h('cornea') || h('deepUlcers') || h('eyePus') || h('ulcers')) {
+                    if (h('opo') || h('cornea') || h('deepUlcers')) res.push({ label:'ТЯЖЁЛАЯ ОСЛОЖНЁННАЯ КОРЬ', sev:'CRITICAL', code:'B05.9' });
+                    else if (h('eyePus') || h('ulcers')) res.push({ label:'КОРЬ С ОСЛОЖНЕНИЯМИ — РОТ И ГЛАЗА', sev:'MILD', code:'B05.9', follow:2, home:'Витамин А 2 дня; тетрациклиновая мазь в глаза 3 раза в день; обработка язв рта.' });
+                    else res.push({ label:'КОРЬ', sev:'NONE', code:'B05.9', home:'Витамин А 2 дня; изоляция; питьё и питание.' });
+                }
+                return res;
+              } },
+            { id:'nutrition', title:'Питание и анемия', icon:'⚖️', always:true,
+              signs: [
+                { id:'wasting', label:'видимое тяжёлое истощение' },
+                { id:'edema', label:'отёки обеих стоп', auto: () => state.nutrition.includes('отеки обеих стоп') },
+                { id:'sevPallor', label:'выраженная бледность ладоней', auto: () => state.palmarPallor === 'выраженная бледность ладоней' },
+                { id:'modPallor', label:'умеренная бледность ладоней', auto: () => state.palmarPallor === 'умеренная бледность ладоней' },
+                { id:'lowW', label:'низкий вес для возраста', auto: () => state.nutrition.includes('низкий вес') },
+              ],
+              classify: h => {
+                if (h('wasting') || h('edema') || h('sevPallor')) return [{ label:'ТЯЖЁЛОЕ НАРУШЕНИЕ ПИТАНИЯ ИЛИ ТЯЖЁЛАЯ АНЕМИЯ', sev:'CRITICAL', code:'E43 / D64.9' }];
+                if (h('modPallor') || h('lowW')) return [{ label:'НИЗКИЙ ВЕС ИЛИ АНЕМИЯ', sev:'MILD', code:'E44 / D64.9', follow:14,
+                    home: (h('modPallor') ? 'Препараты железа по назначению врача; ' : '') + 'кормить чаще, разнообразно, с мясом, рыбой, бобовыми.' }];
+                return [{ label:'НЕТ НИЗКОГО ВЕСА И НЕТ АНЕМИИ', sev:'NONE', code:null }];
+              } },
+        ];
+
+        const SYMPTOMS_INFANT = [
+            { id:'i_severe', title:'Очень тяжёлое заболевание / местная инфекция', icon:'🦠', always:true,
+              signs: [
+                { group:'Признаки очень тяжёлого заболевания' },
+                { id:'refuses', label:'не сосёт / отказывается от еды', auto: () => tHas(state.opo, 'не может пить') },
+                { id:'conv', label:'судороги', auto: () => tHas(state.opo, 'судороги') || tHas(state.npD, 'судороги') },
+                { id:'fast', label:'учащённое дыхание ≥ 60 в мин', auto: c => c.rrFast },
+                { id:'indrawing', label:'выраженное втяжение грудной клетки', auto: () => tHas(state.respMechanics, 'втяжение') },
+                { id:'fever', label:'температура ≥ 37,5 °C', auto: c => c.temp !== null && c.temp >= 37.5 },
+                { id:'hypo', label:'температура < 35,5 °C', auto: c => c.temp !== null && c.temp < 35.5 },
+                { id:'bulging', label:'напряжённый (выбухающий) родничок', auto: () => fontanelleIs('родничок напряжён') },
+                { id:'noMove', label:'движения только при стимуляции или нет движений', auto: () => state.npD[0] !== OPTIONS.npD[0] || tHas(state.opo, 'вялый') },
+                { group:'Признаки местной бактериальной инфекции' },
+                { id:'navel', label:'покраснение пупка или гнойные выделения' },
+                { id:'pustules', label:'гнойнички на коже' },
+              ],
+              classify: h => {
+                if (['refuses','conv','fast','indrawing','fever','hypo','bulging','noMove'].some(h)) return [{ label:'ОЧЕНЬ ТЯЖЁЛОЕ ЗАБОЛЕВАНИЕ', sev:'CRITICAL', code:'P36.9' }];
+                if (h('navel') || h('pustules')) return [{ label:'МЕСТНАЯ БАКТЕРИАЛЬНАЯ ИНФЕКЦИЯ', sev:'MILD', code:'P39.9', follow:2, home:'Обрабатывать пупок/гнойнички 2 раза в день 5 дней; оральный антибиотик по назначению врача.' }];
+                return [{ label:'МАЛОВЕРОЯТНО ТЯЖЁЛОЕ ЗАБОЛЕВАНИЕ ИЛИ МЕСТНАЯ ИНФЕКЦИЯ', sev:'NONE', code:null }];
+              } },
+            { id:'i_diarrhea', title:'Диарея', icon:'💧',
+              autoOn: () => tHas(state.giSymptoms, 'жидкий стул') || tHas(state.giSymptoms, 'кровь'),
+              signs: [
+                { group:'Признаки обезвоживания' },
+                { id:'noMove', label:'движения только при стимуляции или нет движений', auto: () => state.npD[0] !== OPTIONS.npD[0] || tHas(state.opo, 'вялый') },
+                { id:'sunken', label:'запавшие глаза', auto: () => tHas(state.npE, 'запавшие') },
+                { id:'sunkenFont', label:'запавший родничок', auto: () => fontanelleIs('родничок запавший') },
+                { id:'verySlow', label:'кожная складка расправляется очень медленно (> 2 сек)', auto: () => state.turgor.includes('> 2 сек') || tHas(state.npE, 'очень медленно') },
+                { id:'restless', label:'беспокоен, раздражителен' },
+                { id:'slow', label:'кожная складка расправляется медленно', auto: () => state.turgor.includes('< 2 сек') },
+                { group:'Дополнительно' },
+                { id:'prolonged', label:'диарея ≥ 14 дней' },
+                { id:'blood', label:'кровь в стуле', auto: () => tHas(state.giSymptoms, 'кровь') },
+              ],
+              classify: h => {
+                const severe = ['noMove','sunken','verySlow'].filter(h).length >= 2;
+                const moderate = !severe && ['sunken','restless','slow'].filter(h).length >= 2;
+                if (h('blood')) return [{ label: severe ? 'ДИЗЕНТЕРИЯ С ТЯЖЁЛЫМ ОБЕЗВОЖИВАНИЕМ' : moderate ? 'ДИЗЕНТЕРИЯ С УМЕРЕННЫМ ОБЕЗВОЖИВАНИЕМ' : 'ДИЗЕНТЕРИЯ', sev:'CRITICAL', code:'A09 / A06.0' }];
+                if (h('prolonged')) return [{ label:'ТЯЖЁЛАЯ ЗАТЯЖНАЯ ДИАРЕЯ', sev:'CRITICAL', code:'A09.0' }];
+                if (severe) return [{ label:'ТЯЖЁЛОЕ ОБЕЗВОЖИВАНИЕ', sev:'CRITICAL', code:'E86 / P74.1' }];
+                if (moderate) return [{ label:'УМЕРЕННОЕ ОБЕЗВОЖИВАНИЕ', sev:'MILD', code:'E86.0 / P74.1', follow:2, home:'План Б: ОРС в амбулатории 4 часа; продолжать грудное вскармливание.' }];
+                return [{ label:'НЕТ ОБЕЗВОЖИВАНИЯ', sev:'NONE', code:null, follow:2, home:'План А: чаще кормить грудью, ОРС после каждого жидкого стула.' }];
+              } },
+            { id:'i_feeding', title:'Кормление и низкий вес', icon:'🍼', always:true,
+              signs: [
+                { id:'attach', label:'плохо приложен к груди / сосёт неэффективно' },
+                { id:'lt8', label:'кормлений грудью < 8 раз за 24 часа' },
+                { id:'other', label:'получает другую пищу или жидкости' },
+                { id:'lowW', label:'низкий вес для возраста', auto: () => state.nutrition.includes('низкий вес') },
+                { id:'thrush', label:'молочница (белые пятна во рту)' },
+              ],
+              classify: h => {
+                if (['attach','lt8','other','lowW','thrush'].some(h)) {
+                    const onlyW = h('lowW') && !['attach','lt8','other','thrush'].some(h);
+                    return [{ label:'ПРОБЛЕМА КОРМЛЕНИЯ ИЛИ НИЗКИЙ ВЕС', sev:'MILD', code:'P92.9', follow: onlyW ? 14 : 2,
+                              home:'Кормить грудью по требованию днём и ночью (≥ 8 раз), правильно прикладывать, не давать другую пищу и воду' + (h('thrush') ? '; лечить молочницу 4 раза в день 7 дней' : '') + '.' }];
+                }
+                return [{ label:'НЕТ ПРОБЛЕМ КОРМЛЕНИЯ', sev:'NONE', code:null }];
+              } },
+            { id:'i_jaundice', title:'Желтуха', icon:'🟡',
+              autoOn: () => state.skinColor === 'иктеричность',
+              signs: [
+                { id:'early', label:'появилась в первые 24 часа жизни' },
+                { id:'palms', label:'жёлтые ладони и подошвы' },
+                { id:'late', label:'появилась после 24 часов, ладони и подошвы не жёлтые' },
+              ],
+              classify: h => {
+                if (h('early') || h('palms')) return [{ label:'ТЯЖЁЛАЯ ЖЕЛТУХА', sev:'CRITICAL', code:'P59.9' }];
+                return [{ label:'ЖЕЛТУХА', sev:'MILD', code:'P59.9', follow:1, home:'Кормить грудью часто и долго, днём и ночью; осмотр на следующий день.' }];
+              } },
+        ];
+
+        function isInfantGroup() { return state.ageGroup.startsWith('до 2 мес'); }
+        function currentSymptoms() { return isInfantGroup() ? SYMPTOMS_INFANT : SYMPTOMS_CHILD; }
+        function symState(id) {
+            if (!state.sym[id]) state.sym[id] = { on: null, signs: [] };
+            return state.sym[id];
+        }
+        function symIsOn(def, ctx) {
+            if (def.always) return true;
+            const s = symState(def.id);
+            return s.on === null ? !!(def.autoOn && def.autoOn(ctx)) : s.on;
+        }
+
+        // Вычисляет классификации по всем жалобам текущей возрастной группы
+        function computeSymptomResults(ctx) {
+            const out = [];
+            const prevResults = [];
+            for (const def of currentSymptoms()) {
+                const on = symIsOn(def, ctx);
+                const s = symState(def.id);
+                const autoMap = {};
+                def.signs.forEach(sg => { if (sg.id && sg.auto) autoMap[sg.id] = !!sg.auto(ctx, prevResults); });
+                const has = id => !!autoMap[id] || s.signs.includes(id);
+                const res = on ? def.classify(has) : [];
+                res.forEach(r => prevResults.push(r));
+                const positive = def.signs.filter(sg => sg.id && has(sg.id)).map(sg => sg.label);
+                out.push({ def, on, autoMap, res, positive });
+            }
+            return out;
+        }
+
+        const SEV_STYLE = {
+            CRITICAL: { box:'bg-red-50 border-red-400 text-red-950', chip:'bg-red-600 text-white', name:'тяжёлая' },
+            MILD:     { box:'bg-amber-50 border-amber-400 text-amber-950', chip:'bg-amber-400 text-amber-950', name:'умеренная' },
+            NONE:     { box:'bg-emerald-50 border-emerald-400 text-emerald-950', chip:'bg-emerald-600 text-white', name:'лёгкая' },
+        };
+
+        function renderSymptoms(results) {
+            const infant = isInfantGroup();
+            document.getElementById('sym-age-note').textContent = L(infant
+                ? 'Алгоритм для младенца до 2 месяцев'
+                : state.ageGroup.startsWith('>5') ? 'Алгоритм ИВБДВ 2 мес – 5 лет (для детей старше 5 лет — ориентировочно)' : 'Алгоритм для ребёнка 2 мес – 5 лет');
+            const html = results.map(({ def, on, autoMap, res }) => {
+                const s = symState(def.id);
+                const toggle = def.always
+                    ? `<span class="text-[11px] text-slate-400 font-medium">${L('оценивается всегда')}</span>`
+                    : `<div class="flex gap-1.5 shrink-0">
+                         <button type="button" onclick="setSymOn('${def.id}', false)" class="${getChipClasses(!on, false, false)} !py-1 !px-3">${L('Нет')}</button>
+                         <button type="button" onclick="setSymOn('${def.id}', true)" class="${getChipClasses(on, true, false)} !py-1 !px-3">${L('Есть')}</button>
+                       </div>`;
+                let body = '';
+                if (on) {
+                    const chips = def.signs.map(sg => {
+                        if (sg.group) return `<div class="w-full text-[11px] font-semibold text-slate-400 mt-1.5">${L(sg.group)}</div>`;
+                        const isAuto = !!autoMap[sg.id];
+                        const sel = isAuto || s.signs.includes(sg.id);
+                        if (isAuto) return `<span class="${getChipClasses(true, true, false)} !cursor-default" title="${L('Отмечено в осмотре выше')}">${checkIconSvg()}<span>${L(sg.label)} <span class="text-[10px] opacity-70">· ${L('из осмотра')}</span></span></span>`;
+                        return `<button type="button" onclick="toggleSymSign('${def.id}','${sg.id}')" class="${getChipClasses(sel, true, false)}">${sel ? checkIconSvg() : ''}<span>${L(sg.label)}</span></button>`;
+                    }).join('');
+                    const cls = res.map(r => {
+                        const st = SEV_STYLE[r.sev];
+                        return `<div class="flex items-start gap-2 border rounded-xl px-3 py-2 ${st.box}">
+                            <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full shrink-0 mt-0.5 ${st.chip}">${L(st.name)}</span>
+                            <div class="text-sm font-bold leading-snug">${L(r.label)}${r.code ? `<span class="font-medium text-xs opacity-70 ml-1.5">${L('МКБ-10')}: ${r.code}</span>` : ''}</div>
+                          </div>`;
+                    }).join('');
+                    body = `<div class="flex flex-wrap gap-2 mt-3">${chips}</div><div class="space-y-1.5 mt-3">${cls}</div>`;
+                }
+                return `<div class="border border-slate-200 rounded-xl p-3.5 ${on ? 'bg-white' : 'bg-slate-50'}">
+                    <div class="flex items-center justify-between gap-3">
+                      <div class="font-semibold text-slate-800 text-sm">${def.icon} ${L(def.title)}</div>${toggle}
+                    </div>${body}</div>`;
+            }).join('');
+            document.getElementById('symptom-container').innerHTML = html;
+        }
+
+        function setSymOn(id, val) { symState(id).on = val; updateAll(); }
+        function toggleSymSign(symId, signId) {
+            const s = symState(symId);
+            s.signs = s.signs.includes(signId) ? s.signs.filter(x => x !== signId) : [...s.signs, signId];
+            updateAll();
+        }
+
+        // Оценка "Светофора" тяжести ИВБДВ
+        function evaluateTrafficLight(rrCheck, spo2Check, symResults) {
+            const criticalReasons = [];
+            const moderateReasons = [];
+
+            // 1. Проверка КРАСНОГО уровня (Неотложные признаки, ОПО, тяжелые классификации)
+            if (state.npAB[0] !== OPTIONS.npAB[0]) criticalReasons.push(`${L('НП (дыхание)')}: ${LJ(state.npAB)}`);
+            if (state.npC[0] !== OPTIONS.npC[0]) criticalReasons.push(`${L('НП (кровообращение)')}: ${LJ(state.npC)}`);
+            if (state.npD[0] !== OPTIONS.npD[0]) criticalReasons.push(`${L('НП (неврология)')}: ${LJ(state.npD)}`);
+            if (state.npE[0] !== OPTIONS.npE[0]) criticalReasons.push(`${L('НП (тяжелое обезвоживание)')}: ${LJ(state.npE)}`);
+            if (state.opo.length > 0) criticalReasons.push(`${L('Общие признаки опасности (ОПО)')}: ${LJ(state.opo)}`);
+
+            if (spo2Check.isHypoxia) criticalReasons.push(L("Критическая гипоксемия (SpO₂ < 90%)"));
+            if (state.respMechanics.includes("втяжение нижней стенки грудной клетки")) criticalReasons.push(L("Тяжелая пневмония: втяжение нижней стенки грудной клетки"));
+            if (state.auscultation === "стридор у спокойного ребенка") criticalReasons.push(L("Стридор у спокойного ребенка"));
+            if (state.turgor.includes("> 2 сек")) criticalReasons.push(L("Тяжелое обезвоживание (тургор > 2 сек)"));
+            if (state.palmarPallor === "выраженная бледность ладоней") criticalReasons.push(L("Тяжелая анемия (выраженная бледность ладоней)"));
+            if (state.nutrition.includes("отеки обеих стоп")) criticalReasons.push(L("Тяжелое нарушение питания (отеки обеих стоп)"));
+            if (fontanelleIs("родничок напряжён")) criticalReasons.push(L("Напряжённый (выбухающий) родничок — подозрение на менингит"));
+            if (state.ears === "болезненная припухлость за ухом") criticalReasons.push(L("Мастоидит (припухлость за ухом)"));
+
+            (symResults || []).forEach(({ def, res }) => res.forEach(r => {
+                if (r.sev === 'CRITICAL') criticalReasons.push(`${L(def.title)}: ${L(r.label)}`);
+                else if (r.sev === 'MILD') moderateReasons.push(`${L(def.title)}: ${L(r.label)}`);
+            }));
+
+            // 2. Проверка ЖЕЛТОГО уровня (Умеренные заболевания, требующие лечения и наблюдения)
+            if (rrCheck.isFast) moderateReasons.push(L("Пневмония / тахипноэ (учащенное дыхание)"));
+            if (spo2Check.isLow && !spo2Check.isHypoxia) moderateReasons.push(L("Умеренное снижение сатурации (SpO₂ 90–93%)"));
+            if (state.auscultation === "астмоидное (свистящее) дыхание" || state.auscultation === "патологические хрипы") {
+                moderateReasons.push(`${L('Аускультация')}: ${L(state.auscultation)}`);
+            }
+            if (state.turgor.includes("< 2 сек") || state.giSymptoms.includes("жидкий стул (диарея)") || state.giSymptoms.includes("примесь крови в стуле")) {
+                moderateReasons.push(L("Диарея / признаки обезвоживания"));
+            }
+            if (state.tonsils === "увеличены с гнойными пробками" || state.tonsils === "сплошной налет на миндалинах") {
+                moderateReasons.push(`${L('Острый тонзиллит / фарингит')} (${L(state.tonsils)})`);
+            }
+            if (state.ears === "боль при надавливании на козелок" || state.ears === "гнойные выделения из уха") {
+                moderateReasons.push(`${L('Инфекция уха')} (${L(state.ears)}, ${L(state.earSide)})`);
+            }
+            if (state.palmarPallor === "умеренная бледность ладоней" || state.nutrition.includes("низкий вес")) {
+                moderateReasons.push(L("Низкий вес или умеренная анемия"));
+            }
+            if (fontanelleIs("родничок запавший")) moderateReasons.push(L("Запавший родничок — признак обезвоживания"));
+
+            // Применение стилей светофора
+            const card = document.getElementById('traffic-light-card');
+            const badge = document.getElementById('tl-badge');
+            const title = document.getElementById('tl-title');
+            const reasonsBox = document.getElementById('tl-reasons');
+            const lRed = document.getElementById('light-red');
+            const lYellow = document.getElementById('light-yellow');
+            const lGreen = document.getElementById('light-green');
+
+            // Сброс ламп
+            lRed.className = "w-4 h-4 rounded-full bg-red-950 transition-all duration-300";
+            lYellow.className = "w-4 h-4 rounded-full bg-amber-950 transition-all duration-300";
+            lGreen.className = "w-4 h-4 rounded-full bg-emerald-950 transition-all duration-300";
+
+            if (criticalReasons.length > 0) {
+                lRed.className = "w-4 h-4 rounded-full bg-red-500 shadow-[0_0_12px_#ef4444] transition-all duration-300";
+                card.className = "rounded-2xl p-5 border-2 shadow-sm transition-colors duration-300 bg-red-50 border-red-500";
+                badge.className = "inline-block text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-red-600 text-white mb-1";
+                badge.textContent = L("КРАСНЫЙ УРОВЕНЬ — СРОЧНАЯ ГОСПИТАЛИЗАЦИЯ");
+                title.className = "text-base sm:text-lg font-extrabold text-red-950";
+                title.textContent = L("Требуется неотложная помощь и направление в стационар!");
+                reasonsBox.innerHTML = criticalReasons.map(r => `<div class="font-medium text-red-900">• ${r}</div>`).join('');
+                return 'RED';
+            } else if (moderateReasons.length > 0) {
+                lYellow.className = "w-4 h-4 rounded-full bg-amber-400 shadow-[0_0_12px_#fbbf24] transition-all duration-300";
+                card.className = "rounded-2xl p-5 border-2 shadow-sm transition-colors duration-300 bg-amber-50 border-amber-400";
+                badge.className = "inline-block text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-amber-500 text-amber-950 mb-1";
+                badge.textContent = L("ЖЕЛТЫЙ УРОВЕНЬ — АМБУЛАТОРНОЕ ЛЕЧЕНИЕ");
+                title.className = "text-base sm:text-lg font-extrabold text-amber-950";
+                title.textContent = L("Лечение на дому по протоколу ИВБДВ + активный контроль");
+                reasonsBox.innerHTML = moderateReasons.map(r => `<div class="font-medium text-amber-900">• ${r}</div>`).join('');
+                return 'YELLOW';
+            } else {
+                lGreen.className = "w-4 h-4 rounded-full bg-emerald-400 shadow-[0_0_12px_#34d399] transition-all duration-300";
+                card.className = "rounded-2xl p-5 border-2 shadow-sm transition-colors duration-300 bg-emerald-50 border-emerald-500";
+                badge.className = "inline-block text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-600 text-white mb-1";
+                badge.textContent = L("ЗЕЛЕНЫЙ УРОВЕНЬ — ЛЕЧЕНИЕ НА ДОМУ");
+                title.className = "text-base sm:text-lg font-extrabold text-emerald-950";
+                title.textContent = L("Признаков опасности и тяжелого заболевания не выявлено");
+                reasonsBox.innerHTML = `<div class="text-emerald-900">• ${L('Показано наблюдение на дому и соблюдение общих правил ухода.')}</div>`;
+                return 'GREEN';
+            }
+        }
+
+        // Суточная потребность в жидкости (Holliday–Segar) и разбивка по часам бодрствования
+        function calcDailyFluid(w) {
+            if (!w || w <= 0) return null;
+            if (w <= 10) return Math.round(w * 100);
+            if (w <= 20) return Math.round(1000 + (w - 10) * 50);
+            return Math.round(1500 + (w - 20) * 25);
+        }
+        function fluidFormula(w) {
+            if (w <= 10) return `${w}×100`;
+            if (w <= 20) return `10×100 + ${+(w - 10).toFixed(1)}×50`;
+            return `10×100 + 10×50 + ${+(w - 20).toFixed(1)}×25`;
+        }
+        function getFluidPlan() {
+            const w = parseFloat(document.getElementById('weight').value.replace(',', '.'));
+            const wake = parseFloat(document.getElementById('wake').value.replace(',', '.'));
+            const hasW = !isNaN(w) && w > 0;
+            const hasWake = !isNaN(wake) && wake > 0 && wake <= 24;
+            const daily = hasW ? calcDailyFluid(w) : null;
+            const perHour = daily && hasWake ? Math.round(daily / wake) : null;
+            const per10 = perHour ? Math.round(perHour / 6) : null;
+            return { w, wake, hasW, hasWake, daily, perHour, per10 };
+        }
+        function renderFluidCalc() {
+            const box = document.getElementById('fluid-calc');
+            const f = getFluidPlan();
+            if (!f.hasW && !f.hasWake) { box.classList.add('hidden'); return; }
+            box.classList.remove('hidden');
+            if (!f.hasW) { box.innerHTML = K('💧 Укажите вес — рассчитаем суточный объём жидкости', '💧 Салмақты көрсетіңіз — тәуліктік сұйықтық көлемі есептеледі'); return; }
+            let html = K(`💧 Жидкость (${f.w} кг): ${fluidFormula(f.w)} = <b>${f.daily} мл/сут</b>`,
+                         `💧 Сұйықтық (${f.w} кг): ${fluidFormula(f.w)} = <b>${f.daily} мл/тәул.</b>`);
+            if (f.hasWake) {
+                html += K(`<br>• ${f.daily} ÷ ${f.wake} ч бодрствования = <b>${f.perHour} мл/час</b>`,
+                          `<br>• ${f.daily} ÷ ${f.wake} сағ сергектік = <b>${f.perHour} мл/сағ</b>`);
+                html += K(`<br>• ${f.perHour} ÷ 6 = <b>${f.per10} мл</b> каждые 10 мин`,
+                          `<br>• ${f.perHour} ÷ 6 = <b>${f.per10} мл</b> әр 10 минут сайын`);
+            } else {
+                html += `<br><span class="text-xs text-sky-700">${K('Укажите часы бодрствования — рассчитаем объём в час и каждые 10 минут', 'Сергектік сағаттарын көрсетіңіз — сағаттық және әр 10 минуттық көлем есептеледі')}</span>`;
+            }
+            box.innerHTML = html;
+        }
+
+        // Формирование рекомендаций для родителей (если ребенок остается дома)
+        function updateParentRecommendations(severityLevel, tempVal) {
+            const weightVal = parseFloat(document.getElementById('weight').value);
+            const hasWeight = !isNaN(weightVal) && weightVal > 0;
+            const tempNum = parseFloat(tempVal.replace(',', '.'));
+            const hasFever = !isNaN(tempNum) && tempNum >= 37.5;
+            const hasHighFever = !isNaN(tempNum) && tempNum >= 38.5;
+
+            const lines = [];
+
+            if (severityLevel === 'RED') {
+                lines.push(K("⚠️ ВНИМАНИЕ: У ребенка выявлены признаки опасности / тяжелого состояния — показана СРОЧНАЯ ГОСПИТАЛИЗАЦИЯ.",
+                             "⚠️ НАЗАР АУДАРЫҢЫЗ: Балада қауіп белгілері / ауыр жағдай анықталды — ШҰҒЫЛ ТҮРДЕ АУРУХАНАҒА ЖАТҚЫЗУ қажет."));
+                lines.push(K("До приезда бригады скорой помощи / по дороге в стационар:", "Жедел жәрдем бригадасы келгенге дейін / ауруханаға бара жатқан жолда:"));
+                lines.push(K("• Если ребенок может пить — давайте раствор ПРС или грудное молоко частыми мелкими глотками.",
+                             "• Егер бала іше алса — ПРТ ерітіндісін немесе емшек сүтін жиі, аз-аздан жұтқызыңыз."));
+                lines.push(K("• Не допускайте переохлаждения ребенка (держите в тепле).", "• Баланы тоңазытпаңыз (жылы ұстаңыз)."));
+            } else {
+                lines.push(K("РЕКОМЕНДАЦИИ ДЛЯ РОДИТЕЛЕЙ ПО УХОДУ НА ДОМУ:", "АТА-АНАҒА ҮЙДЕ КҮТІМ ЖАСАУ БОЙЫНША ҰСЫНЫСТАР:"));
+
+                // 1. Питьевой режим и лихорадка
+                const fp = getFluidPlan();
+                if (fp.hasW) {
+                    let fl = K(`1. Обильное дробное питье: суточная потребность в жидкости ~${fp.daily} мл/сут`,
+                               `1. Мол әрі бөлшектеп ішу: тәуліктік сұйықтық қажеттілігі ~${fp.daily} мл/тәул.`);
+                    if (fp.hasWake) fl += K(` — за ${fp.wake} ч бодрствования это ~${fp.perHour} мл в час, то есть ~${fp.per10} мл каждые 10 минут`,
+                                            ` — ${fp.wake} сағ сергектік уақытында бұл сағатына ~${fp.perHour} мл, яғни әр 10 минут сайын ~${fp.per10} мл`);
+                    fl += K(` (теплая вода, компот, морс, грудное молоко по требованию).`, ` (жылы су, компот, морс, талап бойынша емшек сүті).`);
+                    lines.push(fl);
+                } else {
+                    lines.push(K("1. Обильное дробное питье: чаще прикладывать к груди, поить теплой водой, компотом или морсом небольшими порциями.",
+                                 "1. Мол әрі бөлшектеп ішу: емшекке жиі салыңыз, жылы су, компот немесе морсты аз-аздан беріңіз."));
+                }
+
+                if (hasFever) {
+                    const paraDose = hasWeight ? K(` (разовая доза парацетамола ~${Math.round(weightVal * 15)} мг, не чаще 1 раза в 6 часов)`,
+                                                   ` (парацетамолдың бір реттік дозасы ~${Math.round(weightVal * 15)} мг, 6 сағатта 1 реттен жиі емес)`) : "";
+                    lines.push(K(`2. При температуре ≥ 38,5°C или выраженном дискомфорте: жаропонижающее${paraDose}, не укутывать ребенка, проветривать комнату.`,
+                                 `2. Дене қызуы ≥ 38,5°C болса немесе бала қатты мазасызданса: қызу түсіретін дәрі${paraDose}, баланы қалың орамаңыз, бөлмені желдетіңіз.`));
+                }
+
+                // 2. Симптоматический уход по системам
+                const hasDiarrhea = state.giSymptoms.includes("жидкий стул (диарея)") || state.turgor !== OPTIONS.turgor[0];
+                if (hasDiarrhea) {
+                    const orsVol = hasWeight
+                        ? K(` (~${Math.round(weightVal * 75)} мл за первые 4 часа при признаках обезвоживания, далее 50–200 мл после каждого жидкого стула)`,
+                            ` (сусыздану белгілері болса алғашқы 4 сағатта ~${Math.round(weightVal * 75)} мл, кейін әр сұйық нәжістен соң 50–200 мл)`)
+                        : K(" (50–100 мл детям до 2 лет, 100–200 мл детям старше 2 лет после каждого жидкого стула)",
+                            " (әр сұйық нәжістен соң: 2 жасқа дейін 50–100 мл, 2 жастан асқан балаларға 100–200 мл)");
+                    lines.push(K(`3. При жидком стуле (План А/Б): выпаивать раствором ПРС (Регидрон Био и аналоги) мелкими глотками${orsVol}; препараты цинка курсом 10–14 дней; продолжать кормление без голодной паузы.`,
+                                 `3. Сұйық нәжіс болса (А/Б жоспары): ПРТ ерітіндісін (Регидрон Био және баламалары) аз-аздан жұтқызыңыз${orsVol}; мырыш препараттары 10–14 күн; тамақтандыруды үзіліссіз жалғастырыңыз.`));
+                }
+
+                const hasCoughOrThroat = state.auscultation !== OPTIONS.auscultation[0] || state.throat !== OPTIONS.throat[0] || state.tonsils !== OPTIONS.tonsils[0];
+                if (hasCoughOrThroat) {
+                    lines.push(K("• При кашле и боли в горле: смягчать горло безопасными средствами (теплое питье, грудное молоко), увлажнять воздух в комнате. Не использовать паровые ингаляции и противокашлевые средства без назначения врача.",
+                                 "• Жөтел мен тамақ ауырғанда: тамақты қауіпсіз құралдармен жұмсартыңыз (жылы сусын, емшек сүті), бөлме ауасын ылғалдандырыңыз. Бу ингаляциясын және жөтелге қарсы дәрілерді дәрігер тағайындамаса қолданбаңыз."));
+                }
+
+                if (state.ears !== OPTIONS.ears[0]) {
+                    lines.push(K(`• Уход за ухом (${state.earSide}): при выделениях — аккуратно осушать слуховой проход сухой марлевой турундой 3 раза в день перед закапыванием назначенных врачом капель.`,
+                                 `• Құлақ күтімі (${L(state.earSide)}): бөлініс болса — дәрігер тағайындаған тамшыларды тамызар алдында есту жолын күніне 3 рет құрғақ дәке турундамен абайлап құрғатыңыз.`));
+                }
+
+                // Рекомендации по классификациям посимптомной оценки
+                const symAll = (window.__symResults || []).flatMap(x => x.res.map(r => ({ r, title: x.def.title })));
+                const homeLines = symAll.filter(o => o.r.home).map(o => `• ${L(o.title)} (${L(o.r.label).toLowerCase()}): ${L(o.r.home)}`);
+                if (homeLines.length) {
+                    lines.push(K("\n🩺 ПО ВЫЯВЛЕННЫМ ЗАБОЛЕВАНИЯМ:", "\n🩺 АНЫҚТАЛҒАН АУРУЛАР БОЙЫНША:"));
+                    homeLines.forEach(l => lines.push(l));
+                }
+
+                // 3. Когда вернуться немедленно (обязательный блок ИВБДВ)
+                lines.push(K("\n🚨 КОГДА ВЕРНУТЬСЯ К ВРАЧУ НЕМЕДЛЕННО (СИМПТОМЫ ТРЕВОГИ):", "\n🚨 ДӘРІГЕРГЕ ҚАЙТА ТЕЗ АРАДА ҚАЙ КЕЗДЕ КЕЛУ КЕРЕК (ҚАУІПТІ БЕЛГІЛЕР):"));
+                if (isInfantGroup()) {
+                    lines.push(K("• Плохо сосёт грудь или отказывается от груди;", "• Емшекті нашар емеді немесе емшектен бас тартады;"));
+                    lines.push(K("• Стал менее активным, состояние ухудшается;", "• Қимылы азайды, жағдайы нашарлап барады;"));
+                    lines.push(K("• Появилась лихорадка или ребёнок необычно холодный на ощупь;", "• Қызба пайда болды немесе бала ұстағанда әдеттегіден суық;"));
+                    lines.push(K("• Учащённое или затруднённое дыхание;", "• Тынысы жиілеген немесе қиындаған;"));
+                    lines.push(K("• Пожелтели ладони и стопы; появилась кровь в стуле.", "• Алақандары мен табандары сарғайды; нәжісте қан пайда болды."));
+                } else {
+                    lines.push(K("• Ребенок не может пить или сосать грудь, появилась рвота после каждого питья/еды;", "• Бала іше алмайды немесе еме алмайды, әр сусыннан/тамақтан кейін құсады;"));
+                    lines.push(K("• Появились учащенное или затрудненное дыхание, втяжение грудной клетки;", "• Тынысы жиілеп немесе қиындап, кеуде қуысы ішке тартыла бастады;"));
+                    lines.push(K("• Ребенок стал необычно вялым, сонливым или, наоборот, резко беспокойным;", "• Бала әдеттен тыс әлсіз, ұйқышыл немесе, керісінше, қатты мазасыз болды;"));
+                    lines.push(K("• Появилась кровь в стуле или состояние ухудшается.", "• Нәжісте қан пайда болды немесе жағдайы нашарлап барады."));
+                }
+
+                // 4. Срок контрольного визита
+                const follows = symAll.map(o => o.r.follow).filter(Boolean);
+                const minF = follows.length ? Math.min(...follows) : null;
+                const dWord = n => K(n === 1 ? 'через 1 день' : `через ${n} ${n < 5 ? 'дня' : 'дней'}`, `${n} күннен кейін`);
+                const noImpr = K(' (если нет улучшения)', ' (жақсармаса)');
+                const followUpDays = minF ? dWord(minF) + (minF >= 5 ? noImpr : '')
+                    : severityLevel === 'YELLOW' ? dWord(2) : dWord(5) + noImpr;
+                lines.push(K(`\n📅 Плановый повторный осмотр врача: ${followUpDays}.`, `\n📅 Дәрігердің жоспарлы қайта қарауы: ${followUpDays}.`));
+            }
+
+            document.getElementById('parent-advice-preview').textContent = lines.join('\n');
+        }
+
+        // Обновление всех расчетов, светофора, статуса и рекомендаций
+        function updateAll() {
+            const temp = document.getElementById('temp').value.trim() || "____";
+            const hr = document.getElementById('hr').value.trim() || "____";
+            const pulse = document.getElementById('pulse').value.trim() || "____";
+            const bp = document.getElementById('bp').value.trim() || "____";
+            
+            const rrRaw = document.getElementById('rr').value.trim();
+            const rrCheck = checkRespiratoryRate(rrRaw);
+            const rr = (rrRaw || "____") + " " + K("в мин", "мин ішінде") + (rrRaw ? rrCheck.note : "");
+
+            const spo2Raw = document.getElementById('spo2').value.trim();
+            const spo2Check = checkSpo2(spo2Raw);
+            const spo2 = spo2Raw ? `${spo2Raw}%${spo2Check.note}` : "____%";
+
+            renderFluidCalc();
+            renderFontanelle();
+
+            // 0. Посимптомная оценка
+            const tempNumCtx = parseFloat((document.getElementById('temp').value || '').replace(',', '.'));
+            const symCtx = { rrFast: rrCheck.isFast, spo2Hyp: spo2Check.isHypoxia, opo: state.opo.length > 0,
+                             temp: isNaN(tempNumCtx) ? null : tempNumCtx };
+            const symResults = computeSymptomResults(symCtx);
+            renderSymptoms(symResults);
+            window.__symResults = symResults;
+
+            // 1. Светофор
+            const severityLevel = evaluateTrafficLight(rrCheck, spo2Check, symResults);
+
+            // 2. Монолитный текст статуса
+            const detectedNp = [];
+            if (state.npAB[0] !== OPTIONS.npAB[0]) detectedNp.push(`A/B: ${LJ(state.npAB)}`);
+            if (state.npC[0] !== OPTIONS.npC[0]) detectedNp.push(`C: ${LJ(state.npC)}`);
+            if (state.npD[0] !== OPTIONS.npD[0]) detectedNp.push(`D: ${LJ(state.npD)}`);
+            if (state.npE[0] !== OPTIONS.npE[0]) detectedNp.push(`E: ${LJ(state.npE)}`);
+
+            const npText = detectedNp.length === 0
+                ? K("Неотложные признаки (НП по ABCDE): отсутствуют (шока, комы, судорог и тяжелой ДН нет).",
+                    "Шұғыл белгілер (ABCDE бойынша ШБ): жоқ (шок, кома, тырысу және ауыр тыныс жетіспеушілігі жоқ).")
+                : K(`Выявлены неотложные признаки (НП по ABCDE): ${detectedNp.join("; ")}.`, `Шұғыл белгілер анықталды (ABCDE бойынша ШБ): ${detectedNp.join("; ")}.`);
+
+            const opoText = state.opo.length === 0
+                ? K("Общие признаки опасности (ОПО): нет.", "Жалпы қауіп белгілері (ЖҚБ): жоқ.")
+                : K(`Общие признаки опасности (ОПО): ${LJ(state.opo)}.`, `Жалпы қауіп белгілері (ЖҚБ): ${LJ(state.opo)}.`);
+
+            const skinAndNutrition = `${L(state.skinColor)}, ${L(state.palmarPallor)}, ${LJ(state.nutrition)}.`;
+            const fontText = fontanelleVisible() ? K(`Большой родничок: ${state.fontanelle.replace('родничок ', '')}. `, `Үлкен еңбек: ${L(state.fontanelle)}. `) : '';
+
+            const noiseDetails = document.getElementById('noiseDetails').value.trim();
+            const auscultationText = (state.auscultation !== OPTIONS.auscultation[0] && noiseDetails)
+                ? `${L(state.auscultation)} (${noiseDetails})`
+                : L(state.auscultation);
+            const respSystem = K(`Дыхательная система: ${LJ(state.respMechanics)}; при аускультации — ${auscultationText}.`,
+                                 `Тыныс алу жүйесі: ${LJ(state.respMechanics)}; аускультацияда — ${auscultationText}.`);
+
+            const cardioSystem = K(`Сердечно-сосудистая система: ${LJ(state.cardio)}.`, `Жүрек-қантамыр жүйесі: ${LJ(state.cardio)}.`);
+            const giSystem = K(`Пищеварительная система и гидратация: ${L(state.turgor)}; ${LJ(state.giSymptoms)}.`,
+                               `Ас қорыту жүйесі және гидратация: ${L(state.turgor)}; ${LJ(state.giSymptoms)}.`);
+
+            const earsText = state.ears === OPTIONS.ears[0]
+                ? L(state.ears)
+                : `${L(state.ears)} (${L(state.earSide)})`;
+            const entSystem = K(`ЛОР-органы: зев ${L(state.throat)}, миндалины ${L(state.tonsils)}, уши — ${earsText}.`,
+                                `ЛОР-ағзалар: жұтқыншақ ${L(state.throat)}, бадамша бездер ${L(state.tonsils)}, құлақтар — ${earsText}.`);
+
+            const fpr = getFluidPlan();
+            const weightText = fpr.hasW ? K(`Масса тела ${fpr.w} кг. `, `Дене салмағы ${fpr.w} кг. `) : '';
+            const symText = symResults.filter(x => x.on && x.res.length).map(x =>
+                `${L(x.def.title)}${x.positive.length ? ' (' + x.positive.map(L).join(', ') + ')' : ''} — ${x.res.map(r => L(r.label) + (r.code ? ' [' + r.code + ']' : '')).join('; ')}`);
+            const symReport = symText.length
+                ? K(` ПОСИМПТОМНАЯ ОЦЕНКА (ИВБДВ, ${isInfantGroup() ? 'до 2 мес' : '2 мес – 5 лет'}): ${symText.join('. ')}.`,
+                    ` СИМПТОМДАР БОЙЫНША БАҒАЛАУ (АББЖ, ${isInfantGroup() ? '2 айға дейін' : '2 ай – 5 жас'}): ${symText.join('. ')}.`)
+                : '';
+            const monolithicReport = K(
+                `ОБЪЕКТИВНЫЙ ОСМОТР (ИВБДВ / ABCDE): ${weightText}Температура тела ${temp} °C, ЧД ${rr}, SpO₂ ${spo2}, ЧСС ${hr} уд/мин, пульс ${pulse} уд/мин, АД ${bp} мм рт. ст. ${npText} ${opoText} Кожные покровы и питание: ${skinAndNutrition} ${fontText}${respSystem} ${cardioSystem} ${giSystem} ${entSystem}${symReport}`,
+                `ОБЪЕКТИВТІ ҚАРАУ (АББЖ / ABCDE): ${weightText}Дене қызуы ${temp} °C, ТАЖ ${rr}, SpO₂ ${spo2}, ЖСЖ ${hr} рет/мин, пульс ${pulse} рет/мин, АҚ ${bp} мм с.б. ${npText} ${opoText} Тері жабындары және тамақтану: ${skinAndNutrition} ${fontText}${respSystem} ${cardioSystem} ${giSystem} ${entSystem}${symReport}`);
+
+            document.getElementById('report-preview').textContent = monolithicReport;
+
+            // 3. Рекомендации для родителей
+            updateParentRecommendations(severityLevel, temp);
+        }
+
+        // Копирование текста из любого блока в буфер обмена
+        function copyText(elementId, successMsg) {
+            const text = document.getElementById(elementId).textContent;
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showToast(successMsg);
+            } catch (err) {
+                showToast("Не удалось скопировать текст");
+            }
+            document.body.removeChild(textarea);
+        }
+
+        // Сброс формы
+        function resetForm() {
+            document.getElementById('weight').value = '';
+            document.getElementById('wake').value = '';
+            document.getElementById('temp').value = '';
+            document.getElementById('hr').value = '';
+            document.getElementById('pulse').value = '';
+            document.getElementById('bp').value = '';
+            document.getElementById('rr').value = '';
+            document.getElementById('spo2').value = '';
+            document.getElementById('noiseDetails').value = '';
+            document.getElementById('noise-details-container').classList.add('hidden');
+            document.getElementById('ear-side-container').classList.add('hidden');
+            
+            initDefaultState();
+            renderAllChips();
+            updateAll();
+            showToast("Форма сброшена к норме");
+        }
+
+        // Показ всплывающего уведомления
+        let toastTimeout;
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-message').textContent = L(message);
+            toast.classList.remove('opacity-0');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('opacity-0');
+            }, 2500);
+        }
+
+        // Инициализация
+        translateStatic();
+        renderCert();
+        initDefaultState();
+        renderAllChips();
+        updateAll();
+    </script>
+</body>
+</html>

@@ -1,0 +1,888 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>СМП Карта — Помощник заполнения карт вызова</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: {
+                        medical: {
+                            50: '#f0f7fa',
+                            100: '#d9ecf4',
+                            600: '#006684',
+                            700: '#005068',
+                            800: '#003c4e',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen flex flex-col">
+
+    <!-- Верхняя панель навигации -->
+    <header class="bg-medical-600 text-white sticky top-0 z-30 shadow-md">
+        <div class="max-w-3xl mx-auto px-4 py-3.5 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <button id="btn-back" type="button" onclick="goBack()" class="hidden items-center justify-center w-9 h-9 rounded-xl bg-medical-700 hover:bg-medical-800 active:scale-95 transition shrink-0" title="Назад">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M15 19l-7-7 7-7"></path>
+                    </svg>
+                </button>
+                <div id="header-icon" class="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center shrink-0">
+                    <svg class="w-5 h-5 text-sky-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                    </svg>
+                </div>
+                <div class="min-w-0">
+                    <h1 id="header-title" class="text-base sm:text-lg font-bold tracking-tight leading-tight truncate">Карта вызова СМП</h1>
+                    <p id="header-subtitle" class="text-[11px] text-sky-100/85 truncate">Генератор динамического Status localis и тактики</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 shrink-0">
+                <div class="flex rounded-lg overflow-hidden border border-white/40" role="group" aria-label="Язык / Тіл">
+                    <button type="button" id="btn-lang-ru" onclick="setLang('ru')">RU</button>
+                    <button type="button" id="btn-lang-kz" onclick="setLang('kz')">ҚАЗ</button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ЭКРАН 1 И 2: ВЫБОР СПЕЦИАЛЬНОСТИ И НОЗОЛОГИЙ -->
+    <main id="catalog-view" class="max-w-3xl w-full mx-auto px-4 pt-5 pb-12 space-y-5 flex-1">
+
+        <!-- Хлебные крошки -->
+        <nav id="breadcrumbs" class="flex items-center gap-1.5 text-xs font-medium text-slate-500">
+            <button type="button" onclick="showSpecialties()" class="text-medical-700 font-semibold hover:underline" id="bc-home">Специальности</button>
+            <span id="bc-sep" class="hidden text-slate-400">/</span>
+            <span id="bc-current" class="hidden text-slate-700 font-semibold"></span>
+        </nav>
+
+        <!-- Быстрый поиск по специальностям, нозологиям и кодам МКБ-10 -->
+        <div class="relative">
+            <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z"></path>
+            </svg>
+            <input type="search" id="searchInput" oninput="onSearch()" placeholder="Быстрый поиск специальности, нозологии или МКБ-10 (напр. ОНМК, АГ, ЖКК, ДТП)..."
+                class="w-full rounded-2xl bg-white border border-slate-200/90 pl-10 pr-4 py-3 text-sm shadow-sm focus:border-medical-600 focus:ring-2 focus:ring-medical-600/20 outline-none transition">
+        </div>
+
+        <!-- Контейнер карточек (Специальности или Нозологии) -->
+        <div id="content-grid"></div>
+
+        <!-- Сертификационный блок -->
+        <section id="cert-badge" class="flex items-center gap-4 bg-white rounded-2xl p-4 border border-medical-600/25 shadow-sm"></section>
+    </main>
+
+    <!-- ЭКРАН 3: ИНТЕРАКТИВНЫЙ ЧЕК-ЛИСТ (ПОДКЛЮЧАЕМЫЙ ШАБЛОН) -->
+    <div id="template-view" class="hidden flex-1 flex-col">
+        <iframe id="template-frame" class="w-full flex-1 border-0 min-h-[calc(100vh-64px)]"></iframe>
+    </div>
+
+    <!-- Toast уведомление -->
+    <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-sm font-medium px-4 py-2.5 rounded-xl shadow-xl opacity-0 pointer-events-none transition-opacity duration-200 z-50 flex items-center gap-2">
+        <span id="toast-message"></span>
+    </div>
+
+    <script>
+        // ═══════════════════════════════════════════════════════════
+        // ЕДИНЫЙ РЕЕСТР СПЕЦИАЛЬНОСТЕЙ И НОЗОЛОГИЙ (16 СПЕЦИАЛЬНОСТЕЙ)
+        // ═══════════════════════════════════════════════════════════
+        const REGISTRY = [
+            {
+                id: 'obgyn',
+                icon: '🤰',
+                color: 'bg-pink-50 text-pink-700 border-pink-200',
+                titleRu: 'Акушерство и гинекология',
+                titleKz: 'Акушерлік және гинекология',
+                descRu: 'Осмотр беременной, преэклампсия, роды, маточные кровотечения',
+                descKz: 'Жүкті әйелді қарау, преэклампсия, босану, жатырдан қан кетулер',
+                nosologies: [
+                    {
+                        id: 'pregnant_exam',
+                        icd: 'O00–O99 / Z34',
+                        titleRu: 'Акушерский осмотр беременной + Светофор риска',
+                        titleKz: 'Жүкті әйелді акушерлік қарау + Қауіп бағдаршамы',
+                        subRu: 'Срок по ПМ и УЗИ, паритет, скрининг преэклампсии, приёмы Леопольда — Левицкого (≥ 22 нед.)',
+                        subKz: 'СЕ және УДЗ бойынша мерзім, паритет, преэклампсия скринингі, Леопольд — Левицкий тәсілдері',
+                        file: 'preg.html',
+                        langKey: 'obstetric_exam_lang',
+                        ready: true
+                    },
+                    {
+                        id: 'preeclampsia',
+                        icd: 'O14 / O15',
+                        titleRu: 'Гипертензивные расстройства при беременности / Преэклампсия',
+                        titleKz: 'Жүктілік кезіндегі гипертензиялық бұзылыстар / Преэклампсия',
+                        subRu: 'Критерии тяжёлой преэклампсии, судорожная готовность, тактика магнезиальной терапии',
+                        subKz: 'Ауыр преэклампсия критерийлері, тырысуға дайындық, магнезиалды терапия тактикасы',
+                        file: 'preeclampsia_smp.html',
+                        langKey: 'preeclampsia_smp_lang.html',
+                        ready: true
+                    },
+                    {
+                        id: 'gyn_bleeding',
+                        icd: 'N93 / O20',
+                        titleRu: 'Аномальное маточное кровотечение / Угроза прерывания',
+                        titleKz: 'Аномальды жатырдан қан кету / Жүктіліктің үзілу қаупі',
+                        subRu: 'Оценка кровопотери, шоковый индекс Альговера, перитонеальные симптомы',
+                        subKz: 'Қан жоғалтуды бағалау, Альговер шок индексі, перитонеальды симптомдар',
+                        file: 'obgyn_bleeding_smp.html',
+                        langKey: 'obgyn_bleeding_lang.html',
+                        ready: true
+                    },
+                    {
+                        id: 'emergency_delivery',
+                        icd: 'O80 / Z37.0',
+                        titleRu: 'Экстренные роды на догоспитальном этапе',
+                        titleKz: 'Госпитальға дейінгі кезеңдегі шұғыл босану',
+                        subRu: 'Периоды родов, шкала Апгар 1/5 мин, тепловая цепочка, профилактика ПРК',
+                        subKz: 'Босану кезеңдері, Апгар 1/5 мин шкаласы, жылу тізбегі, БКҚ алдын алу',
+                        file: 'emergency_delivery_smp.html',
+                        langKey: 'emergency_delivery_smp_lang',
+                        ready: true
+                    },
+                    {
+                        id: 'gyn_acute_abdomen',
+                        icd: 'N83.0 / N83.5 / N70',
+                        titleRu: 'Острый живот в гинекологии',
+                        titleKz: 'Гинекологиядағы жіті іш',
+                        subRu: 'Апоплексия яичника, перекрут кисты, пельвиоперитонит, индекс шока',
+                        subKz: 'Аналық без апоплексиясы, киста бұралуы, пельвиоперитонит, шок индексі',
+                        file: 'gyn_acute_abdomen_smp.html',
+                        langKey: 'gyn_acute_abdomen_smp_lang',
+                        ready: true
+                    }
+                ]
+            },
+            {
+                id: 'allergology',
+                icon: '🛡️',
+                color: 'bg-teal-50 text-teal-700 border-teal-200',
+                titleRu: 'Аллергология',
+                titleKz: 'Аллергология',
+                descRu: 'Анафилактический шок, отёк Квинке, острая крапивница',
+                descKz: 'Анафилаксиялық шок, Квинке ісінуі, жедел есекжем',
+                nosologies: [
+                    {
+                        id: 'anaphylaxis',
+                        icd: 'T78.2 / T78.3',
+                        titleRu: 'Анафилактический шок / Ангионевротический отёк (Квинке)',
+                        titleKz: 'Анафилаксиялық шок / Ангионевротикалық ісіну (Квинке)',
+                        subRu: 'Оценка проходимости ВДП, гемодинамика, введение эпинефрина (адреналина), инфузия',
+                        subKz: 'ЖТАЖ өткізгіштігін бағалау, гемодинамика, эпинефрин (адреналин) енгізу, инфузия',
+                        ready: false
+                    },
+                    {
+                        id: 'urticaria',
+                        icd: 'L50',
+                        titleRu: 'Острая генерализованная крапивница / Аллергическая реакция',
+                        titleKz: 'Жедел жайылған есекжем / Аллергиялық реакция',
+                        subRu: 'Аллергоанамнез, характер высыпаний, исключение отёка гортани и бронхоспазма',
+                        subKz: 'Аллергоанамнез, бөртпе сипаты, көмей ісінуі мен бронхоспазмды жоққа шығару',
+                        ready: false
+                    }
+                ]
+            },
+            {
+                id: 'infectious',
+                icon: '🦠',
+                color: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+                titleRu: 'Инфекционные и паразитарные болезни',
+                titleKz: 'Жұқпалы және паразиттік аурулар',
+                descRu: 'ОРВИ, ОКИ, менингококковая инфекция, экзантемы, лихорадка',
+                descKz: 'ЖРВИ, ЖІИ, менингококк инфекциясы, экзантемалар, қызба',
+                nosologies: [
+                    {
+                        id: 'acute_infection',
+                        icd: 'A09 / J06 / A39',
+                        titleRu: 'Лихорадочный синдром / ОКИ / Менингеальный синдром',
+                        titleKz: 'Қызба синдромы / ЖІИ / Менингеальды синдром',
+                        subRu: 'Эпиданамнез, оценка сыпи (геморрагическая), менингеальные знаки, степень дегидратации',
+                        subKz: 'Эпиданамнез, бөртпені бағалау (геморрагиялық), менингеальды белгілер, дегидратация дәрежесі',
+                        ready: false
+                    }
+                ]
+            },
+            {
+                id: 'cardiology',
+                icon: '❤️',
+                color: 'bg-red-50 text-red-700 border-red-200',
+                titleRu: 'Кардиология',
+                titleKz: 'Кардиология',
+                descRu: 'Артериальная гипертензия, ОКС (STEMI / NSTEMI), нарушения ритма',
+                descKz: 'Артериялық гипертензия, ЖКС (STEMI / NSTEMI), ырғақ бұзылыстары',
+                nosologies: [
+                    {
+                        id: 'hypertension',
+                        icd: 'I10–I15',
+                        titleRu: 'Артериальная гипертензия / Гипертонический криз',
+                        titleKz: 'Артериялық гипертензия / Гипертониялық криз',
+                        subRu: 'Дифференциация неосложнённого криза и поражения органов-мишеней (ПОМ)',
+                        subKz: 'Асқынбаған криз бен нысана-ағзалардың зақымдануын (НАЗ) ажырату',
+                        file: 'ag_smp.html',
+                        langKey: 'ag_smp_lang',
+                        ready: true
+                    },
+                    {
+                        id: 'acs',
+                        icd: 'I20–I21',
+                        titleRu: 'Острый коронарный синдром (ОКС с подъёмом / без подъёма ST)',
+                        titleKz: 'Жедел коронарлық синдром (ST көтерілуімен / көтерілуінсіз ЖКС)',
+                        subRu: 'Ангинозный статус, класс по Killip, ЭКГ-критерии, окно ЧКВ/ТЛТ и SBAR',
+                        subKz: 'Ангинозды статус, Killip класы, ЭКГ-критерийлері, ТКА/ТЛТ терезесі және SBAR',
+                        file: 'oks_smp.html',
+                        langKey: 'oks_smp_lang',
+                        ready: true
+                    },
+                    {
+                        id: 'arrhythmia',
+                        icd: 'I47–I49',
+                        titleRu: 'Пароксизмальные нарушения ритма и проводимости',
+                        titleKz: 'Ырғақ пен өткізгіштіктің пароксизмальды бұзылыстары',
+                        subRu: 'Фибрилляция предсердий, СВТ, ЖТ, АВ-блокады, оценка стабильности гемодинамики',
+                        subKz: 'Жүрекшелер фибрилляциясы, ҚЖТ, ҚТ, АВ-блокадалар, гемодинамика тұрақтылығын бағалау',
+                        ready: false
+                    }
+                ]
+            },
+            {
+                id: 'neurology',
+                icon: '🧠',
+                color: 'bg-rose-50 text-rose-700 border-rose-200',
+                titleRu: 'Неврология',
+                titleKz: 'Неврология',
+                descRu: 'ОНМК, ТИА, судорожный синдром, шкалы BE-FAST, LAMS и ШКГ',
+                descKz: 'ЖМҚБ, ТИА, тырысу синдромы, BE-FAST, LAMS және ГКШ шкалалары',
+                nosologies: [
+                    {
+                        id: 'stroke',
+                        icd: 'I60–I64 / G45',
+                        titleRu: 'Острое нарушение мозгового кровообращения (ОНМК / ТИА)',
+                        titleKz: 'Ми қан айналымының жедел бұзылуы (ЖМҚБ / ТИА)',
+                        subRu: 'Время LKW, окно ТЛТ/тромбоэкстракции, неврологический статус, BE-FAST, LAMS, доклад SBAR',
+                        subKz: 'LKW уақыты, ТЛТ/тромбоэкстракция терезесі, неврологиялық статус, BE-FAST, LAMS, SBAR',
+                        file: 'insult.html',
+                        langKey: 'onmk_smp_lang',
+                        ready: true
+                    },
+                    {
+                        id: 'seizures',
+                        icd: 'G40 / R56',
+                        titleRu: 'Судорожный синдром / Эпилептический статус',
+                        titleKz: 'Тырысу синдромы / Эпилепсиялық статус',
+                        subRu: 'Характер приступа, постиктальный период, ШКГ, исключение гипогликемии',
+                        subKz: 'Ұстама сипаты, постикталды кезең, ГКШ, гипогликемияны жоққа шығару',
+                        ready: false
+                    }
+                ]
+            },
+            {
+                id: 'psychiatry',
+                icon: '🧩',
+                color: 'bg-purple-50 text-purple-700 border-purple-200',
+                titleRu: 'Психиатрия и наркология',
+                titleKz: 'Психиатрия және наркология',
+                descRu: 'Острые психозы, психомоторное возбуждение, абстинентный синдром',
+                descKz: 'Жедел психоздар, психомоторлық қозу, абстинентті синдром',
+                nosologies: [
+                    {
+                        id: 'psychosis',
+                        icd: 'F20–F29 / F10',
+                        titleRu: 'Острое психотическое состояние / Психомоторное возбуждение',
+                        titleKz: 'Жедел психоздық жағдай / Психомоторлық қозу',
+                        subRu: 'Оценка опасности для себя и окружающих, продуктивная симптоматика, соматический скрининг',
+                        subKz: 'Өзіне және айналасындағыларға қауіптілігін бағалау, өнімді симптоматика, соматикалық скрининг',
+                        ready: false
+                    },
+                    {
+                        id: 'withdrawal',
+                        icd: 'F10.3 / F10.4',
+                        titleRu: 'Алкогольный абстинентный синдром / Делирий',
+                        titleKz: 'Алкогольді абстинентті синдром / Делирий',
+                        subRu: 'Оценка дезориентации, галлюциноза, вегетативных нарушений и судорожной готовности',
+                        subKz: 'Бағдарсыздықты, галлюцинозды, вегетативті бұзылыстарды және тырысуға дайындықты бағалау',
+                        ready: false
+                    }
+                ]
+            },
+            {
+                id: 'icu',
+                icon: '🚨',
+                color: 'bg-red-100 text-red-800 border-red-300',
+                titleRu: 'Реанимация и интенсивная терапия',
+                titleKz: 'Реанимация және қарқынды терапия',
+                descRu: 'СЛР, шок любой этиологии, кома неясного генеза',
+                descKz: 'ЖӨР, кез келген этиологиядағы шок, белгісіз генезді кома',
+                nosologies: [
+                    {
+                        id: 'cpr_coma',
+                        icd: 'I46 / R40.2',
+                        titleRu: 'Клиническая смерть (СЛР) / Кома неясного генеза',
+                        titleKz: 'Клиникалық өлім (ЖӨР) / Белгісіз генезді кома',
+                        subRu: 'Протокол расширенной СЛР, ритмы дефибрилляции, дифференциальный поиск причин комы',
+                        subKz: 'Кеңейтілген ЖӨР хаттамасы, дефибрилляция ырғақтары, кома себептерін дифференциалды іздеу',
+                        ready: false
+                    }
+                ]
+            },
+            {
+                id: 'therapy',
+                icon: '🫁',
+                color: 'bg-amber-50 text-amber-700 border-amber-200',
+                titleRu: 'Терапия',
+                titleKz: 'Терапия',
+                descRu: 'Обострение ХОБЛ, бронхиальная астма, пневмония, декомпенсация СД',
+                descKz: 'ӨСОА өршуі, бронх демікпесі, пневмония, ҚД декомпенсациясы',
+                nosologies: [
+                    {
+                        id: 'copd_asthma',
+                        icd: 'J44 / J45',
+                        titleRu: 'Обострение ХОБЛ / Приступ бронхиальной астмы',
+                        titleKz: 'ӨСОА өршуі / Бронх демікпесінің ұстамасы',
+                        subRu: 'Степень тяжести обострения, участие вспомогательной мускулатуры, аускультация, SpO₂',
+                        subKz: 'Өршудің ауырлық дәрежесі, қосалқы бұлшықеттердің қатысуы, аускультация, SpO₂',
+                        file: 'copd_asthma_smp.html',
+                        langKey: 'copd_asthma_lang',
+                        ready: true
+                    },
+                    {
+                        id: 'hypoglycemia',
+                        icd: 'E10–E14',
+                        titleRu: 'Гипогликемия / Диабетический кетоацидоз',
+                        titleKz: 'Гипогликемия / Диабеттік кетоацидоз',
+                        subRu: 'Глюкометрия, уровень сознания, коррекция гликемии и инфузионная тактика',
+                        subKz: 'Глюкометрия, ес деңгейі, гликемияны түзету және инфузиялық тактика',
+                        ready: false
+                    }
+                ]
+            },
+            {
+                id: 'toxicology',
+                icon: '🧪',
+                color: 'bg-lime-50 text-lime-700 border-lime-200',
+                titleRu: 'Токсикология',
+                titleKz: 'Токсикология',
+                descRu: 'Острые отравления медикаментами, угарным газом, алкоголем, прижигающими жидкостями',
+                descKz: 'Дәрі-дәрмектермен, иіс газымен, алкогольмен, күйдіргіш сұйықтықтармен жедел улану',
+                nosologies: [
+                    {
+                        id: 'acute_poisoning',
+                        icd: 'T36–T65',
+                        titleRu: 'Острое экзогенное отравление (медикаментозное / бытовое / CO)',
+                        titleKz: 'Жедел экзогенді улану (дәрі-дәрмектік / тұрмыстық / CO)',
+                        subRu: 'Токсический анамнез, экспозиция, токсидром, антидотная терапия и детоксикация',
+                        subKz: 'Токсикалық анамнез, экспозиция, токсидром, антидоттық ем және детоксикация',
+                        ready: false
+                    }
+                ]
+            },
+            {
+                id: 'traumatology',
+                icon: '🦴',
+                color: 'bg-orange-50 text-orange-700 border-orange-200',
+                titleRu: 'Травматология и нейрохирургия',
+                titleKz: 'Травматология және нейрохирургия',
+                descRu: 'Политравма (cABCDE), ЧМТ, спинальная травма, переломы, ожоги, ДТП и ЧС',
+                descKz: 'Полижарақат (cABCDE), БМЖ, омыртқа жарақаты, сынықтар, күйіктер, ЖКО және ТЖ',
+                nosologies: [
+                    {
+                        id: 'trauma_emergency_mass',
+                        icd: 'T79 / V01–V99',
+                        titleRu: 'Карта вызова СМП — ДТП, пожар, ЧС (до 30 пострадавших)',
+                        titleKz: 'ЖМЖ шақыру картасы — ЖКО, өрт, ТЖ (30 зардап шегушіге дейін)',
+                        subRu: 'Оперативный учёт пострадавших, сортировка по степени тяжести, диагноз и госпитализация',
+                        subKz: 'Зардап шегушілерді жедел есепке алу, ауырлық дәрежесі бойынша сұрыптау, диагноз және госпитализация',
+                        file: 'trauma.html',
+                        ready: true
+                    },
+                    {
+                        id: 'polytrauma',
+                        icd: 'T07 / S06 / S12',
+                        titleRu: 'Сочетанная травма / ЧМТ / Позвоночно-спинномозговая травма (cABCDE)',
+                        titleKz: 'Қосарланған жарақат / БМЖ / Омыртқа-жұлын жарақаты (cABCDE)',
+                        subRu: 'Остановка кровотечения, ШКГ, зрачки, иммобилизация, локальный статус раны/перелома',
+                        subKz: 'Қан кетуді тоқтату, ГКШ, қарашықтар, иммобилизация, жара/сынықтың жергілікті статусы',
+                        ready: false
+                    },
+                    {
+                        id: 'burns',
+                        icd: 'T20–T32',
+                        titleRu: 'Термические и химические ожоги / Ожоговый шок',
+                        titleKz: 'Термиялық және химиялық күйіктер / Күйік шогы',
+                        subRu: 'Площадь ожога («правило девяток» / ладони), глубина поражения, ингаляционная травма',
+                        subKz: 'Күйік ауданы («тоғыздық» / алақан ережесі), зақымдану тереңдігі, ингаляциялық жарақат',
+                        ready: false
+                    }
+                ]
+            },
+            {
+                id: 'oncology',
+                icon: '🎗️',
+                color: 'bg-violet-50 text-violet-700 border-violet-200',
+                titleRu: 'Онкология',
+                titleKz: 'Онкология',
+                descRu: 'Хронический болевой синдром (прорыв боли), паллиативная помощь, осложнения',
+                descKz: 'Созылмалы ауырсыну синдромы (ауырсыну серпілісі), паллиативтік көмек, асқынулар',
+                nosologies: [
+                    {
+                        id: 'onco_pain',
+                        icd: 'C00–C97 / R52.2',
+                        titleRu: 'Хронический болевой синдром в онкологии / Паллиативный вызов',
+                        titleKz: 'Онкологиядағы созылмалы ауырсыну синдромы / Паллиативтік шақыру',
+                        subRu: 'Оценка боли по ВАШ/ЦРШ, базисная анальгезия, купирование прорыва боли',
+                        subKz: 'ВАШ/ЦРШ бойынша ауырсынуды бағалау, базисті анальгезия, ауырсыну серпілісін басу',
+                        ready: false
+                    }
+                ]
+            },
+            {
+                id: 'ent',
+                icon: '👂',
+                color: 'bg-cyan-50 text-cyan-700 border-cyan-200',
+                titleRu: 'Оториноларингология',
+                titleKz: 'Оториноларингология',
+                descRu: 'Носовое кровотечение, острый стеноз гортани, инородные тела ЛОР-органов',
+                descKz: 'Мұрыннан қан кету, көмейдің жедел стенозы, ЛОР-ағзалардың бөгде денелері',
+                nosologies: [
+                    {
+                        id: 'epistaxis',
+                        icd: 'R04.0 / J05',
+                        titleRu: 'Носовое кровотечение (эпистаксис) / Острый стеноз гортани',
+                        titleKz: 'Мұрыннан қан кету (эпистаксис) / Көмейдің жедел стенозы',
+                        subRu: 'Передняя/задняя локализация кровотечения, контроль АД, передняя тампонада, оценка стридора',
+                        subKz: 'Қан кетудің алдыңғы/артқы орналасуы, ҚҚ бақылау, алдыңғы тампонада, стридорды бағалау',
+                        ready: false
+                    }
+                ]
+            },
+            {
+                id: 'ophthalmology',
+                icon: '👁️',
+                color: 'bg-sky-50 text-sky-700 border-sky-200',
+                titleRu: 'Офтальмология',
+                titleKz: 'Офтальмология',
+                descRu: 'Острый приступ глаукомы, травмы и химические ожоги глаз, окклюзия ЦАС',
+                descKz: 'Глаукоманың жедел ұстамасы, көз жарақаттары мен химиялық күйіктері, ОКА окклюзиясы',
+                nosologies: [
+                    {
+                        id: 'eye_emergency',
+                        icd: 'H40.2 / S05 / T26',
+                        titleRu: 'Острый приступ закрытоугольной глаукомы / Травма и ожог глаза',
+                        titleKz: 'Жабық бұрышты глаукоманың жедел ұстамасы / Көз жарақаты мен күйігі',
+                        subRu: 'Острота зрения, состояние роговицы и зрачка, промывание при ожоге, бинокулярная повязка',
+                        subKz: 'Көру өткірлігі, мүйізгек қабық пен қарашық жағдайы, күйік кезінде жуу, бинокулярлы таңғыш',
+                        ready: false
+                    }
+                ]
+            },
+            {
+                id: 'urology',
+                icon: '💧',
+                color: 'bg-blue-50 text-blue-700 border-blue-200',
+                titleRu: 'Урология',
+                titleKz: 'Урология',
+                descRu: 'Почечная колика, острая задержка мочи, макрогематурия, острый пиелонефрит',
+                descKz: 'Бүйрек шаншуы, зәрдің жедел іркілуі, макрогематурия, жедел пиелонефрит',
+                nosologies: [
+                    {
+                        id: 'renal_colic',
+                        icd: 'N23 / R33',
+                        titleRu: 'Почечная колика / Острая задержка мочи',
+                        titleKz: 'Бүйрек шаншуы / Зәрдің жедел іркілуі',
+                        subRu: 'Иррадиация боли, симптом Пастернацкого, характер диуреза, исключение острой хирургии',
+                        subKz: 'Ауырсыну иррадиациясы, Пастернацкий симптомы, диурез сипаты, жедел хирургияны жоққа шығару',
+                        ready: false
+                    }
+                ]
+            },
+            {
+                id: 'surgery',
+                icon: '🩺',
+                color: 'bg-indigo-50 text-indigo-700 border-indigo-200',
+                titleRu: 'Хирургия',
+                titleKz: 'Хирургия',
+                descRu: 'Острый живот, ЖКК, ущемлённая грыжа, острая ишемия конечностей',
+                descKz: 'Жедел іш, АІЖҚ, қысылған жарық, аяқ-қолдың жедел ишемиясы',
+                nosologies: [
+                    {
+                        id: 'acute_abdomen',
+                        icd: 'R10 / K35 / K80',
+                        titleRu: 'Синдром «острого живота»',
+                        titleKz: '«Жедел іш» синдромы',
+                        subRu: 'Локализация боли, симптомы раздражения брюшины (Щёткина — Блюмберга, Ортнера, Мейо — Робсона)',
+                        subKz: 'Ауырсыну орны, ішперденің тітіркену симптомдары (Щёткин — Блюмберг, Ортнер, Мейо — Робсон)',
+                        file: 'acute_abdomen_smp.html',
+                        langKey: 'acute_abdomen_lang',
+                        ready: true
+                    },
+                    {
+                        id: 'gi_bleeding',
+                        icd: 'K92.0–K92.2',
+                        titleRu: 'Желудочно-кишечное кровотечение (ЖКК)',
+                        titleKz: 'Асқазан-ішек жолдарынан қан кету (АІЖҚ)',
+                        subRu: 'Рвота «кофейной гущей», мелена, шоковый индекс Альговера, степень кровопотери и SBAR',
+                        subKz: '«Кофе қоюы» тәрізді құсу, мелена, Альговер шок индексі, қан жоғалту дәрежесі және SBAR',
+                        file: 'gi_bleeding_smp.html',
+                        langKey: 'gi_bleeding_lang',
+                        ready: true
+                    }
+                ]
+            },
+            {
+                id: 'maxillofacial',
+                icon: '🦷',
+                color: 'bg-slate-100 text-slate-700 border-slate-300',
+                titleRu: 'Челюстно-лицевая хирургия',
+                titleKz: 'Жақ-бет хирургиясы',
+                descRu: 'Переломы челюстей, флегмоны ЧЛО, кровотечения после экстракции зуба',
+                descKz: 'Жақ сынықтары, ЖБА флегмоналары, тіс жұлғаннан кейінгі қан кетулер',
+                nosologies: [
+                    {
+                        id: 'mfs_trauma_infection',
+                        icd: 'S02.4 / S02.6 / K12.2',
+                        titleRu: 'Травмы ЧЛО / Одонтогенные флегмоны / Лунковое кровотечение',
+                        titleKz: 'ЖБА жарақаттары / Одонтогенді флегмоналар / Тіс ұяшығынан қан кету',
+                        subRu: 'Оценка проходимости ВДП, прикус, тризм, инфильтрат дна полости рта, гемостаз',
+                        subKz: 'ЖТАЖ өткізгіштігін бағалау, тістеу, тризм, ауыз қуысы түбінің инфильтраты, гемостаз',
+                        ready: false
+                    }
+                ]
+            }
+        ];
+
+        // ═══════════════════════════════════════════════════════════
+        // СОСТОЯНИЕ НАВИГАЦИИ И ЯЗЫКА
+        // ═══════════════════════════════════════════════════════════
+        let lang = 'ru';
+        try { if (localStorage.getItem('smp_portal_lang') === 'kz') lang = 'kz'; } catch (e) {}
+
+        let currentSpecId = null;
+        let currentNosology = null;
+
+        const K = (ru, kz) => lang === 'kz' ? kz : ru;
+
+        function setLang(l) {
+            lang = l;
+            try {
+                localStorage.setItem('smp_portal_lang', l);
+                REGISTRY.forEach(s => s.nosologies.forEach(n => {
+                    if (n.langKey) localStorage.setItem(n.langKey, l);
+                }));
+            } catch (e) {}
+
+            updateLangButtons();
+            renderCert();
+
+            if (currentNosology) {
+                document.getElementById('header-title').textContent = K(currentNosology.titleRu, currentNosology.titleKz);
+                document.getElementById('header-subtitle').textContent = K(currentNosology.subRu, currentNosology.subKz);
+                const frame = document.getElementById('template-frame');
+                frame.src = currentNosology.file;
+            } else {
+                renderCatalog();
+            }
+        }
+
+        function updateLangButtons() {
+            const cls = active => 'px-2.5 py-1.5 text-xs font-bold transition ' + (active ? 'bg-white text-medical-700' : 'text-white/85 hover:bg-white/10');
+            document.getElementById('btn-lang-ru').className = cls(lang === 'ru');
+            document.getElementById('btn-lang-kz').className = cls(lang === 'kz');
+            document.getElementById('searchInput').placeholder = K(
+                'Быстрый поиск специальности, нозологии или МКБ-10 (напр. ОНМК, АГ, ЖКК, ДТП)...',
+                'Мамандықты, нозологияны немесе АХЖ-10 кодын жылдам іздеу (мыс. ЖМҚБ, АГ, АІЖҚ, ЖКО)...'
+            );
+        }
+
+        // ═══════════════════════════════════════════════════════════
+        // СЕРТИФИКАЦИОННЫЙ ЗНАК (КГП «ОССМП» УЗКО)
+        // ═══════════════════════════════════════════════════════════
+        const CERT_ORG = 'КГП «ОССМП» УЗКО';
+        function renderCert() {
+            const c = '#006684', c2 = '#005068', bg = '#f0f7fa';
+            const ring = K('УЧЕБНО-СИМУЛЯЦИОННЫЙ ЦЕНТР', 'ОҚУ-СИМУЛЯЦИЯЛЫҚ ОРТАЛЫҒЫ');
+            const uid = 'cs' + Math.random().toString(36).slice(2, 7);
+            const svg = `<svg width="78" height="78" viewBox="0 0 120 120" role="img" style="flex-shrink:0">
+              <defs>
+                <path id="${uid}t" d="M19.9,80.43 A45,45 0 1,1 100.1,80.43" />
+                <path id="${uid}b" d="M19.32,86.41 A48.5,48.5 0 0,0 100.68,86.41" />
+              </defs>
+              <circle cx="60" cy="60" r="58" fill="${bg}" stroke="${c}" stroke-width="2.5"/>
+              <circle cx="60" cy="60" r="37" fill="none" stroke="${c}" stroke-width="1.2"/>
+              <circle cx="60" cy="60" r="54" fill="none" stroke="${c}" stroke-width="0.8" stroke-dasharray="2 2.2"/>
+              <text font-family="Inter, Arial, sans-serif" font-size="${lang === 'kz' ? 8 : 7.6}" font-weight="700" fill="${c2}" letter-spacing="0.5">
+                <textPath href="#${uid}t" startOffset="50%" text-anchor="middle">${ring}</textPath>
+              </text>
+              <text font-family="Inter, Arial, sans-serif" font-size="8.6" font-weight="800" fill="${c2}" letter-spacing="0.6">
+                <textPath href="#${uid}b" startOffset="50%" text-anchor="middle">${CERT_ORG}</textPath>
+              </text>
+              <path d="M53 40 h14 v13 h13 v14 h-13 v13 h-14 v-13 h-13 v-14 h13 z" fill="${c}" opacity="0.92"/>
+              <path d="M51 60 l6 6 l12 -13" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+              <text x="60" y="91" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="8" font-weight="800" fill="${c2}" letter-spacing="1">${K('СМП', 'ЖМЖ')}</text>
+            </svg>`;
+
+            document.getElementById('cert-badge').innerHTML = `${svg}
+              <div class="min-w-0">
+                <div class="text-[11px] font-semibold text-medical-600 tracking-wide">${K('Сертифицировано', 'Сертификатталған')}</div>
+                <div class="text-sm sm:text-base font-bold text-slate-800 leading-snug">${K('Учебно-симуляционный центр', 'Оқу-симуляциялық орталығы')}<br>${CERT_ORG}</div>
+                <div class="text-xs text-slate-500 mt-0.5">${K('Автоматизация оформления карт вызова бригад СМП', 'ЖМЖ бригадаларының шақыру карталарын ресімдеуді автоматтандыру')}</div>
+              </div>`;
+        }
+
+        // ═══════════════════════════════════════════════════════════
+        // НАВИГАЦИЯ: СПЕЦИАЛЬНОСТИ → НОЗОЛОГИИ → ШАБЛОН ОСМОТРА
+        // ═══════════════════════════════════════════════════════════
+        function showSpecialties(skipHistory) {
+            currentSpecId = null;
+            currentNosology = null;
+            document.getElementById('searchInput').value = '';
+            document.getElementById('template-frame').src = 'about:blank';
+            document.getElementById('template-view').classList.add('hidden');
+            document.getElementById('template-view').classList.remove('flex');
+            document.getElementById('catalog-view').classList.remove('hidden');
+
+            document.getElementById('btn-back').classList.add('hidden');
+            document.getElementById('btn-back').classList.remove('flex');
+            document.getElementById('header-icon').classList.remove('hidden');
+
+            document.getElementById('header-title').textContent = K('Карта вызова СМП', 'ЖМЖ шақыру картасы');
+            document.getElementById('header-subtitle').textContent = K('Выберите специальность или воспользуйтесь поиском', 'Мамандықты таңдаңыз немесе іздеуді пайдаланыңыз');
+            renderCatalog();
+
+            if (!skipHistory && window.history && window.history.replaceState) {
+                window.history.replaceState({ view: 'home' }, '');
+            }
+        }
+
+        function openSpecialty(specId, skipHistory) {
+            currentSpecId = specId;
+            currentNosology = null;
+            document.getElementById('searchInput').value = '';
+
+            // Возвращаем видимость каталога и скрываем контейнер шаблона
+            document.getElementById('template-frame').src = 'about:blank';
+            document.getElementById('template-view').classList.add('hidden');
+            document.getElementById('template-view').classList.remove('flex');
+            document.getElementById('catalog-view').classList.remove('hidden');
+
+            const spec = REGISTRY.find(s => s.id === specId);
+            document.getElementById('btn-back').classList.remove('hidden');
+            document.getElementById('btn-back').classList.add('flex');
+            document.getElementById('header-icon').classList.add('hidden');
+
+            document.getElementById('header-title').textContent = `${spec.icon} ${K(spec.titleRu, spec.titleKz)}`;
+            document.getElementById('header-subtitle').textContent = K('Выберите нозологию для открытия чек-листа', 'Чек-парақты ашу үшін нозологияны таңдаңыз');
+            renderCatalog();
+
+            if (!skipHistory && window.history && window.history.pushState) {
+                window.history.pushState({ view: 'specialty', specId }, '');
+            }
+        }
+
+        function openNosology(specId, nosId, skipHistory) {
+            const spec = REGISTRY.find(s => s.id === specId);
+            const nos = spec.nosologies.find(n => n.id === nosId);
+
+            if (!nos.ready || !nos.file) {
+                showToast(K('Шаблон в разработке — скоро будет добавлен', 'Үлгі әзірленуде — жақында қосылады'));
+                return;
+            }
+
+            currentSpecId = specId;
+            currentNosology = nos;
+
+            try {
+                if (nos.langKey) localStorage.setItem(nos.langKey, lang);
+            } catch (e) {}
+
+            document.getElementById('catalog-view').classList.add('hidden');
+            document.getElementById('template-view').classList.remove('hidden');
+            document.getElementById('template-view').classList.add('flex');
+
+            document.getElementById('btn-back').classList.remove('hidden');
+            document.getElementById('btn-back').classList.add('flex');
+            document.getElementById('header-icon').classList.add('hidden');
+
+            document.getElementById('header-title').textContent = K(nos.titleRu, nos.titleKz);
+            document.getElementById('header-subtitle').textContent = `${K(spec.titleRu, spec.titleKz)} · ${nos.icd}`;
+
+            const frame = document.getElementById('template-frame');
+            frame.src = nos.file;
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+
+            if (!skipHistory && window.history && window.history.pushState) {
+                window.history.pushState({ view: 'nosology', specId, nosId }, '');
+            }
+        }
+
+        function goBack() {
+            if (currentNosology) {
+                openSpecialty(currentSpecId);
+            } else if (currentSpecId) {
+                showSpecialties();
+            }
+        }
+
+        // Поддержка системной кнопки «Назад» в браузере и на смартфоне
+        window.addEventListener('popstate', (event) => {
+            const st = event.state;
+            if (!st || st.view === 'home') {
+                showSpecialties(true);
+            } else if (st.view === 'specialty' && st.specId) {
+                openSpecialty(st.specId, true);
+            } else if (st.view === 'nosology' && st.specId && st.nosId) {
+                openNosology(st.specId, st.nosId, true);
+            }
+        });
+
+        function onSearch() {
+            renderCatalog();
+        }
+
+        function renderCatalog() {
+            const grid = document.getElementById('content-grid');
+            const bcSep = document.getElementById('bc-sep');
+            const bcCur = document.getElementById('bc-current');
+            const q = document.getElementById('searchInput').value.trim().toLowerCase();
+
+            if (q) {
+                bcSep.classList.remove('hidden');
+                bcCur.classList.remove('hidden');
+                bcCur.textContent = K('Результаты поиска', 'Іздеу нәтижелері');
+
+                const specMatches = REGISTRY.filter(spec =>
+                    spec.titleRu.toLowerCase().includes(q) ||
+                    spec.titleKz.toLowerCase().includes(q) ||
+                    spec.descRu.toLowerCase().includes(q) ||
+                    spec.descKz.toLowerCase().includes(q)
+                );
+
+                const nosMatches = [];
+                REGISTRY.forEach(spec => {
+                    spec.nosologies.forEach(nos => {
+                        const match =
+                            nos.icd.toLowerCase().includes(q) ||
+                            nos.titleRu.toLowerCase().includes(q) ||
+                            nos.titleKz.toLowerCase().includes(q) ||
+                            nos.subRu.toLowerCase().includes(q) ||
+                            nos.subKz.toLowerCase().includes(q);
+                        if (match) nosMatches.push({ spec, nos });
+                    });
+                });
+
+                if (specMatches.length === 0 && nosMatches.length === 0) {
+                    grid.innerHTML = `<div class="bg-white rounded-2xl p-8 text-center border border-slate-200 text-slate-500 text-sm">
+                        ${K('Ничего не найдено. Попробуйте другой запрос.', 'Ештеңе табылмады. Басқа сұрауды қолданып көріңіз.')}
+                    </div>`;
+                    return;
+                }
+
+                let html = '<div class="space-y-4">';
+                if (specMatches.length > 0) {
+                    html += `<div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">${specMatches.map(spec => specialtyCardHtml(spec)).join('')}</div>`;
+                }
+                if (nosMatches.length > 0) {
+                    html += `<div class="space-y-3">${nosMatches.map(({ spec, nos }) => nosologyCardHtml(spec, nos, true)).join('')}</div>`;
+                }
+                html += '</div>';
+                grid.innerHTML = html;
+                return;
+            }
+
+            if (!currentSpecId) {
+                bcSep.classList.add('hidden');
+                bcCur.classList.add('hidden');
+
+                grid.innerHTML = `<div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    ${REGISTRY.map(spec => specialtyCardHtml(spec)).join('')}
+                </div>`;
+            } else {
+                const spec = REGISTRY.find(s => s.id === currentSpecId);
+                bcSep.classList.remove('hidden');
+                bcCur.classList.remove('hidden');
+                bcCur.textContent = K(spec.titleRu, spec.titleKz);
+
+                grid.innerHTML = `<div class="space-y-3">
+                    ${spec.nosologies.map(nos => nosologyCardHtml(spec, nos, false)).join('')}
+                </div>`;
+            }
+        }
+
+        function specialtyCardHtml(spec) {
+            const readyCount = spec.nosologies.filter(n => n.ready).length;
+            const totalCount = spec.nosologies.length;
+            return `<button type="button" onclick="openSpecialty('${spec.id}')"
+                class="text-left bg-white hover:bg-medical-50/40 active:scale-[0.99] rounded-2xl p-5 shadow-sm border border-slate-200/80 hover:border-medical-600/40 transition flex flex-col justify-between gap-3 group">
+                <div class="flex items-start justify-between gap-3">
+                    <div class="w-11 h-11 rounded-xl border ${spec.color} flex items-center justify-center text-2xl shrink-0">
+                        ${spec.icon}
+                    </div>
+                    <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full ${readyCount > 0 ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-slate-100 text-slate-500'}">
+                        ${K(`Готово: ${readyCount} из ${totalCount}`, `Дайын: ${readyCount} / ${totalCount}`)}
+                    </span>
+                </div>
+                <div>
+                    <div class="font-bold text-slate-800 group-hover:text-medical-700 text-base leading-snug">
+                        ${K(spec.titleRu, spec.titleKz)}
+                    </div>
+                    <p class="text-xs text-slate-500 mt-1 leading-relaxed">
+                        ${K(spec.descRu, spec.descKz)}
+                    </p>
+                </div>
+            </button>`;
+        }
+
+        function nosologyCardHtml(spec, nos, showSpecTag) {
+            const badge = nos.ready
+                ? `<span class="text-[11px] font-bold uppercase px-2.5 py-0.5 rounded-full bg-emerald-600 text-white shrink-0">${K('Активен', 'Белсенді')}</span>`
+                : `<span class="text-[11px] font-semibold uppercase px-2.5 py-0.5 rounded-full bg-slate-200 text-slate-600 shrink-0">${K('В разработке', 'Әзірленуде')}</span>`;
+
+            const specTag = showSpecTag
+                ? `<span class="text-[11px] font-medium text-medical-700 bg-medical-50 px-2 py-0.5 rounded-md">${spec.icon} ${K(spec.titleRu, spec.titleKz)}</span>`
+                : '';
+
+            return `<button type="button" onclick="openNosology('${spec.id}', '${nos.id}')"
+                class="w-full text-left bg-white ${nos.ready ? 'hover:bg-medical-50/40 hover:border-medical-600/40 active:scale-[0.99]' : 'opacity-75'} rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200/80 transition flex items-start justify-between gap-3">
+                <div class="space-y-1.5 min-w-0">
+                    <div class="flex flex-wrap items-center gap-1.5">
+                        <span class="text-[11px] font-bold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-md">${nos.icd}</span>
+                        ${specTag}
+                    </div>
+                    <div class="font-bold text-slate-800 text-sm sm:text-base leading-snug">
+                        ${K(nos.titleRu, nos.titleKz)}
+                    </div>
+                    <p class="text-xs text-slate-500 leading-relaxed">
+                        ${K(nos.subRu, nos.subKz)}
+                    </p>
+                </div>
+                <div class="flex flex-col items-end gap-2 shrink-0">
+                    ${badge}
+                    ${nos.ready ? `<svg class="w-5 h-5 text-medical-600 mt-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M9 5l7 7-7 7"></path></svg>` : ''}
+                </div>
+            </button>`;
+        }
+
+        let toastTimeout;
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-message').textContent = msg;
+            toast.classList.remove('opacity-0');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => toast.classList.add('opacity-0'), 2200);
+        }
+
+        // Инициализация
+        updateLangButtons();
+        renderCert();
+        renderCatalog();
+    </script>
+</body>
+</html>

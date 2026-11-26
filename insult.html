@@ -1,0 +1,2174 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Осмотр при ОНМК + Светофор</title>
+    <!-- Подключение Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Шрифт Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        medical: {
+                            50: '#f0f7fa',
+                            100: '#d9ecf4',
+                            600: '#006684',
+                            700: '#005068',
+                            800: '#003c4e',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased pb-28">
+
+    <!-- Верхняя панель навигации -->
+    <header class="bg-medical-600 text-white sticky top-0 z-20 shadow-md">
+        <div class="max-w-3xl mx-auto px-4 py-3.5 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <svg class="w-6 h-6 text-sky-200 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                </svg>
+                <div class="min-w-0">
+                    <h1 class="text-base sm:text-lg font-bold tracking-tight leading-tight truncate">Осмотр при ОНМК + Светофор</h1>
+                    <p class="text-[11px] text-sky-100/85 hidden sm:block truncate">Локальный статус, терапевтическое окно, шкалы BE-FAST / LAMS / ШКГ и тактика СМП</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+                <div class="flex rounded-lg overflow-hidden border border-white/40" role="group" aria-label="Язык / Тіл">
+                    <button type="button" id="btn-lang-ru" onclick="setLang('ru')">RU</button>
+                    <button type="button" id="btn-lang-kz" onclick="setLang('kz')">ҚАЗ</button>
+                </div>
+                <button type="button" onclick="resetForm()" title="Сбросить к норме" class="flex items-center gap-1.5 bg-medical-700 hover:bg-medical-800 active:scale-95 transition px-3 py-1.5 rounded-lg text-sm font-medium shrink-0">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                    </svg>
+                    <span>Сброс</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Основной контейнер формы -->
+    <main class="max-w-3xl mx-auto px-4 pt-5 space-y-5">
+
+        <!-- БЛОК 1: Индекс события (время LKW) и витальные показатели -->
+        <section class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 space-y-4">
+            <div class="flex items-center justify-between gap-2">
+                <h2 class="text-base sm:text-lg font-bold text-medical-600">1. Индекс события (время LKW) и витальные показатели</h2>
+                <span class="text-xs text-slate-400 font-medium shrink-0">Окно реперфузии</span>
+            </div>
+
+            <div>
+                <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Характер фиксации времени начала:</p>
+                <div class="flex flex-wrap gap-2" id="group-onsetType"></div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 items-end">
+                <div id="onset-time-wrapper">
+                    <label for="onsetTime" class="block text-xs font-medium text-slate-500 mb-1">Дата и время начала / LKW</label>
+                    <input type="datetime-local" id="onsetTime" oninput="onOnsetTimeInput()"
+                        class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:border-medical-600 focus:ring-2 focus:ring-medical-600/20 outline-none transition">
+                </div>
+                <div>
+                    <label for="mrs" class="block text-xs font-medium text-slate-500 mb-1">Преморбидный mRS (0–5)</label>
+                    <select id="mrs" onchange="updateAll()"
+                        class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm focus:border-medical-600 focus:ring-2 focus:ring-medical-600/20 outline-none transition">
+                        <option value="0">0 — без симптомов</option>
+                        <option value="1">1 — нет значимых нарушений жизнедеятельности</option>
+                        <option value="2">2 — лёгкое нарушение жизнедеятельности</option>
+                        <option value="3">3 — умеренное нарушение жизнедеятельности</option>
+                        <option value="4">4 — выраженное нарушение жизнедеятельности</option>
+                        <option value="5">5 — тяжёлая инвалидизация</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Расчёт давности и терапевтического окна -->
+            <div id="window-calc" class="text-sm text-sky-900 bg-sky-50 border border-sky-200 rounded-xl px-3.5 py-2.5 leading-relaxed"></div>
+
+            <hr class="border-slate-100">
+
+            <!-- Сетка витальных показателей -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
+                <div>
+                    <div class="flex items-center justify-between gap-1 mb-1">
+                        <label for="bp" class="block text-xs font-medium text-slate-500">АД (мм рт. ст.)</label>
+                        <span id="bp-badge" class="text-[11px] font-semibold text-right"></span>
+                    </div>
+                    <input type="text" id="bp" placeholder="140/85" oninput="updateAll()"
+                        class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:border-medical-600 focus:ring-2 focus:ring-medical-600/20 outline-none transition">
+                </div>
+                <div>
+                    <div class="flex items-center justify-between gap-1 mb-1">
+                        <label for="glucose" class="block text-xs font-medium text-slate-500">Глюкоза (ммоль/л)</label>
+                        <span id="glucose-badge" class="text-[11px] font-semibold text-right"></span>
+                    </div>
+                    <input type="text" inputmode="decimal" id="glucose" placeholder="5.6" oninput="updateAll()"
+                        class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:border-medical-600 focus:ring-2 focus:ring-medical-600/20 outline-none transition">
+                </div>
+                <div>
+                    <div class="flex items-center justify-between gap-1 mb-1">
+                        <label for="spo2" class="block text-xs font-medium text-slate-500">SpO₂ (%)</label>
+                        <span id="spo2-badge" class="text-[11px] font-semibold text-right"></span>
+                    </div>
+                    <input type="number" inputmode="numeric" id="spo2" placeholder="98" oninput="updateAll()"
+                        class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:border-medical-600 focus:ring-2 focus:ring-medical-600/20 outline-none transition">
+                </div>
+                <div>
+                    <label for="hr" class="block text-xs font-medium text-slate-500 mb-1">ЧСС (уд/мин)</label>
+                    <input type="number" inputmode="numeric" id="hr" placeholder="78" oninput="updateAll()"
+                        class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:border-medical-600 focus:ring-2 focus:ring-medical-600/20 outline-none transition">
+                </div>
+                <div>
+                    <label for="pulse" class="block text-xs font-medium text-slate-500 mb-1">Пульс (уд/мин)</label>
+                    <input type="number" inputmode="numeric" id="pulse" placeholder="78" oninput="updateAll()"
+                        class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:border-medical-600 focus:ring-2 focus:ring-medical-600/20 outline-none transition">
+                </div>
+                <div>
+                    <div class="flex items-center justify-between gap-1 mb-1">
+                        <label for="rr" class="block text-xs font-medium text-slate-500">ЧД (в мин)</label>
+                        <span id="rr-badge" class="text-[11px] font-semibold text-right"></span>
+                    </div>
+                    <input type="number" inputmode="numeric" id="rr" placeholder="16" oninput="updateAll()"
+                        class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:border-medical-600 focus:ring-2 focus:ring-medical-600/20 outline-none transition">
+                </div>
+                <div>
+                    <div class="flex items-center justify-between gap-1 mb-1">
+                        <label for="temp" class="block text-xs font-medium text-slate-500">Температура (°C)</label>
+                        <span id="temp-badge" class="text-[11px] font-semibold text-right"></span>
+                    </div>
+                    <input type="text" inputmode="decimal" id="temp" placeholder="36.6" oninput="updateAll()"
+                        class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:border-medical-600 focus:ring-2 focus:ring-medical-600/20 outline-none transition">
+                </div>
+                <div class="col-span-2 sm:col-span-1">
+                    <span class="block text-xs font-medium text-slate-500 mb-1">Ритм пульса</span>
+                    <div class="flex flex-wrap gap-1.5" id="group-pulseRhythm"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- БЛОК 2: Неотложные состояния (ABCDE) и уровень сознания (ШКГ) -->
+        <section class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 space-y-4">
+            <div class="flex items-center justify-between gap-2">
+                <h2 class="text-base sm:text-lg font-bold text-medical-600">2. Неотложные состояния (ABCDE) и уровень сознания (ШКГ)</h2>
+                <span id="gcs-total-badge" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-medical-100 text-medical-800 border border-medical-600/30 shrink-0">ШКГ: 15 баллов (E4 V5 M6)</span>
+            </div>
+
+            <div>
+                <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">ABCDE — Витальные угрозы:</p>
+                <div class="flex flex-wrap gap-2" id="group-abcde"></div>
+            </div>
+
+            <hr class="border-slate-100">
+
+            <div>
+                <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Уровень сознания (качественная оценка):</p>
+                <div class="flex flex-wrap gap-2" id="group-consciousness"></div>
+            </div>
+
+            <div>
+                <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Модификатор:</p>
+                <div class="flex flex-wrap gap-2" id="group-agitation"></div>
+            </div>
+
+            <!-- Интерактивный калькулятор ШКГ (GCS) -->
+            <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200/80 space-y-3">
+                <div class="flex items-center justify-between">
+                    <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Шкала комы Глазго (ШКГ / GCS):</p>
+                    <span class="text-[11px] text-slate-400">Синхронизировано с уровнем сознания</span>
+                </div>
+                <div class="space-y-2.5">
+                    <div>
+                        <span class="block text-xs text-slate-500 font-medium mb-1">Открывание глаз (E):</span>
+                        <div class="flex flex-wrap gap-2" id="group-gcsE"></div>
+                    </div>
+                    <div>
+                        <span class="block text-xs text-slate-500 font-medium mb-1">Речевая реакция (V):</span>
+                        <div class="flex flex-wrap gap-2" id="group-gcsV"></div>
+                    </div>
+                    <div>
+                        <span class="block text-xs text-slate-500 font-medium mb-1">Двигательная реакция (M):</span>
+                        <div class="flex flex-wrap gap-2" id="group-gcsM"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- БЛОК 3: Общемозговая и менингеальная симптоматика -->
+        <section class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 space-y-4">
+            <div class="flex items-center justify-between gap-2">
+                <h2 class="text-base sm:text-lg font-bold text-medical-600">3. Общемозговая и менингеальная симптоматика</h2>
+                <span class="text-xs text-slate-400 font-medium shrink-0">САК / ВЧГ</span>
+            </div>
+
+            <div>
+                <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Общемозговая симптоматика:</p>
+                <div class="flex flex-wrap gap-2" id="group-cerebral"></div>
+            </div>
+
+            <hr class="border-slate-100">
+
+            <div>
+                <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Менингеальные знаки:</p>
+                <div class="flex flex-wrap gap-2" id="group-meningeal"></div>
+                <div id="neck-stiffness-container" class="hidden mt-2.5">
+                    <input type="text" id="neckStiffnessDetails" placeholder="Уточните выраженность ригидности (напр. на 2 поперечных пальца)" oninput="updateAll()"
+                        class="w-full rounded-xl border border-amber-300 bg-amber-50/40 px-3.5 py-2.5 text-sm focus:border-medical-600 focus:ring-2 focus:ring-medical-600/20 outline-none transition">
+                </div>
+            </div>
+        </section>
+
+        <!-- БЛОК 4: Детализированный неврологический статус (Status localis) -->
+        <section class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 space-y-4">
+            <div class="flex items-center justify-between gap-2">
+                <h2 class="text-base sm:text-lg font-bold text-medical-600">4. Детализированный неврологический статус (Status localis)</h2>
+                <span class="text-xs text-slate-400 font-medium shrink-0">Очаговый статус</span>
+            </div>
+
+            <!-- 4.1 ЧМН II, III, IV, VI -->
+            <div>
+                <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">ЧМН — Зрачки и глазодвигательные реакции (II, III, IV, VI пары):</p>
+                <div class="flex flex-wrap gap-2" id="group-cranialEyes"></div>
+            </div>
+
+            <hr class="border-slate-100">
+
+            <!-- 4.2 ЧМН VII -->
+            <div>
+                <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">ЧМН — Лицевая мускулатура (VII пара):</p>
+                <div class="flex flex-wrap gap-2" id="group-cranialFace"></div>
+            </div>
+
+            <hr class="border-slate-100">
+
+            <!-- 4.3 ЧМН IX, X, XII -->
+            <div>
+                <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">ЧМН — Бульбарная группа и язык (IX, X, XII пары):</p>
+                <div class="flex flex-wrap gap-2" id="group-cranialBulbar"></div>
+            </div>
+
+            <hr class="border-slate-100">
+
+            <!-- 4.4 Высшие корковые функции -->
+            <div>
+                <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Высшие корковые функции (речь и неглект):</p>
+                <div class="flex flex-wrap gap-2" id="group-cortical"></div>
+            </div>
+
+            <hr class="border-slate-100">
+
+            <!-- 4.5 Двигательная сфера -->
+            <div>
+                <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Двигательная сфера:</p>
+                <div class="flex flex-wrap gap-2" id="group-motor"></div>
+                <div id="motor-details-container" class="hidden mt-2.5 pl-3 border-l-2 border-amber-300 space-y-2.5">
+                    <div>
+                        <span class="block text-xs text-amber-800 font-medium mb-1">Глубина пареза по шкале MRC:</span>
+                        <div class="flex flex-wrap gap-2" id="group-motorMrc"></div>
+                    </div>
+                    <div>
+                        <span class="block text-xs text-amber-800 font-medium mb-1">Преобладание и проба Барре:</span>
+                        <div class="flex flex-wrap gap-2" id="group-motorAccent"></div>
+                    </div>
+                </div>
+            </div>
+
+            <hr class="border-slate-100">
+
+            <!-- 4.6 Мышечный тонус -->
+            <div>
+                <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Мышечный тонус:</p>
+                <div class="flex flex-wrap gap-2" id="group-tone"></div>
+            </div>
+
+            <hr class="border-slate-100">
+
+            <!-- 4.7 Сухожильные рефлексы -->
+            <div>
+                <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Сухожильные рефлексы:</p>
+                <div class="flex flex-wrap gap-2" id="group-reflexes"></div>
+            </div>
+
+            <hr class="border-slate-100">
+
+            <!-- 4.8 Патологические стопные знаки -->
+            <div>
+                <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Патологические стопные знаки:</p>
+                <div class="flex flex-wrap gap-2" id="group-pathological"></div>
+            </div>
+
+            <hr class="border-slate-100">
+
+            <!-- 4.9 Чувствительность -->
+            <div>
+                <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Чувствительность:</p>
+                <div class="flex flex-wrap gap-2" id="group-sensory"></div>
+            </div>
+
+            <hr class="border-slate-100">
+
+            <!-- 4.10 Координаторная сфера -->
+            <div>
+                <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Координаторная сфера:</p>
+                <div class="flex flex-wrap gap-2" id="group-coordination"></div>
+            </div>
+        </section>
+
+        <!-- БЛОК 5: Скрининг BE-FAST, шкала LAMS (оценка LVO) и факторы ТЛТ -->
+        <section class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 space-y-4">
+            <div class="flex items-start justify-between gap-3">
+                <div>
+                    <h2 class="text-base sm:text-lg font-bold text-medical-600">5. Скрининг BE-FAST, шкала LAMS (оценка LVO) и факторы ТЛТ</h2>
+                    <p class="text-xs text-slate-500">Признаки из осмотра отмечаются автоматически</p>
+                </div>
+                <span class="text-xs text-slate-400 font-medium text-right shrink-0">Скрининг<br>и реперфузия</span>
+            </div>
+
+            <!-- Карточка BE-FAST -->
+            <div class="border border-slate-200 rounded-xl p-3.5 bg-slate-50/70 space-y-2.5">
+                <div class="flex items-center justify-between gap-2">
+                    <span class="font-semibold text-slate-800 text-sm">⚡ Экспресс-тест BE-FAST</span>
+                    <span id="befast-badge" class="text-[11px] font-bold uppercase px-2.5 py-0.5 rounded-full bg-emerald-600 text-white">BE-FAST ОТРИЦАТЕЛЬНЫЙ</span>
+                </div>
+                <div class="flex flex-wrap gap-2" id="group-befast"></div>
+            </div>
+
+            <!-- Карточка шкалы LAMS (0–5) -->
+            <div class="border border-slate-200 rounded-xl p-3.5 bg-slate-50/70 space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                    <span class="font-semibold text-slate-800 text-sm">🧠 Шкала LAMS (0–5 баллов — скрининг окклюзии крупного сосуда LVO)</span>
+                    <span id="lams-badge" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-200 text-slate-800 shrink-0">LAMS: 0 / 5 баллов</span>
+                </div>
+                <div class="space-y-2">
+                    <div>
+                        <span class="block text-xs text-slate-500 font-medium mb-1">Лицевая мускулатура (0–1 балл):</span>
+                        <div class="flex flex-wrap gap-2" id="group-lamsFace"></div>
+                    </div>
+                    <div>
+                        <span class="block text-xs text-slate-500 font-medium mb-1">Сила в руке (0–2 балла):</span>
+                        <div class="flex flex-wrap gap-2" id="group-lamsArm"></div>
+                    </div>
+                    <div>
+                        <span class="block text-xs text-slate-500 font-medium mb-1">Сила сжатия кисти (0–2 балла):</span>
+                        <div class="flex flex-wrap gap-2" id="group-lamsGrip"></div>
+                    </div>
+                </div>
+                <div id="lams-lvo-alert" class="hidden rounded-xl p-3 bg-red-50 border border-red-400 text-red-950 text-xs sm:text-sm font-semibold"></div>
+            </div>
+
+            <!-- Анамнез и факторы перед реперфузией -->
+            <div>
+                <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Анамнез и факторы перед реперфузией (ТЛТ / тромбоэкстракция):</p>
+                <div class="flex flex-wrap gap-2" id="group-tltFactors"></div>
+            </div>
+        </section>
+
+        <!-- БЛОК 6: СВЕТОФОР ТЯЖЕСТИ И МАРШРУТИЗАЦИИ ПРИ ОНМК -->
+        <section id="traffic-light-card" class="rounded-2xl p-5 border-2 shadow-sm transition-colors duration-300 bg-emerald-50 border-emerald-500">
+            <div class="flex items-start justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <!-- Индикаторы светофора -->
+                    <div class="flex flex-col gap-1.5 bg-slate-900 p-2 rounded-xl shrink-0 shadow-inner">
+                        <span id="light-red" class="w-4 h-4 rounded-full bg-red-950 transition-all duration-300"></span>
+                        <span id="light-yellow" class="w-4 h-4 rounded-full bg-amber-950 transition-all duration-300"></span>
+                        <span id="light-green" class="w-4 h-4 rounded-full bg-emerald-400 shadow-[0_0_10px_#34d399] transition-all duration-300"></span>
+                    </div>
+                    <div>
+                        <span id="tl-badge" class="inline-block text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-600 text-white mb-1">
+                            ЗЕЛЕНЫЙ УРОВЕНЬ — ОСТРОЙ ОЧАГОВОЙ СИМПТОМАТИКИ НЕ ВЫЯВЛЕНО
+                        </span>
+                        <h3 id="tl-title" class="text-base sm:text-lg font-extrabold text-emerald-950">
+                            Признаков острого очагового дефицита и витальных угроз не выявлено
+                        </h3>
+                    </div>
+                </div>
+            </div>
+            <div id="tl-reasons" class="mt-3 text-sm text-slate-700 space-y-1"></div>
+        </section>
+
+        <!-- БЛОК 7: МОНОЛИТНЫЙ СТАТУС ДЛЯ МЕДИЦИНСКОЙ КАРТЫ -->
+        <section class="bg-medical-50 rounded-2xl p-5 border border-medical-600/25 shadow-sm">
+            <div class="flex items-center justify-between gap-2 mb-2.5">
+                <h3 class="text-sm font-bold text-medical-700">Монолитный статус для медицинской карты (Status localis):</h3>
+                <button type="button" onclick="copyText('report-preview', 'Локальный статус скопирован в карту!')" class="text-xs font-semibold text-medical-700 bg-white hover:bg-medical-100 px-3 py-1.5 rounded-lg border border-medical-600/30 transition flex items-center gap-1.5 shrink-0">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2"></path>
+                    </svg>
+                    <span>Копировать статус</span>
+                </button>
+            </div>
+            <div id="report-preview" class="font-sans text-sm text-slate-800 leading-relaxed bg-white p-4 rounded-xl border border-slate-200/80 select-all"></div>
+        </section>
+
+        <!-- БЛОК 8: ТАКТИКА БРИГАДЫ СМП И ПРЕДВАРИТЕЛЬНОЕ ОПОВЕЩЕНИЕ СТАЦИОНАРА (SBAR) -->
+        <section class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm space-y-3">
+            <div class="flex items-center justify-between gap-2">
+                <div>
+                    <h3 class="text-base font-bold text-medical-600">Тактика бригады СМП и предварительное оповещение стационара (SBAR)</h3>
+                    <p class="text-xs text-slate-500">Формируется автоматически по шкалам, окну реперфузии и витальным показателям</p>
+                </div>
+                <button type="button" onclick="copyText('tactics-preview', 'Тактика и доклад SBAR скопированы!')" class="shrink-0 text-xs font-semibold text-medical-700 bg-medical-50 hover:bg-medical-100 px-3 py-1.5 rounded-lg border border-medical-600/30 transition flex items-center gap-1.5">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2"></path>
+                    </svg>
+                    <span>Копировать тактику / доклад</span>
+                </button>
+            </div>
+            <div id="tactics-preview" class="text-sm text-slate-800 leading-relaxed bg-slate-50 p-4 rounded-xl border border-slate-200 whitespace-pre-line select-all"></div>
+        </section>
+
+        <!-- СЕРТИФИКАЦИОННЫЙ ЗНАК -->
+        <section id="cert-badge" class="flex items-center gap-4 bg-white rounded-2xl p-4 border border-medical-600/25 shadow-sm"></section>
+
+    </main>
+
+    <!-- Фиксированная нижняя панель с кнопкой копирования статуса -->
+    <div class="fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur-md border-t border-slate-200 p-3.5 z-20 shadow-lg">
+        <div class="max-w-3xl mx-auto">
+            <button type="button" onclick="copyText('report-preview', 'Локальный статус скопирован в карту!')" class="w-full bg-medical-600 hover:bg-medical-700 active:scale-[0.99] text-white font-semibold py-3.5 px-6 rounded-xl shadow-md flex items-center justify-center gap-2 transition text-base">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"></path>
+                </svg>
+                <span>Скопировать статус в карту</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Всплывающее уведомление (Toast) -->
+    <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-sm font-medium px-4 py-2.5 rounded-xl shadow-xl opacity-0 pointer-events-none transition-opacity duration-200 z-50 flex items-center gap-2">
+        <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path>
+        </svg>
+        <span id="toast-message">Скопировано в буфер обмена</span>
+    </div>
+
+    <script>
+        // ═══════════════════════════════════════════════════════════
+        // ЯЗЫК ИНТЕРФЕЙСА (RU / ҚАЗ)
+        // Внутренние значения хранятся на русском; перевод — при выводе.
+        // ═══════════════════════════════════════════════════════════
+        const KZ = {
+            // ── Шапка и статичный текст ──
+            'Осмотр при ОНМК + Светофор': 'ЖМҚБ кезіндегі қарау + Бағдаршам',
+            'Локальный статус, терапевтическое окно, шкалы BE-FAST / LAMS / ШКГ и тактика СМП': 'Жергілікті статус, емдік терезе, BE-FAST / LAMS / ГКШ шкалалары және ЖМЖ тактикасы',
+            'RU': 'RU',
+            'ҚАЗ': 'ҚАЗ',
+            'Сброс': 'Тазарту',
+            'Сбросить к норме': 'Қалыпқа қайтару',
+
+            // ── Заголовки секций и подписи ──
+            '1. Индекс события (время LKW) и витальные показатели': '1. Оқиға индексі (LKW уақыты) және өмірлік көрсеткіштер',
+            'Окно реперфузии': 'Реперфузия терезесі',
+            'Характер фиксации времени начала:': 'Басталу уақытын тіркеу сипаты:',
+            'Дата и время начала / LKW': 'Басталу күні мен уақыты / LKW',
+            'Преморбидный mRS (0–5)': 'Преморбидтік mRS (0–5)',
+            '0 — без симптомов': '0 — симптомдар жоқ',
+            '1 — нет значимых нарушений жизнедеятельности': '1 — тіршілік әрекетінің елеулі бұзылуы жоқ',
+            '2 — лёгкое нарушение жизнедеятельности': '2 — тіршілік әрекетінің жеңіл бұзылуы',
+            '3 — умеренное нарушение жизнедеятельности': '3 — тіршілік әрекетінің орташа бұзылуы',
+            '4 — выраженное нарушение жизнедеятельности': '4 — тіршілік әрекетінің айқын бұзылуы',
+            '5 — тяжёлая инвалидизация': '5 — ауыр мүгедектік',
+            'АД (мм рт. ст.)': 'АҚ (мм с.б.)',
+            'Глюкоза (ммоль/л)': 'Глюкоза (ммоль/л)',
+            'SpO₂ (%)': 'SpO₂ (%)',
+            'ЧСС (уд/мин)': 'ЖСЖ (рет/мин)',
+            'Пульс (уд/мин)': 'Пульс (рет/мин)',
+            'ЧД (в мин)': 'ТАЖ (мин ішінде)',
+            'Температура (°C)': 'Дене қызуы (°C)',
+            'Ритм пульса': 'Пульс ырғағы',
+
+            '2. Неотложные состояния (ABCDE) и уровень сознания (ШКГ)': '2. Шұғыл жағдайлар (ABCDE) және ес деңгейі (ГКШ)',
+            'ABCDE — Витальные угрозы:': 'ABCDE — Өмірлік қауіптер:',
+            'Уровень сознания (качественная оценка):': 'Ес деңгейі (сапалық бағалау):',
+            'Модификатор:': 'Модификатор:',
+            'Шкала комы Глазго (ШКГ / GCS):': 'Глазго кома шкаласы (ГКШ / GCS):',
+            'Синхронизировано с уровнем сознания': 'Ес деңгейімен синхрондалған',
+            'Открывание глаз (E):': 'Көзді ашу (E):',
+            'Речевая реакция (V):': 'Сөйлеу реакциясы (V):',
+            'Двигательная реакция (M):': 'Қимыл-қозғалыс реакциясы (M):',
+
+            '3. Общемозговая и менингеальная симптоматика': '3. Жалпы милық және менингеальды симптоматика',
+            'САК / ВЧГ': 'САҚ / БІҚ',
+            'Общемозговая симптоматика:': 'Жалпы милық симптоматика:',
+            'Менингеальные знаки:': 'Менингеальды белгілер:',
+            'Уточните выраженность ригидности (напр. на 2 поперечных пальца)': 'Сіресу айқындылығын нақтылаңыз (мыс. 2 көлденең саусаққа)',
+
+            '4. Детализированный неврологический статус (Status localis)': '4. Егжей-тегжейлі неврологиялық статус (Status localis)',
+            'Очаговый статус': 'Ошақтық статус',
+            'ЧМН — Зрачки и глазодвигательные реакции (II, III, IV, VI пары):': 'БМЖ — Қарашықтар және көз қимылдатқыш реакциялары (II, III, IV, VI жұптар):',
+            'ЧМН — Лицевая мускулатура (VII пара):': 'БМЖ — Бет бұлшықеттері (VII жұп):',
+            'ЧМН — Бульбарная группа и язык (IX, X, XII пары):': 'БМЖ — Бульбарлық топ және тіл (IX, X, XII жұптар):',
+            'Высшие корковые функции (речь и неглект):': 'Жоғары қыртыстық функциялар (сөйлеу және неглект):',
+            'Двигательная сфера:': 'Қимыл-қозғалыс аясы:',
+            'Глубина пареза по шкале MRC:': 'MRC шкаласы бойынша парез тереңдігі:',
+            'Преобладание и проба Барре:': 'Басымдылық және Барре сынамасы:',
+            'Мышечный тонус:': 'Бұлшықет тонусы:',
+            'Сухожильные рефлексы:': 'Сіңір рефлекстері:',
+            'Патологические стопные знаки:': 'Патологиялық табан белгілері:',
+            'Чувствительность:': 'Сезімталдық:',
+            'Координаторная сфера:': 'Координаторлық ая:',
+
+            '5. Скрининг BE-FAST, шкала LAMS (оценка LVO) и факторы ТЛТ': '5. BE-FAST скринингі, LAMS шкаласы (LVO бағалау) және ТЛТ факторлары',
+            'Признаки из осмотра отмечаются автоматически': 'Қараудағы белгілер автоматты түрде белгіленеді',
+            'Скрининг': 'Скрининг',
+            'и реперфузия': 'және реперфузия',
+            '⚡ Экспресс-тест BE-FAST': '⚡ BE-FAST экспресс-тесті',
+            '🧠 Шкала LAMS (0–5 баллов — скрининг окклюзии крупного сосуда LVO)': '🧠 LAMS шкаласы (0–5 балл — ірі тамыр окклюзиясының LVO скринингі)',
+            'Лицевая мускулатура (0–1 балл):': 'Бет бұлшықеттері (0–1 балл):',
+            'Сила в руке (0–2 балла):': 'Қол күші (0–2 балл):',
+            'Сила сжатия кисти (0–2 балла):': 'Қол басының қысу күші (0–2 балл):',
+            'Анамнез и факторы перед реперфузией (ТЛТ / тромбоэкстракция):': 'Реперфузия алдындағы анамнез және факторлар (ТЛТ / тромбоэкстракция):',
+
+            'Монолитный статус для медицинской карты (Status localis):': 'Медициналық картаға арналған біртұтас статус (Status localis):',
+            'Копировать статус': 'Статусты көшіру',
+            'Тактика бригады СМП и предварительное оповещение стационара (SBAR)': 'ЖМЖ бригадасының тактикасы және стационарды алдын ала хабардар ету (SBAR)',
+            'Формируется автоматически по шкалам, окну реперфузии и витальным показателям': 'Шкалалар, реперфузия терезесі және өмірлік көрсеткіштер бойынша автоматты құрылады',
+            'Копировать тактику / доклад': 'Тактиканы / баяндаманы көшіру',
+            'Скопировать статус в карту': 'Статусты картаға көшіру',
+            'Скопировано в буфер обмена': 'Алмасу буферіне көшірілді',
+
+            // ── Опции Блока 1 ──
+            'точное время начала известно': 'басталу уақыты нақты белгілі',
+            'последний раз видели здоровым (LKW)': 'соңғы рет сау күйінде көрген (LKW)',
+            'инсульт пробуждения (Wake-up stroke)': 'оянғаннан кейінгі инсульт (Wake-up stroke)',
+            'время начала неизвестно (> 24 ч / не установлено)': 'басталу уақыты белгісіз (> 24 сағ / анықталмаған)',
+            'ритм правильный': 'ырғағы дұрыс',
+            'аритмичный (подозрение на ФП)': 'аритмиялық (ЖФ-ға күдік)',
+
+            // ── Опции Блока 2 (ABCDE, сознание, ШКГ) ──
+            'витальные функции компенсированы, дыхательные пути проходимы': 'өмірлік функциялар өтелген, тыныс жолдары өткізгіш',
+            'нарушение проходимости ВДП / западение языка / аспирация': 'ЖТЖ өткізгіштігінің бұзылуы / тілдің артқа кетуі / аспирация',
+            'тяжелая дыхательная недостаточность / брадипноэ': 'ауыр тыныс жетіспеушілігі / брадипноэ',
+            'нестабильная гемодинамика / шок': 'тұрақсыз гемодинамика / шок',
+            'генерализованный судорожный припадок в момент осмотра': 'қарау кезінде жайылған тырысу ұстамасы',
+            'судорожный припадок в дебюте заболевания': 'аурудың басталуындағы тырысу ұстамасы',
+
+            'ясное (15 баллов ШКГ)': 'айқын (ГКШ 15 балл)',
+            'умеренное оглушение (13–14 баллов ШКГ)': 'орташа мең-зеңдік (ГКШ 13–14 балл)',
+            'глубокое оглушение (11–12 баллов ШКГ)': 'терең мең-зеңдік (ГКШ 11–12 балл)',
+            'сопор (9–10 баллов ШКГ)': 'сопор (ГКШ 9–10 балл)',
+            'кома I (7–8 баллов ШКГ)': 'кома I (ГКШ 7–8 балл)',
+            'кома II (5–6 баллов ШКГ)': 'кома II (ГКШ 5–6 балл)',
+            'кома III (3–4 балла ШКГ)': 'кома III (ГКШ 3–4 балл)',
+            'психомоторное возбуждение': 'психомоторлық қозу',
+
+            '4 — произвольное': '4 — еркін ашу',
+            '3 — на обращённую речь': '3 — сөйлегенде ашу',
+            '2 — на боль': '2 — ауырсынуға ашу',
+            '1 — отсутствует': '1 — жоқ',
+            '5 — ориентирован': '5 — бағдарланған',
+            '4 — спутанная речь': '4 — шатасқан сөйлеу',
+            '3 — отдельные слова': '3 — жекелеген сөздер',
+            '2 — нечленораздельные звуки': '2 — түсініксіз дыбыстар',
+            '6 — выполняет команды': '6 — бұйрықтарды орындайды',
+            '5 — локализует боль': '5 — ауырсынуды оқшаулайды',
+            '4 — отдёргивает конечность': '4 — аяқ-қолын тартып алады',
+            '3 — патологическое сгибание': '3 — патологиялық бүгу',
+            '2 — патологическое разгибание': '2 — патологиялық жазу',
+
+            // ── Опции Блока 3 ──
+            'общемозговая симптоматика отсутствует': 'жалпы милық симптоматика жоқ',
+            'интенсивная головная боль': 'қарқынды бас ауыруы',
+            'внезапная «громоподобная» головная боль (подозрение на САК)': 'кенеттен «күн күркірегендей» бас ауыруы (САҚ-қа күдік)',
+            'тошнота': 'жүрек айнуы',
+            'многократная рвота, не приносящая облегчения': 'жеңілдік әкелмейтін көп реттік құсу',
+            'системное головокружение': 'жүйелі бас айналу',
+            'общее беспокойство / дезориентация': 'жалпы мазасыздық / бағдардан жаңылу',
+
+            'менингеальные знаки отрицательные': 'менингеальды белгілер теріс',
+            'ригидность затылочных мышц': 'желке бұлшықеттерінің сіресуі',
+            'положительный симптом Кернига': 'оң Керниг симптомы',
+            'положительный симптом Брудзинского': 'оң Брудзинский симптомы',
+            'светобоязнь / гиперестезия': 'жарықтан қорқу / гиперестезия',
+
+            // ── Опции Блока 4 ──
+            'зрачки D=S, округлые, фотореакция живая': 'қарашықтар D=S, дөңгелек, фотореакциясы тірі',
+            'анизокория D > S': 'анизокория D > S',
+            'анизокория S > D': 'анизокория S > D',
+            'мидриаз': 'мидриаз',
+            'миоз': 'миоз',
+            'фотореакция вялая / отсутствует': 'фотореакциясы баяу / жоқ',
+            'парез взора вправо': 'оңға қарау парезі',
+            'парез взора влево': 'солға қарау парезі',
+            'насильственный поворот головы и глаз вправо («больной смотрит на очаг»)': 'басы мен көзінің оңға мәжбүрлі бұрылуы («науқас ошаққа қарайды»)',
+            'насильственный поворот головы и глаз влево («больной смотрит на очаг»)': 'басы мен көзінің солға мәжбүрлі бұрылуы («науқас ошаққа қарайды»)',
+            'нистагм': 'нистагм',
+            'диплопия / косоглазие': 'диплопия / қылилық',
+            'гемианопсия': 'гемианопсия',
+
+            'лицо симметрично': 'беті симметриялы',
+            'сглаженность носогубной складки и опущение угла рта справа': 'оң жақ мұрын-ерін қатпарының тегістелуі және ауыз бұрышының төмен түсуі',
+            'сглаженность носогубной складки и опущение угла рта слева': 'сол жақ мұрын-ерін қатпарының тегістелуі және ауыз бұрышының төмен түсуі',
+            'периферический прозопарез (вся половина лица)': 'перифериялық прозопарез (беттің бүкіл жартысы)',
+
+            'глотание не нарушено, фонация звучная, язык по средней линии': 'жұтыну бұзылмаған, фонациясы анық, тілі ортаңғы сызықта',
+            'дисфагия (поперхивание при глотании)': 'дисфагия (жұтынғанда шашалу)',
+            'дисфония / гнусавость голоса': 'дисфония / дауыстың міңгірлеуі',
+            'снижение глоточного и нёбного рефлексов': 'жұтқыншақ және таңдай рефлекстерінің төмендеуі',
+            'девиация языка вправо': 'тілдің оңға девиациясы',
+            'девиация языка влево': 'тілдің солға девиациясы',
+
+            'речь не нарушена, обращённую речь понимает, инструкции выполняет': 'сөйлеуі бұзылмаған, қаратылған сөзді түсінеді, нұсқауларды орындайды',
+            'дизартрия (смазанная, нечёткая речь)': 'дизартрия (көмескі, анық емес сөйлеу)',
+            'моторная афазия (понимает речь, не говорит / отдельные слова)': 'моторлық афазия (сөзді түсінеді, сөйлемейді / жеке сөздер)',
+            'сенсорная афазия (не понимает обращённую речь)': 'сенсорлық афазия (қаратылған сөзді түсінбейді)',
+            'тотальная (сенсомоторная) афазия': 'тотальды (сенсомоторлық) афазия',
+            'пространственное игнорирование (неглект)': 'кеңістіктік елемеу (неглект)',
+
+            'активные движения в полном объёме, сила сохранена (5 баллов)': 'белсенді қимылдары толық көлемде, күші сақталған (5 балл)',
+            'правосторонний гемипарез': 'оң жақты гемипарез',
+            'правосторонняя гемиплегия': 'оң жақты гемиплегия',
+            'левосторонний гемипарез': 'сол жақты гемипарез',
+            'левосторонняя гемиплегия': 'сол жақты гемиплегия',
+            'монопарез верхней конечности': 'жоғарғы аяқ-қол монопарезі',
+            'монопарез нижней конечности': 'төменгі аяқ-қол монопарезі',
+            'тетрапарез / тетраплегия': 'тетрапарез / тетраплегия',
+
+            '4 балла (лёгкий парез)': '4 балл (жеңіл парез)',
+            '3 балла (умеренный парез)': '3 балл (орташа парез)',
+            '1–2 балла (глубокий парез)': '1–2 балл (терең парез)',
+            '0 баллов (плегия)': '0 балл (плегия)',
+            'с акцентом в руке': 'қолда басым',
+            'с акцентом в ноге': 'аяқта басым',
+            'равномерный': 'біркелкі',
+            'проба Барре положительная': 'Барре сынамасы оң',
+
+            'мышечный тонус физиологический, D=S': 'бұлшықет тонусы физиологиялық, D=S',
+            'мышечная гипотония в паретичных конечностях': 'парездік аяқ-қолдарда бұлшықет гипотониясы',
+            'повышение мышечного тонуса по спастическому типу': 'спастикалық тип бойынша бұлшықет тонусының жоғарылауы',
+            'мышечная атония': 'бұлшықет атониясы',
+
+            'сухожильные рефлексы живые, симметричные (D=S)': 'сіңір рефлекстері тірі, симметриялы (D=S)',
+            'анизорефлексия D > S': 'анизорефлексия D > S',
+            'анизорефлексия S > D': 'анизорефлексия S > D',
+            'снижение / арефлексия в паретичных конечностях': 'парездік аяқ-қолдарда төмендеу / арефлексия',
+
+            'патологические рефлексы не вызываются': 'патологиялық рефлекстер шақырылмайды',
+            'симптом Бабинского справа': 'оң жақта Бабинский симптомы',
+            'симптом Бабинского слева': 'сол жақта Бабинский симптомы',
+            'двусторонний симптом Бабинского': 'екі жақты Бабинский симптомы',
+
+            'чувствительность не нарушена': 'сезімталдық бұзылмаған',
+            'правосторонняя гемигипестезия / гемианестезия': 'оң жақты гемигипестезия / гемианестезия',
+            'левосторонняя гемигипестезия / гемианестезия': 'сол жақты гемигипестезия / гемианестезия',
+            'оценка затруднена из-за нарушения сознания / афазии': 'естің бұзылуына / афазияға байланысты бағалау қиындаған',
+
+            'координаторные пробы выполняет удовлетворительно': 'координаторлық сынамаларды қанағаттанарлық орындайды',
+            'интенционный тремор / мимопопадание при ПНП': 'МСЖ кезінде интенциялық тремор / мүлт кету',
+            'статическая / динамическая атаксия': 'статикалық / динамикалық атаксия',
+            'неустойчивость в позе Ромберга': 'Ромберг қалпында тұрақсыздық',
+            'пробы не проводились из-за тяжести состояния / пареза': 'жағдайының ауырлығына / парезге байланысты сынамалар жүргізілмеді',
+
+            // ── Опции Блока 5 (BE-FAST, LAMS, факторы ТЛТ) ──
+            'B — нарушение равновесия / координации': 'B — тепе-теңдіктің / координацияның бұзылуы',
+            'E — нарушение зрения / полей зрения / парез взора': 'E — көрудің / көру өрісінің бұзылуы / қарау парезі',
+            'F — асимметрия лица': 'F — бет асимметриясы',
+            'A — слабость / опускание руки': 'A — қолдың әлсіздігі / төмен түсуі',
+            'S — нарушение речи': 'S — сөйлеудің бұзылуы',
+            'T — время начала симптомов зафиксировано': 'T — симптомдардың басталу уақыты тіркелген',
+            'из осмотра': 'қараудан',
+            'BE-FAST ПОЛОЖИТЕЛЬНЫЙ': 'BE-FAST ОҢ',
+            'BE-FAST ОТРИЦАТЕЛЬНЫЙ': 'BE-FAST ТЕРІС',
+
+            'лицо симметрично (0)': 'беті симметриялы (0)',
+            'асимметрия лица (1)': 'бет асимметриясы (1)',
+            'рука не опускается (0)': 'қолы төмен түспейді (0)',
+            'медленно опускается (1)': 'баяу төмен түседі (1)',
+            'быстро падает / не поднимает (2)': 'тез құлайды / көтермейді (2)',
+            'сила кисти норма (0)': 'қол басының күші қалыпты (0)',
+            'снижена (1)': 'төмендеген (1)',
+            'отсутствует (2)': 'жоқ (2)',
+
+            'противопоказаний со слов пациента/родственников не выявлено': 'науқастың/туыстарының сөзінен қарсы көрсетілімдер анықталмады',
+            'приём антикоагулянтов (варфарин, ривароксабан, апиксабан, дабигатран)': 'антикоагулянттар қабылдау (варфарин, ривароксабан, апиксабан, дабигатран)',
+            'перенесённый инсульт / ЧМТ / операция за последние 3 месяца': 'соңғы 3 айда өткерген инсульт / БМЖ / ота',
+            'внутричерепное кровоизлияние в анамнезе': 'анамнезінде бассүйекішілік қан құйылу',
+            'активное кровотечение / ЖКК в анамнезе': 'белсенді қан кету / анамнезінде АІЖҚ',
+
+            // ── Бейджи витальных показателей ──
+            'Критическое АД!': 'Сыни АҚ!',
+            'Порог ТЛТ (>185/110)!': 'ТЛТ шегі (>185/110)!',
+            'Гипотензия!': 'Гипотензия!',
+            'Допустимо': 'Рұқсат етілген',
+            'Гипогликемия!': 'Гипогликемия!',
+            'Гипергликемия': 'Гипергликемия',
+            'Норма': 'Қалыпты',
+            'Гипоксемия!': 'Гипоксемия!',
+            'Снижена (<94%)': 'Төмендеген (<94%)',
+            'Нарушено!': 'Бұзылған!',
+            'Лихорадка': 'Қызба',
+            'Гипотермия': 'Гипотермия',
+
+            // ── Светофор ──
+            'КРАСНЫЙ УРОВЕНЬ — ЭКСТРЕННАЯ ГОСПИТАЛИЗАЦИЯ В ИНСУЛЬТНЫЙ ЦЕНТР (ПРИОРИТЕТ 1)': 'ҚЫЗЫЛ ДЕҢГЕЙ — ИНСУЛЬТ ОРТАЛЫҒЫНА ШҰҒЫЛ ЖАТҚЫЗУ (1-БАСЫМДЫҚ)',
+            'Показана экстренная транспортировка в инсультный центр с предварительным оповещением!': 'Алдын ала хабардар ете отырып, инсульт орталығына шұғыл жеткізу қажет!',
+            'ЖЕЛТЫЙ УРОВЕНЬ — СРОЧНАЯ ГОСПИТАЛИЗАЦИЯ ДЛЯ НЕЙРОВИЗУАЛИЗАЦИИ (КТ/МРТ)': 'САРЫ ДЕҢГЕЙ — НЕЙРОВИЗУАЛИЗАЦИЯ (КТ/МРТ) ҮШІН ЖЕДЕЛ ЖАТҚЫЗУ',
+            'Требуется осмотр невролога и нейровизуализация в условиях стационара': 'Стационар жағдайында неврологтың қарауы және нейровизуализация қажет',
+            'ЗЕЛЕНЫЙ УРОВЕНЬ — ОСТРОЙ ОЧАГОВОЙ СИМПТОМАТИКИ НЕ ВЫЯВЛЕНО': 'ЖАСЫЛ ДЕҢГЕЙ — ЖЕДЕЛ ОШАҚТЫҚ СИМПТОМАТИКА АНЫҚТАЛМАДЫ',
+            'Признаков острого очагового дефицита и витальных угроз не выявлено': 'Жедел ошақтық тапшылық және өмірлік қауіп белгілері анықталмады',
+
+            // ── Уведомления ──
+            'Форма сброшена к норме': 'Пішін қалыпқа қайтарылды',
+            'Не удалось скопировать текст': 'Мәтінді көшіру мүмкін болмады',
+            'Локальный статус скопирован в карту!': 'Жергілікті статус картаға көшірілді!',
+            'Тактика и доклад SBAR скопированы!': 'Тактика және SBAR баяндамасы көшірілді!',
+        };
+
+        let lang = 'ru';
+        try { if (localStorage.getItem('onmk_smp_lang') === 'kz') lang = 'kz'; } catch (e) {}
+
+        const L = s => {
+            if (lang !== 'kz' || s == null) return s;
+            return KZ[s] !== undefined ? KZ[s] : s;
+        };
+        const LJ = (arr, sep = ', ') => arr.map(L).join(sep);
+        const K = (ru, kz) => lang === 'kz' ? kz : ru;
+
+        const KZ_DYNAMIC_IDS = [
+            'cert-badge', 'report-preview', 'tactics-preview', 'tl-reasons',
+            'tl-badge', 'tl-title', 'bp-badge', 'glucose-badge', 'spo2-badge',
+            'rr-badge', 'temp-badge', 'window-calc', 'gcs-total-badge',
+            'befast-badge', 'lams-badge', 'lams-lvo-alert', 'toast-message'
+        ];
+
+        function translateStatic() {
+            document.documentElement.lang = lang === 'kz' ? 'kk' : 'ru';
+            if (!document.__ruTitle) document.__ruTitle = document.title;
+            document.title = lang === 'kz' ? (KZ[document.__ruTitle] || document.__ruTitle) : document.__ruTitle;
+
+            const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
+                acceptNode: n => {
+                    const p = n.parentElement;
+                    if (!p || p.closest('script,style') || p.closest('[id^="group-"]')) return NodeFilter.FILTER_REJECT;
+                    if (KZ_DYNAMIC_IDS.some(id => p.closest('#' + id))) return NodeFilter.FILTER_REJECT;
+                    return n.nodeValue.trim() ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
+                }
+            });
+            let n;
+            while ((n = walker.nextNode())) {
+                if (n.__ru === undefined) n.__ru = n.nodeValue;
+                const t = n.__ru.trim().replace(/\s+/g, ' ');
+                n.nodeValue = lang === 'kz' && KZ[t] !== undefined ? n.__ru.replace(n.__ru.trim(), KZ[t]) : n.__ru;
+            }
+
+            document.querySelectorAll('[placeholder],[title]').forEach(el => {
+                ['placeholder', 'title'].forEach(attr => {
+                    if (!el.hasAttribute(attr)) return;
+                    const key = 'ru_' + attr;
+                    if (el.dataset[key] === undefined) el.dataset[key] = el.getAttribute(attr);
+                    const ru = el.dataset[key];
+                    el.setAttribute(attr, lang === 'kz' && KZ[ru] !== undefined ? KZ[ru] : ru);
+                });
+            });
+
+            document.getElementById('btn-lang-ru').className = langBtnClass(lang === 'ru');
+            document.getElementById('btn-lang-kz').className = langBtnClass(lang === 'kz');
+        }
+
+        function langBtnClass(active) {
+            return 'px-2.5 py-1.5 text-xs font-bold transition ' + (active ? 'bg-white text-medical-700' : 'text-white/85 hover:bg-white/10');
+        }
+
+        function setLang(l) {
+            lang = l;
+            try { localStorage.setItem('onmk_smp_lang', l); } catch (e) {}
+            translateStatic();
+            renderCert();
+            renderAllChips();
+            updateAll();
+        }
+
+        // ═══════════════════════════════════════════════════════════
+        // СЕРТИФИКАЦИОННЫЙ ЗНАК (КГП «ОССМП» УЗКО)
+        // ═══════════════════════════════════════════════════════════
+        const CERT_ORG = 'КГП «ОССМП» УЗКО';
+        function certSealSvg(size, mono) {
+            const c = mono ? '#000' : '#006684', c2 = mono ? '#000' : '#005068', bg = mono ? '#fff' : '#f0f7fa';
+            const ring = K('УЧЕБНО-СИМУЛЯЦИОННЫЙ ЦЕНТР', 'ОҚУ-СИМУЛЯЦИЯЛЫҚ ОРТАЛЫҒЫ');
+            const uid = 'cs' + Math.random().toString(36).slice(2, 7);
+            return `<svg width="${size}" height="${size}" viewBox="0 0 120 120" role="img" aria-label="${K('Сертификационный знак', 'Сертификаттау белгісі')}: ${ring} ${CERT_ORG}" style="flex-shrink:0">
+              <defs>
+                <path id="${uid}t" d="M19.9,80.43 A45,45 0 1,1 100.1,80.43" />
+                <path id="${uid}b" d="M19.32,86.41 A48.5,48.5 0 0,0 100.68,86.41" />
+              </defs>
+              <circle cx="60" cy="60" r="58" fill="${bg}" stroke="${c}" stroke-width="2.5"/>
+              <circle cx="60" cy="60" r="37" fill="none" stroke="${c}" stroke-width="1.2"/>
+              <circle cx="60" cy="60" r="54" fill="none" stroke="${c}" stroke-width="0.8" stroke-dasharray="2 2.2"/>
+              <text font-family="Inter, Arial, sans-serif" font-size="${lang === 'kz' ? 8 : 7.6}" font-weight="700" fill="${c2}" letter-spacing="0.5">
+                <textPath href="#${uid}t" startOffset="50%" text-anchor="middle">${ring}</textPath>
+              </text>
+              <text font-family="Inter, Arial, sans-serif" font-size="8.6" font-weight="800" fill="${c2}" letter-spacing="0.6">
+                <textPath href="#${uid}b" startOffset="50%" text-anchor="middle">${CERT_ORG}</textPath>
+              </text>
+              <path d="M53 40 h14 v13 h13 v14 h-13 v13 h-14 v-13 h-13 v-14 h13 z" fill="${c}" opacity="${mono ? 1 : 0.92}"/>
+              <path d="M51 60 l6 6 l12 -13" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+              <text x="60" y="91" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="8" font-weight="800" fill="${c2}" letter-spacing="1">${K('ОНМК', 'ЖМҚБ')}</text>
+            </svg>`;
+        }
+
+        function renderCert() {
+            document.getElementById('cert-badge').innerHTML = `${certSealSvg(84)}
+              <div class="min-w-0">
+                <div class="text-[11px] font-semibold text-medical-600 tracking-wide">${K('Сертифицировано', 'Сертификатталған')}</div>
+                <div class="text-sm sm:text-base font-bold text-slate-800 leading-snug">${K('Учебно-симуляционный центр', 'Оқу-симуляциялық орталығы')}<br>${CERT_ORG}</div>
+                <div class="text-xs text-slate-500 mt-0.5">${K('Инструмент осмотра при ОНМК / ABCDE', 'ЖМҚБ / ABCDE бойынша қарау құралы')}</div>
+              </div>`;
+        }
+
+        // ═══════════════════════════════════════════════════════════
+        // СПРАВОЧНИКИ ОПЦИЙ ПО СИСТЕМЕ ABCDE / ОНМК
+        // ═══════════════════════════════════════════════════════════
+        const OPTIONS = {
+            onsetType: [
+                "точное время начала известно",
+                "последний раз видели здоровым (LKW)",
+                "инсульт пробуждения (Wake-up stroke)",
+                "время начала неизвестно (> 24 ч / не установлено)"
+            ],
+            pulseRhythm: [
+                "ритм правильный",
+                "аритмичный (подозрение на ФП)"
+            ],
+            abcde: [
+                "витальные функции компенсированы, дыхательные пути проходимы",
+                "нарушение проходимости ВДП / западение языка / аспирация",
+                "тяжелая дыхательная недостаточность / брадипноэ",
+                "нестабильная гемодинамика / шок",
+                "генерализованный судорожный припадок в момент осмотра",
+                "судорожный припадок в дебюте заболевания"
+            ],
+            consciousness: [
+                { label: "ясное (15 баллов ШКГ)", e: 4, v: 5, m: 6 },
+                { label: "умеренное оглушение (13–14 баллов ШКГ)", e: 4, v: 4, m: 6 },
+                { label: "глубокое оглушение (11–12 баллов ШКГ)", e: 3, v: 4, m: 5 },
+                { label: "сопор (9–10 баллов ШКГ)", e: 2, v: 2, m: 5 },
+                { label: "кома I (7–8 баллов ШКГ)", e: 1, v: 2, m: 4 },
+                { label: "кома II (5–6 баллов ШКГ)", e: 1, v: 1, m: 3 },
+                { label: "кома III (3–4 балла ШКГ)", e: 1, v: 1, m: 1 }
+            ],
+            gcsE: [
+                { score: 4, label: "4 — произвольное" },
+                { score: 3, label: "3 — на обращённую речь" },
+                { score: 2, label: "2 — на боль" },
+                { score: 1, label: "1 — отсутствует" }
+            ],
+            gcsV: [
+                { score: 5, label: "5 — ориентирован" },
+                { score: 4, label: "4 — спутанная речь" },
+                { score: 3, label: "3 — отдельные слова" },
+                { score: 2, label: "2 — нечленораздельные звуки" },
+                { score: 1, label: "1 — отсутствует" }
+            ],
+            gcsM: [
+                { score: 6, label: "6 — выполняет команды" },
+                { score: 5, label: "5 — локализует боль" },
+                { score: 4, label: "4 — отдёргивает конечность" },
+                { score: 3, label: "3 — патологическое сгибание" },
+                { score: 2, label: "2 — патологическое разгибание" },
+                { score: 1, label: "1 — отсутствует" }
+            ],
+            cerebral: [
+                "общемозговая симптоматика отсутствует",
+                "интенсивная головная боль",
+                "внезапная «громоподобная» головная боль (подозрение на САК)",
+                "тошнота",
+                "многократная рвота, не приносящая облегчения",
+                "системное головокружение",
+                "общее беспокойство / дезориентация"
+            ],
+            meningeal: [
+                "менингеальные знаки отрицательные",
+                "ригидность затылочных мышц",
+                "положительный симптом Кернига",
+                "положительный симптом Брудзинского",
+                "светобоязнь / гиперестезия"
+            ],
+            cranialEyes: [
+                "зрачки D=S, округлые, фотореакция живая",
+                "анизокория D > S",
+                "анизокория S > D",
+                "мидриаз",
+                "миоз",
+                "фотореакция вялая / отсутствует",
+                "парез взора вправо",
+                "парез взора влево",
+                "насильственный поворот головы и глаз вправо («больной смотрит на очаг»)",
+                "насильственный поворот головы и глаз влево («больной смотрит на очаг»)",
+                "нистагм",
+                "диплопия / косоглазие",
+                "гемианопсия"
+            ],
+            cranialFace: [
+                "лицо симметрично",
+                "сглаженность носогубной складки и опущение угла рта справа",
+                "сглаженность носогубной складки и опущение угла рта слева",
+                "периферический прозопарез (вся половина лица)"
+            ],
+            cranialBulbar: [
+                "глотание не нарушено, фонация звучная, язык по средней линии",
+                "дисфагия (поперхивание при глотании)",
+                "дисфония / гнусавость голоса",
+                "снижение глоточного и нёбного рефлексов",
+                "девиация языка вправо",
+                "девиация языка влево"
+            ],
+            cortical: [
+                "речь не нарушена, обращённую речь понимает, инструкции выполняет",
+                "дизартрия (смазанная, нечёткая речь)",
+                "моторная афазия (понимает речь, не говорит / отдельные слова)",
+                "сенсорная афазия (не понимает обращённую речь)",
+                "тотальная (сенсомоторная) афазия",
+                "пространственное игнорирование (неглект)"
+            ],
+            motor: [
+                "активные движения в полном объёме, сила сохранена (5 баллов)",
+                "правосторонний гемипарез",
+                "правосторонняя гемиплегия",
+                "левосторонний гемипарез",
+                "левосторонняя гемиплегия",
+                "монопарез верхней конечности",
+                "монопарез нижней конечности",
+                "тетрапарез / тетраплегия"
+            ],
+            motorMrc: [
+                "4 балла (лёгкий парез)",
+                "3 балла (умеренный парез)",
+                "1–2 балла (глубокий парез)",
+                "0 баллов (плегия)"
+            ],
+            motorAccent: [
+                "с акцентом в руке",
+                "с акцентом в ноге",
+                "равномерный"
+            ],
+            tone: [
+                "мышечный тонус физиологический, D=S",
+                "мышечная гипотония в паретичных конечностях",
+                "повышение мышечного тонуса по спастическому типу",
+                "мышечная атония"
+            ],
+            reflexes: [
+                "сухожильные рефлексы живые, симметричные (D=S)",
+                "анизорефлексия D > S",
+                "анизорефлексия S > D",
+                "снижение / арефлексия в паретичных конечностях"
+            ],
+            pathological: [
+                "патологические рефлексы не вызываются",
+                "симптом Бабинского справа",
+                "симптом Бабинского слева",
+                "двусторонний симптом Бабинского"
+            ],
+            sensory: [
+                "чувствительность не нарушена",
+                "правосторонняя гемигипестезия / гемианестезия",
+                "левосторонняя гемигипестезия / гемианестезия",
+                "оценка затруднена из-за нарушения сознания / афазии"
+            ],
+            coordination: [
+                "координаторные пробы выполняет удовлетворительно",
+                "интенционный тремор / мимопопадание при ПНП",
+                "статическая / динамическая атаксия",
+                "неустойчивость в позе Ромберга",
+                "пробы не проводились из-за тяжести состояния / пареза"
+            ],
+            befastItems: [
+                { id: 'B', label: "B — нарушение равновесия / координации" },
+                { id: 'E', label: "E — нарушение зрения / полей зрения / парез взора" },
+                { id: 'F', label: "F — асимметрия лица" },
+                { id: 'A', label: "A — слабость / опускание руки" },
+                { id: 'S', label: "S — нарушение речи" },
+                { id: 'T', label: "T — время начала симптомов зафиксировано" }
+            ],
+            lamsFace: [
+                { score: 0, label: "лицо симметрично (0)" },
+                { score: 1, label: "асимметрия лица (1)" }
+            ],
+            lamsArm: [
+                { score: 0, label: "рука не опускается (0)" },
+                { score: 1, label: "медленно опускается (1)" },
+                { score: 2, label: "быстро падает / не поднимает (2)" }
+            ],
+            lamsGrip: [
+                { score: 0, label: "сила кисти норма (0)" },
+                { score: 1, label: "снижена (1)" },
+                { score: 2, label: "отсутствует (2)" }
+            ],
+            tltFactors: [
+                "противопоказаний со слов пациента/родственников не выявлено",
+                "приём антикоагулянтов (варфарин, ривароксабан, апиксабан, дабигатран)",
+                "перенесённый инсульт / ЧМТ / операция за последние 3 месяца",
+                "внутричерепное кровоизлияние в анамнезе",
+                "активное кровотечение / ЖКК в анамнезе"
+            ]
+        };
+
+        // Взаимоисключающие пары внутри множественного выбора
+        const CONFLICTS = {
+            cranialEyes: [
+                ["анизокория D > S", "анизокория S > D"],
+                ["мидриаз", "миоз"],
+                ["парез взора вправо", "парез взора влево"],
+                [
+                    "насильственный поворот головы и глаз вправо («больной смотрит на очаг»)",
+                    "насильственный поворот головы и глаз влево («больной смотрит на очаг»)"
+                ]
+            ],
+            cranialBulbar: [
+                ["девиация языка вправо", "девиация языка влево"]
+            ],
+            pathological: [
+                ["двусторонний симптом Бабинского", "симптом Бабинского справа"],
+                ["двусторонний симптом Бабинского", "симптом Бабинского слева"]
+            ]
+        };
+
+        let state = {};
+
+        function initDefaultState() {
+            state = {
+                onsetType: OPTIONS.onsetType[0],
+                pulseRhythm: OPTIONS.pulseRhythm[0],
+                abcde: [OPTIONS.abcde[0]],
+                consciousness: OPTIONS.consciousness[0].label,
+                agitation: false,
+                gcs: { e: 4, v: 5, m: 6 },
+                cerebral: [OPTIONS.cerebral[0]],
+                meningeal: [OPTIONS.meningeal[0]],
+                cranialEyes: [OPTIONS.cranialEyes[0]],
+                cranialFace: OPTIONS.cranialFace[0],
+                cranialBulbar: [OPTIONS.cranialBulbar[0]],
+                cortical: [OPTIONS.cortical[0]],
+                motor: OPTIONS.motor[0],
+                motorMrc: '',
+                motorAccent: '',
+                barrePositive: false,
+                tone: OPTIONS.tone[0],
+                reflexes: OPTIONS.reflexes[0],
+                pathological: [OPTIONS.pathological[0]],
+                sensory: OPTIONS.sensory[0],
+                coordination: [OPTIONS.coordination[0]],
+                befastManual: {},
+                lamsFaceManual: null,
+                lamsArmManual: null,
+                lamsGrip: 0,
+                tltFactors: [OPTIONS.tltFactors[0]]
+            };
+        }
+
+        // ═══════════════════════════════════════════════════════════
+        // ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ РЕНДЕРИНГА ЧИПОВ
+        // ═══════════════════════════════════════════════════════════
+        function getChipClasses(isSelected, isWarning, isCritical) {
+            const base = "inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-medium border transition cursor-pointer select-none active:scale-95 ";
+            if (!isSelected) {
+                return base + "bg-white text-slate-600 border-slate-300 hover:bg-slate-50";
+            }
+            if (isWarning && isCritical) {
+                return base + "bg-red-100 text-red-900 border-red-400 shadow-sm";
+            }
+            if (isWarning) {
+                return base + "bg-amber-100 text-amber-900 border-amber-400 shadow-sm";
+            }
+            return base + "bg-medical-100 text-medical-800 border-medical-600 shadow-sm";
+        }
+
+        function checkIconSvg() {
+            return `<svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg>`;
+        }
+
+        function renderSingleChoice(containerId, stateKey, items, highlightNonFirst = true, isCriticalNonFirst = false, onAfterChange = null) {
+            const container = document.getElementById(containerId);
+            container.innerHTML = '';
+
+            items.forEach((item, index) => {
+                const isSelected = state[stateKey] === item;
+                const isWarning = highlightNonFirst && index !== 0;
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = getChipClasses(isSelected, isWarning, isCriticalNonFirst);
+                btn.innerHTML = `${isSelected ? checkIconSvg() : ''}<span>${L(item)}</span>`;
+                btn.onclick = () => {
+                    state[stateKey] = item;
+                    if (onAfterChange) onAfterChange(item);
+                    renderSingleChoice(containerId, stateKey, items, highlightNonFirst, isCriticalNonFirst, onAfterChange);
+                    updateAll();
+                };
+                container.appendChild(btn);
+            });
+        }
+
+        function renderMultiWithNormal(containerId, stateKey, items, isCritical = false, onAfterChange = null) {
+            const container = document.getElementById(containerId);
+            container.innerHTML = '';
+            const normalOpt = items[0];
+
+            items.forEach((item, index) => {
+                const isSelected = state[stateKey].includes(item);
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = getChipClasses(isSelected, index !== 0, isCritical);
+                btn.innerHTML = `${isSelected ? checkIconSvg() : ''}<span>${L(item)}</span>`;
+                btn.onclick = () => {
+                    if (item === normalOpt) {
+                        state[stateKey] = [normalOpt];
+                    } else {
+                        state[stateKey] = state[stateKey].filter(i => i !== normalOpt);
+                        if (isSelected) {
+                            state[stateKey] = state[stateKey].filter(i => i !== item);
+                            if (state[stateKey].length === 0) state[stateKey] = [normalOpt];
+                        } else {
+                            const pairs = CONFLICTS[stateKey] || [];
+                            pairs.forEach(pair => {
+                                if (pair.includes(item)) {
+                                    state[stateKey] = state[stateKey].filter(x => x === item || !pair.includes(x));
+                                }
+                            });
+                            state[stateKey].push(item);
+                        }
+                    }
+                    if (onAfterChange) onAfterChange();
+                    renderMultiWithNormal(containerId, stateKey, items, isCritical, onAfterChange);
+                    updateAll();
+                };
+                container.appendChild(btn);
+            });
+        }
+
+        // ═══════════════════════════════════════════════════════════
+        // БЛОК 1: LKW И ТЕРАПЕВТИЧЕСКОЕ ОКНО
+        // ═══════════════════════════════════════════════════════════
+        function onOnsetTimeInput() {
+            const val = document.getElementById('onsetTime').value;
+            if (val && state.onsetType === OPTIONS.onsetType[3]) {
+                state.onsetType = OPTIONS.onsetType[0];
+                renderSingleChoice('group-onsetType', 'onsetType', OPTIONS.onsetType, false, false, handleOnsetTypeChange);
+            }
+            updateAll();
+        }
+
+        function handleOnsetTypeChange(selected) {
+            const wrap = document.getElementById('onset-time-wrapper');
+            if (selected === OPTIONS.onsetType[3]) {
+                wrap.classList.add('opacity-50');
+            } else {
+                wrap.classList.remove('opacity-50');
+            }
+        }
+
+        function evaluateTherapeuticWindow() {
+            const box = document.getElementById('window-calc');
+            const onsetVal = document.getElementById('onsetTime').value;
+            const isUnknownType = state.onsetType === OPTIONS.onsetType[3];
+
+            if (isUnknownType) {
+                box.className = "text-sm text-amber-950 bg-amber-50 border border-amber-300 rounded-xl px-3.5 py-2.5 leading-relaxed";
+                box.innerHTML = K(
+                    `⏱ <b>Время начала неизвестно (> 24 ч / не установлено):</b> вне стандартного окна системного ТЛТ. Показана экстренная нейровизуализация (КТ/МРТ) для определения дальнейшей тактики.`,
+                    `⏱ <b>Басталу уақыты белгісіз (> 24 сағ / анықталмаған):</b> жүйелі ТЛТ стандартты терезесінен тыс. Әрі қарайғы тактиканы анықтау үшін шұғыл нейровизуализация (КТ/МРТ) көрсетілген.`
+                );
+                return { status: 'UNKNOWN', elapsedStr: null, hours: null, windowLabelRu: 'вне стандартного окна реперфузии (время начала неизвестно)', windowLabelKz: 'стандартты реперфузия терезесінен тыс (басталу уақыты белгісіз)' };
+            }
+
+            if (!onsetVal) {
+                box.className = "text-sm text-sky-900 bg-sky-50 border border-sky-200 rounded-xl px-3.5 py-2.5 leading-relaxed";
+                box.innerHTML = K(
+                    `⏱ Укажите дату и время начала симптомов / LKW — рассчитаем давность и окно реперфузии (ТЛТ ≤ 4.5 ч / тромбоэкстракция до 6–24 ч).`,
+                    `⏱ Симптомдардың басталу күні мен уақытын / LKW көрсетіңіз — өткен уақыт пен реперфузия терезесі (ТЛТ ≤ 4.5 сағ / тромбоэкстракция 6–24 сағ дейін) есептеледі.`
+                );
+                return { status: 'NOT_SET', elapsedStr: null, hours: null, windowLabelRu: 'время начала не указано', windowLabelKz: 'басталу уақыты көрсетілмеген' };
+            }
+
+            const onsetDate = new Date(onsetVal);
+            const now = new Date();
+            let diffMs = now - onsetDate;
+            if (isNaN(diffMs)) {
+                return { status: 'NOT_SET', elapsedStr: null, hours: null, windowLabelRu: 'время начала не указано', windowLabelKz: 'басталу уақыты көрсетілмеген' };
+            }
+            if (diffMs < 0) diffMs = 0;
+
+            const totalMins = Math.floor(diffMs / 60000);
+            const hrs = Math.floor(totalMins / 60);
+            const mins = totalMins % 60;
+            const exactHours = diffMs / 3600000;
+            const elapsedRu = hrs > 0 ? `${hrs} ч ${mins} мин` : `${mins} мин`;
+            const elapsedKz = hrs > 0 ? `${hrs} сағ ${mins} мин` : `${mins} мин`;
+
+            if (exactHours <= 4.5) {
+                box.className = "text-sm text-emerald-950 bg-emerald-50 border border-emerald-400 rounded-xl px-3.5 py-2.5 leading-relaxed";
+                box.innerHTML = K(
+                    `⏱ Давность: <b>${elapsedRu}</b> — <b>В окне системного ТЛТ (≤ 4.5 ч) и механической тромбоэкстракции!</b> Максимальный приоритет доставки в инсультный центр.`,
+                    `⏱ Өткен уақыт: <b>${elapsedKz}</b> — <b>Жүйелі ТЛТ (≤ 4.5 сағ) және механикалық тромбоэкстракция терезесінде!</b> Инсульт орталығына жеткізудің ең жоғары басымдығы.`
+                );
+                return { status: 'TLT_4_5', elapsedStr: K(elapsedRu, elapsedKz), hours: exactHours, windowLabelRu: 'в окне системного ТЛТ (≤ 4.5 ч) и механической тромбоэкстракции', windowLabelKz: 'жүйелі ТЛТ (≤ 4.5 сағ) және механикалық тромбоэкстракция терезесінде' };
+            } else if (exactHours <= 6.0) {
+                box.className = "text-sm text-amber-950 bg-amber-50 border border-amber-400 rounded-xl px-3.5 py-2.5 leading-relaxed";
+                box.innerHTML = K(
+                    `⏱ Давность: <b>${elapsedRu}</b> — <b>Окно механической тромбоэкстракции / расширенного ТЛТ (4.5 – 6 ч).</b> Приоритетная маршрутизация в инсультный центр.`,
+                    `⏱ Өткен уақыт: <b>${elapsedKz}</b> — <b>Механикалық тромбоэкстракция / кеңейтілген ТЛТ терезесі (4.5 – 6 сағ).</b> Инсульт орталығына басым бағыттау.`
+                );
+                return { status: 'EVT_6', elapsedStr: K(elapsedRu, elapsedKz), hours: exactHours, windowLabelRu: 'в окне механической тромбоэкстракции / расширенного ТЛТ (4.5 – 6 ч)', windowLabelKz: 'механикалық тромбоэкстракция / кеңейтілген ТЛТ терезесінде (4.5 – 6 сағ)' };
+            } else if (exactHours <= 24.0) {
+                box.className = "text-sm text-amber-950 bg-amber-50 border border-amber-400 rounded-xl px-3.5 py-2.5 leading-relaxed";
+                box.innerHTML = K(
+                    `⏱ Давность: <b>${elapsedRu}</b> — <b>Расширенное окно эндоваскулярной тромбоэкстракции DAWN/DEFUSE-3 (6 – 24 ч).</b> Оцените шкалу LAMS для выявления LVO.`,
+                    `⏱ Өткен уақыт: <b>${elapsedKz}</b> — <b>DAWN/DEFUSE-3 эндоваскулярлық тромбоэкстракциясының кеңейтілген терезесі (6 – 24 сағ).</b> LVO анықтау үшін LAMS шкаласын бағалаңыз.`
+                );
+                return { status: 'EVT_24', elapsedStr: K(elapsedRu, elapsedKz), hours: exactHours, windowLabelRu: 'в расширенном окне эндоваскулярной тромбоэкстракции DAWN/DEFUSE-3 (6 – 24 ч)', windowLabelKz: 'DAWN/DEFUSE-3 эндоваскулярлық тромбоэкстракциясының кеңейтілген терезесінде (6 – 24 сағ)' };
+            } else {
+                box.className = "text-sm text-red-950 bg-red-50 border border-red-300 rounded-xl px-3.5 py-2.5 leading-relaxed";
+                box.innerHTML = K(
+                    `⏱ Давность: <b>${elapsedRu} (> 24 ч)</b> — <b>Вне стандартного окна реперфузии.</b> Показана срочная госпитализация для нейровизуализации (КТ/МРТ).`,
+                    `⏱ Өткен уақыт: <b>${elapsedKz} (> 24 сағ)</b> — <b>Стандартты реперфузия терезесінен тыс.</b> Нейровизуализация (КТ/МРТ) үшін жедел жатқызу көрсетілген.`
+                );
+                return { status: 'OUTSIDE_24', elapsedStr: K(elapsedRu, elapsedKz), hours: exactHours, windowLabelRu: 'вне стандартного окна реперфузии (> 24 ч)', windowLabelKz: 'стандартты реперфузия терезесінен тыс (> 24 сағ)' };
+            }
+        }
+
+        // ═══════════════════════════════════════════════════════════
+        // ПРОВЕРКА ВИТАЛЬНЫХ ПОКАЗАТЕЛЕЙ И БЕЙДЖИ
+        // ═══════════════════════════════════════════════════════════
+        function checkBloodPressure(bpStr) {
+            const badge = document.getElementById('bp-badge');
+            const m = bpStr.match(/(\d{2,3})\s*[\/\\-]\s*(\d{2,3})/);
+            if (!m) {
+                badge.textContent = '';
+                return { valid: false, sbp: null, dbp: null, isCritical: false, isTltOver: false, isHypo: false };
+            }
+            const sbp = parseInt(m[1], 10);
+            const dbp = parseInt(m[2], 10);
+
+            if (sbp >= 220 || dbp >= 120) {
+                badge.textContent = L('Критическое АД!');
+                badge.className = 'text-[11px] font-bold text-red-600';
+                return { valid: true, sbp, dbp, isCritical: true, isTltOver: true, isHypo: false };
+            } else if (sbp > 185 || dbp > 110) {
+                badge.textContent = L('Порог ТЛТ (>185/110)!');
+                badge.className = 'text-[11px] font-bold text-amber-600';
+                return { valid: true, sbp, dbp, isCritical: false, isTltOver: true, isHypo: false };
+            } else if (sbp < 90) {
+                badge.textContent = L('Гипотензия!');
+                badge.className = 'text-[11px] font-bold text-red-600';
+                return { valid: true, sbp, dbp, isCritical: true, isTltOver: false, isHypo: true };
+            } else {
+                badge.textContent = L('Допустимо');
+                badge.className = 'text-[11px] font-semibold text-emerald-600';
+                return { valid: true, sbp, dbp, isCritical: false, isTltOver: false, isHypo: false };
+            }
+        }
+
+        function checkGlucose(gluStr) {
+            const badge = document.getElementById('glucose-badge');
+            const val = parseFloat(gluStr.replace(',', '.'));
+            if (isNaN(val) || val <= 0) {
+                badge.textContent = '';
+                return { valid: false, val: null, isHypo: false, isHyper: false };
+            }
+            if (val < 3.3) {
+                badge.textContent = L('Гипогликемия!');
+                badge.className = 'text-[11px] font-bold text-red-600';
+                return { valid: true, val, isHypo: true, isHyper: false };
+            } else if (val > 10.0) {
+                badge.textContent = L('Гипергликемия');
+                badge.className = 'text-[11px] font-bold text-amber-600';
+                return { valid: true, val, isHypo: false, isHyper: true };
+            } else {
+                badge.textContent = L('Норма');
+                badge.className = 'text-[11px] font-semibold text-emerald-600';
+                return { valid: true, val, isHypo: false, isHyper: false };
+            }
+        }
+
+        function checkSpo2(spo2Str) {
+            const badge = document.getElementById('spo2-badge');
+            const num = parseInt(spo2Str, 10);
+            if (isNaN(num) || num <= 0) {
+                badge.textContent = '';
+                return { valid: false, val: null, isHypoxia: false, isLow: false };
+            }
+            if (num < 90) {
+                badge.textContent = L('Гипоксемия!');
+                badge.className = 'text-[11px] font-bold text-red-600';
+                return { valid: true, val: num, isHypoxia: true, isLow: true };
+            } else if (num < 94) {
+                badge.textContent = L('Снижена (<94%)');
+                badge.className = 'text-[11px] font-bold text-amber-600';
+                return { valid: true, val: num, isHypoxia: false, isLow: true };
+            } else {
+                badge.textContent = L('Норма');
+                badge.className = 'text-[11px] font-semibold text-emerald-600';
+                return { valid: true, val: num, isHypoxia: false, isLow: false };
+            }
+        }
+
+        function checkRespiratoryRate(rrStr) {
+            const badge = document.getElementById('rr-badge');
+            const num = parseInt(rrStr, 10);
+            if (isNaN(num) || num <= 0) {
+                badge.textContent = '';
+                return { valid: false, val: null, isAbnormal: false };
+            }
+            if (num > 22 || num < 10) {
+                badge.textContent = L('Нарушено!');
+                badge.className = 'text-[11px] font-bold text-red-600';
+                return { valid: true, val: num, isAbnormal: true };
+            } else {
+                badge.textContent = L('Норма');
+                badge.className = 'text-[11px] font-semibold text-emerald-600';
+                return { valid: true, val: num, isAbnormal: false };
+            }
+        }
+
+        function checkTemperature(tempStr) {
+            const badge = document.getElementById('temp-badge');
+            const val = parseFloat(tempStr.replace(',', '.'));
+            if (isNaN(val) || val <= 0) {
+                badge.textContent = '';
+                return { valid: false, val: null, isFever: false, isHypo: false };
+            }
+            if (val >= 37.5) {
+                badge.textContent = L('Лихорадка');
+                badge.className = 'text-[11px] font-bold text-amber-600';
+                return { valid: true, val, isFever: true, isHypo: false };
+            } else if (val < 35.5) {
+                badge.textContent = L('Гипотермия');
+                badge.className = 'text-[11px] font-bold text-red-600';
+                return { valid: true, val, isFever: false, isHypo: true };
+            } else {
+                badge.textContent = L('Норма');
+                badge.className = 'text-[11px] font-semibold text-emerald-600';
+                return { valid: true, val, isFever: false, isHypo: false };
+            }
+        }
+
+        // ═══════════════════════════════════════════════════════════
+        // БЛОК 2: ДВУСТОРОННЯЯ СИНХРОНИЗАЦИЯ СОЗНАНИЯ И ШКГ (GCS)
+        // ═══════════════════════════════════════════════════════════
+        function getGcsTotal() {
+            return state.gcs.e + state.gcs.v + state.gcs.m;
+        }
+
+        function mapGcsSumToConsciousness(sum) {
+            if (sum === 15) return OPTIONS.consciousness[0].label;
+            if (sum >= 13) return OPTIONS.consciousness[1].label;
+            if (sum >= 11) return OPTIONS.consciousness[2].label;
+            if (sum >= 9) return OPTIONS.consciousness[3].label;
+            if (sum >= 7) return OPTIONS.consciousness[4].label;
+            if (sum >= 5) return OPTIONS.consciousness[5].label;
+            return OPTIONS.consciousness[6].label;
+        }
+
+        function renderConsciousnessAndGcs() {
+            const consContainer = document.getElementById('group-consciousness');
+            consContainer.innerHTML = '';
+
+            OPTIONS.consciousness.forEach((opt, idx) => {
+                const isSelected = state.consciousness === opt.label;
+                const isWarning = idx !== 0;
+                const isCritical = idx >= 3; // сопор и кома I-III
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = getChipClasses(isSelected, isWarning, isCritical);
+                btn.innerHTML = `${isSelected ? checkIconSvg() : ''}<span>${L(opt.label)}</span>`;
+                btn.onclick = () => {
+                    state.consciousness = opt.label;
+                    state.gcs = { e: opt.e, v: opt.v, m: opt.m };
+                    renderConsciousnessAndGcs();
+                    updateAll();
+                };
+                consContainer.appendChild(btn);
+            });
+
+            // Чип модификатора «психомоторное возбуждение»
+            const agContainer = document.getElementById('group-agitation');
+            agContainer.innerHTML = '';
+            const agBtn = document.createElement('button');
+            agBtn.type = 'button';
+            agBtn.className = getChipClasses(state.agitation, true, false);
+            agBtn.innerHTML = `${state.agitation ? checkIconSvg() : ''}<span>${L('психомоторное возбуждение')}</span>`;
+            agBtn.onclick = () => {
+                state.agitation = !state.agitation;
+                renderConsciousnessAndGcs();
+                updateAll();
+            };
+            agContainer.appendChild(agBtn);
+
+            // Отрисовка E, V, M
+            [
+                { key: 'e', containerId: 'group-gcsE', items: OPTIONS.gcsE },
+                { key: 'v', containerId: 'group-gcsV', items: OPTIONS.gcsV },
+                { key: 'm', containerId: 'group-gcsM', items: OPTIONS.gcsM }
+            ].forEach(({ key, containerId, items }) => {
+                const box = document.getElementById(containerId);
+                box.innerHTML = '';
+                items.forEach((item, idx) => {
+                    const isSelected = state.gcs[key] === item.score;
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = getChipClasses(isSelected, idx !== 0, item.score <= 2);
+                    btn.innerHTML = `${isSelected ? checkIconSvg() : ''}<span>${L(item.label)}</span>`;
+                    btn.onclick = () => {
+                        state.gcs[key] = item.score;
+                        state.consciousness = mapGcsSumToConsciousness(getGcsTotal());
+                        renderConsciousnessAndGcs();
+                        updateAll();
+                    };
+                    box.appendChild(btn);
+                });
+            });
+
+            const sum = getGcsTotal();
+            const badge = document.getElementById('gcs-total-badge');
+            badge.textContent = K(
+                `ШКГ: ${sum} баллов (E${state.gcs.e} V${state.gcs.v} M${state.gcs.m})`,
+                `ГКШ: ${sum} балл (E${state.gcs.e} V${state.gcs.v} M${state.gcs.m})`
+            );
+            if (sum === 15) {
+                badge.className = 'text-xs font-bold px-2.5 py-1 rounded-lg bg-medical-100 text-medical-800 border border-medical-600/30 shrink-0';
+            } else if (sum >= 9) {
+                badge.className = 'text-xs font-bold px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 border border-amber-400 shrink-0';
+            } else {
+                badge.className = 'text-xs font-bold px-2.5 py-1 rounded-lg bg-red-100 text-red-900 border border-red-400 shrink-0';
+            }
+        }
+
+        // ═══════════════════════════════════════════════════════════
+        // БЛОК 4: ДВИГАТЕЛЬНАЯ СФЕРА (УТОЧНЕНИЕ MRC / АКЦЕНТ / БАРРЕ)
+        // ═══════════════════════════════════════════════════════════
+        function renderMotorDetails() {
+            const box = document.getElementById('motor-details-container');
+            const hasMotorDeficit = state.motor !== OPTIONS.motor[0];
+            if (!hasMotorDeficit) {
+                box.classList.add('hidden');
+                state.motorMrc = '';
+                state.motorAccent = '';
+                state.barrePositive = false;
+                return;
+            }
+            box.classList.remove('hidden');
+
+            if (state.motor.includes('гемиплегия') && !state.motorMrc) {
+                state.motorMrc = OPTIONS.motorMrc[3];
+            }
+
+            const mrcContainer = document.getElementById('group-motorMrc');
+            mrcContainer.innerHTML = '';
+            OPTIONS.motorMrc.forEach(item => {
+                const isSelected = state.motorMrc === item;
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = getChipClasses(isSelected, true, item.startsWith('0') || item.startsWith('1–2'));
+                btn.innerHTML = `${isSelected ? checkIconSvg() : ''}<span>${L(item)}</span>`;
+                btn.onclick = () => {
+                    state.motorMrc = isSelected ? '' : item;
+                    renderMotorDetails();
+                    updateAll();
+                };
+                mrcContainer.appendChild(btn);
+            });
+
+            const accContainer = document.getElementById('group-motorAccent');
+            accContainer.innerHTML = '';
+            OPTIONS.motorAccent.forEach(item => {
+                const isSelected = state.motorAccent === item;
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = getChipClasses(isSelected, true, false);
+                btn.innerHTML = `${isSelected ? checkIconSvg() : ''}<span>${L(item)}</span>`;
+                btn.onclick = () => {
+                    state.motorAccent = isSelected ? '' : item;
+                    renderMotorDetails();
+                    updateAll();
+                };
+                accContainer.appendChild(btn);
+            });
+
+            const barreBtn = document.createElement('button');
+            barreBtn.type = 'button';
+            barreBtn.className = getChipClasses(state.barrePositive, true, false);
+            barreBtn.innerHTML = `${state.barrePositive ? checkIconSvg() : ''}<span>${L('проба Барре положительная')}</span>`;
+            barreBtn.onclick = () => {
+                state.barrePositive = !state.barrePositive;
+                renderMotorDetails();
+                updateAll();
+            };
+            accContainer.appendChild(barreBtn);
+        }
+
+        // ═══════════════════════════════════════════════════════════
+        // БЛОК 5: АВТОСИНХРОНИЗАЦИЯ BE-FAST И ШКАЛЫ LAMS (0–5)
+        // ═══════════════════════════════════════════════════════════
+        function computeAutoBefast() {
+            const onsetVal = document.getElementById('onsetTime').value;
+            return {
+                B: state.coordination[0] !== OPTIONS.coordination[0] || state.cerebral.includes("системное головокружение"),
+                E: state.cranialEyes.some(x => x !== OPTIONS.cranialEyes[0] && (x.includes('взора') || x.includes('поворот головы и глаз') || x.includes('диплопия') || x.includes('гемианопсия'))),
+                F: state.cranialFace !== OPTIONS.cranialFace[0],
+                A: (state.motor !== OPTIONS.motor[0] && state.motor !== "монопарез нижней конечности") || state.barrePositive,
+                S: state.cortical[0] !== OPTIONS.cortical[0] || state.cranialBulbar.includes("дисфония / гнусавость голоса"),
+                T: state.onsetType !== OPTIONS.onsetType[3] && Boolean(onsetVal)
+            };
+        }
+
+        function computeAutoLams() {
+            const autoFace = state.cranialFace !== OPTIONS.cranialFace[0] ? 1 : 0;
+            let autoArm = 0;
+            if ((state.motor !== OPTIONS.motor[0] && state.motor !== "монопарез нижней конечности") || state.barrePositive) {
+                if (state.motor.includes('гемиплегия') || state.motorMrc === "0 баллов (плегия)" || state.motorMrc === "1–2 балла (глубокий парез)") {
+                    autoArm = 2;
+                } else {
+                    autoArm = 1;
+                }
+            }
+            return { autoFace, autoArm };
+        }
+
+        function renderBefastAndLams() {
+            const autoB = computeAutoBefast();
+            const befastContainer = document.getElementById('group-befast');
+            befastContainer.innerHTML = '';
+
+            const effectiveB = {};
+            OPTIONS.befastItems.forEach(item => {
+                const isAuto = !!autoB[item.id];
+                const isManual = !!state.befastManual[item.id];
+                const active = isAuto || isManual;
+                effectiveB[item.id] = active;
+
+                const isTimeItem = item.id === 'T';
+                if (isAuto) {
+                    const span = document.createElement('span');
+                    span.className = getChipClasses(true, !isTimeItem, false) + ' !cursor-default';
+                    span.innerHTML = `${checkIconSvg()}<span>${L(item.label)} <span class="text-[10px] opacity-70">· ${L('из осмотра')}</span></span>`;
+                    befastContainer.appendChild(span);
+                } else {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = getChipClasses(active, !isTimeItem, false);
+                    btn.innerHTML = `${active ? checkIconSvg() : ''}<span>${L(item.label)}</span>`;
+                    btn.onclick = () => {
+                        state.befastManual[item.id] = !isManual;
+                        renderBefastAndLams();
+                        updateAll();
+                    };
+                    befastContainer.appendChild(btn);
+                }
+            });
+
+            const befastPositive = ['B', 'E', 'F', 'A', 'S'].some(k => effectiveB[k]);
+            const bBadge = document.getElementById('befast-badge');
+            if (befastPositive) {
+                bBadge.textContent = L('BE-FAST ПОЛОЖИТЕЛЬНЫЙ');
+                bBadge.className = 'text-[11px] font-bold uppercase px-2.5 py-0.5 rounded-full bg-red-600 text-white';
+            } else {
+                bBadge.textContent = L('BE-FAST ОТРИЦАТЕЛЬНЫЙ');
+                bBadge.className = 'text-[11px] font-bold uppercase px-2.5 py-0.5 rounded-full bg-emerald-600 text-white';
+            }
+
+            // LAMS
+            const { autoFace, autoArm } = computeAutoLams();
+            const faceScore = state.lamsFaceManual !== null ? state.lamsFaceManual : autoFace;
+            const armScore = state.lamsArmManual !== null ? state.lamsArmManual : autoArm;
+            const gripScore = state.lamsGrip;
+            const lamsTotal = faceScore + armScore + gripScore;
+
+            const lamsFaceBox = document.getElementById('group-lamsFace');
+            lamsFaceBox.innerHTML = '';
+            OPTIONS.lamsFace.forEach(opt => {
+                const isSel = faceScore === opt.score;
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = getChipClasses(isSel, opt.score > 0, false);
+                const autoTag = (isSel && state.lamsFaceManual === null && autoFace > 0) ? ` <span class="text-[10px] opacity-70">· ${L('из осмотра')}</span>` : '';
+                btn.innerHTML = `${isSel ? checkIconSvg() : ''}<span>${L(opt.label)}${autoTag}</span>`;
+                btn.onclick = () => {
+                    state.lamsFaceManual = (opt.score === autoFace) ? null : opt.score;
+                    renderBefastAndLams();
+                    updateAll();
+                };
+                lamsFaceBox.appendChild(btn);
+            });
+
+            const lamsArmBox = document.getElementById('group-lamsArm');
+            lamsArmBox.innerHTML = '';
+            OPTIONS.lamsArm.forEach(opt => {
+                const isSel = armScore === opt.score;
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = getChipClasses(isSel, opt.score > 0, opt.score === 2);
+                const autoTag = (isSel && state.lamsArmManual === null && autoArm > 0) ? ` <span class="text-[10px] opacity-70">· ${L('из осмотра')}</span>` : '';
+                btn.innerHTML = `${isSel ? checkIconSvg() : ''}<span>${L(opt.label)}${autoTag}</span>`;
+                btn.onclick = () => {
+                    state.lamsArmManual = (opt.score === autoArm) ? null : opt.score;
+                    renderBefastAndLams();
+                    updateAll();
+                };
+                lamsArmBox.appendChild(btn);
+            });
+
+            const lamsGripBox = document.getElementById('group-lamsGrip');
+            lamsGripBox.innerHTML = '';
+            OPTIONS.lamsGrip.forEach(opt => {
+                const isSel = gripScore === opt.score;
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = getChipClasses(isSel, opt.score > 0, opt.score === 2);
+                btn.innerHTML = `${isSel ? checkIconSvg() : ''}<span>${L(opt.label)}</span>`;
+                btn.onclick = () => {
+                    state.lamsGrip = opt.score;
+                    renderBefastAndLams();
+                    updateAll();
+                };
+                lamsGripBox.appendChild(btn);
+            });
+
+            const lamsBadge = document.getElementById('lams-badge');
+            lamsBadge.textContent = K(`LAMS: ${lamsTotal} / 5 баллов`, `LAMS: ${lamsTotal} / 5 балл`);
+            const lvoAlert = document.getElementById('lams-lvo-alert');
+            if (lamsTotal >= 4) {
+                lamsBadge.className = 'text-xs font-bold px-2.5 py-1 rounded-lg bg-red-100 text-red-900 border border-red-400 shrink-0';
+                lvoAlert.classList.remove('hidden');
+                lvoAlert.textContent = K(
+                    `⚠️ LAMS = ${lamsTotal} баллов (≥ 4): высокая вероятность окклюзии крупного церебрального сосуда (LVO)! Показана приоритетная транспортировка в инсультный центр с возможностью механической тромбоэкстракции (РСЦ).`,
+                    `⚠️ LAMS = ${lamsTotal} балл (≥ 4): ірі церебралдық тамыр окклюзиясының (LVO) жоғары ықтималдығы! Механикалық тромбоэкстракция мүмкіндігі бар инсульт орталығына (АИО) басым тасымалдау көрсетілген.`
+                );
+            } else {
+                lamsBadge.className = 'text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-200 text-slate-800 shrink-0';
+                lvoAlert.classList.add('hidden');
+            }
+
+            return { effectiveB, befastPositive, faceScore, armScore, gripScore, lamsTotal };
+        }
+
+        function renderAllChips() {
+            renderSingleChoice('group-onsetType', 'onsetType', OPTIONS.onsetType, false, false, handleOnsetTypeChange);
+            renderSingleChoice('group-pulseRhythm', 'pulseRhythm', OPTIONS.pulseRhythm, true, false);
+            renderMultiWithNormal('group-abcde', 'abcde', OPTIONS.abcde, true);
+            renderConsciousnessAndGcs();
+            renderMultiWithNormal('group-cerebral', 'cerebral', OPTIONS.cerebral, false);
+            renderMultiWithNormal('group-meningeal', 'meningeal', OPTIONS.meningeal, true, () => {
+                const box = document.getElementById('neck-stiffness-container');
+                if (state.meningeal.includes("ригидность затылочных мышц")) {
+                    box.classList.remove('hidden');
+                } else {
+                    box.classList.add('hidden');
+                }
+            });
+
+            renderMultiWithNormal('group-cranialEyes', 'cranialEyes', OPTIONS.cranialEyes, false);
+            renderSingleChoice('group-cranialFace', 'cranialFace', OPTIONS.cranialFace, true, false);
+            renderMultiWithNormal('group-cranialBulbar', 'cranialBulbar', OPTIONS.cranialBulbar, false);
+            renderMultiWithNormal('group-cortical', 'cortical', OPTIONS.cortical, false);
+            renderSingleChoice('group-motor', 'motor', OPTIONS.motor, true, false, () => {
+                state.motorMrc = '';
+                state.motorAccent = '';
+                state.barrePositive = false;
+                renderMotorDetails();
+            });
+            renderMotorDetails();
+            renderSingleChoice('group-tone', 'tone', OPTIONS.tone, true, false);
+            renderSingleChoice('group-reflexes', 'reflexes', OPTIONS.reflexes, true, false);
+            renderMultiWithNormal('group-pathological', 'pathological', OPTIONS.pathological, false);
+            renderSingleChoice('group-sensory', 'sensory', OPTIONS.sensory, true, false);
+            renderMultiWithNormal('group-coordination', 'coordination', OPTIONS.coordination, false);
+
+            renderBefastAndLams();
+            renderMultiWithNormal('group-tltFactors', 'tltFactors', OPTIONS.tltFactors, true);
+        }
+
+        // ═══════════════════════════════════════════════════════════
+        // СВЕТОФОР ТЯЖЕСТИ И МАРШРУТИЗАЦИИ ПРИ ОНМК
+        // ═══════════════════════════════════════════════════════════
+        function evaluateTrafficLight(ctx) {
+            const redReasons = [];
+            const yellowReasons = [];
+
+            const hasAbcdeThreat = state.abcde[0] !== OPTIONS.abcde[0];
+            if (hasAbcdeThreat) {
+                redReasons.push(`${K('Угрозы ABCDE', 'ABCDE қауіптері')}: ${LJ(state.abcde)}`);
+            }
+
+            const gcsTotal = getGcsTotal();
+            if (gcsTotal < 15 || state.consciousness !== OPTIONS.consciousness[0].label) {
+                redReasons.push(`${K('Угнетение сознания', 'Естің тежелуі')}: ${L(state.consciousness)} (${K('ШКГ', 'ГКШ')} ${gcsTotal})`);
+            }
+
+            if (state.cerebral.includes("внезапная «громоподобная» головная боль (подозрение на САК)")) {
+                redReasons.push(L("внезапная «громоподобная» головная боль (подозрение на САК)"));
+            }
+            if (state.meningeal[0] !== OPTIONS.meningeal[0]) {
+                redReasons.push(`${K('Менингеальный синдром', 'Менингеальды синдром')}: ${LJ(state.meningeal)}`);
+            }
+
+            // Проверка очаговой симптоматики
+            const focalList = [];
+            if (state.cranialEyes[0] !== OPTIONS.cranialEyes[0]) focalList.push(LJ(state.cranialEyes));
+            if (state.cranialFace !== OPTIONS.cranialFace[0]) focalList.push(L(state.cranialFace));
+            if (state.cranialBulbar[0] !== OPTIONS.cranialBulbar[0]) focalList.push(LJ(state.cranialBulbar));
+            if (state.cortical[0] !== OPTIONS.cortical[0]) focalList.push(LJ(state.cortical));
+            if (state.motor !== OPTIONS.motor[0]) {
+                let m = L(state.motor);
+                if (state.motorMrc) m += ` (${L(state.motorMrc)})`;
+                focalList.push(m);
+            }
+            if (state.sensory !== OPTIONS.sensory[0] && state.sensory !== OPTIONS.sensory[3]) focalList.push(L(state.sensory));
+            const coordAbnormal = state.coordination.filter(x => x !== OPTIONS.coordination[0] && x !== OPTIONS.coordination[4]);
+            if (coordAbnormal.length > 0) focalList.push(LJ(coordAbnormal));
+            if (state.pathological[0] !== OPTIONS.pathological[0]) focalList.push(LJ(state.pathological));
+
+            if (focalList.length > 0) {
+                redReasons.push(`${K('Очаговый неврологический дефицит', 'Ошақтық неврологиялық тапшылық')}: ${focalList.join('; ')}`);
+            }
+
+            if (ctx.scales.befastPositive) {
+                const posLetters = ['B', 'E', 'F', 'A', 'S'].filter(k => ctx.scales.effectiveB[k]).join('-');
+                redReasons.push(`${K('Положительный скрининг BE-FAST', 'Оң BE-FAST скринингі')} (${posLetters})`);
+            }
+
+            if (ctx.scales.lamsTotal >= 4) {
+                redReasons.push(K(
+                    `LAMS = ${ctx.scales.lamsTotal}/5 баллов (≥ 4) — высокий риск окклюзии крупного сосуда (LVO)`,
+                    `LAMS = ${ctx.scales.lamsTotal}/5 балл (≥ 4) — ірі тамыр окклюзиясының (LVO) жоғары қаупі`
+                ));
+            }
+
+            if (ctx.bp.isCritical) {
+                redReasons.push(K(
+                    `Критическое нарушение АД (${ctx.bp.sbp}/${ctx.bp.dbp} мм рт. ст.)`,
+                    `АҚ сыни бұзылуы (${ctx.bp.sbp}/${ctx.bp.dbp} мм с.б.)`
+                ));
+            }
+            if (ctx.spo2.isHypoxia) {
+                redReasons.push(K(`Критическая гипоксемия (SpO₂ ${ctx.spo2.val}% < 90%)`, `Сыни гипоксемия (SpO₂ ${ctx.spo2.val}% < 90%)`));
+            }
+
+            // Желтые критерии
+            const cerebralNonSak = state.cerebral.filter(x => x !== OPTIONS.cerebral[0] && !x.includes('громоподобная'));
+            if (cerebralNonSak.length > 0) {
+                yellowReasons.push(`${K('Общемозговая симптоматика', 'Жалпы милық симптоматика')}: ${LJ(cerebralNonSak)}`);
+            }
+            if (ctx.win.status === 'OUTSIDE_24' || ctx.win.status === 'UNKNOWN') {
+                yellowReasons.push(K(
+                    `Время начала симптомов: ${ctx.win.windowLabelRu}`,
+                    `Симптомдардың басталу уақыты: ${ctx.win.windowLabelKz}`
+                ));
+            }
+            if (ctx.bp.isTltOver && !ctx.bp.isCritical) {
+                yellowReasons.push(K(
+                    `АД ${ctx.bp.sbp}/${ctx.bp.dbp} мм рт. ст. (выше порога ТЛТ 185/110)`,
+                    `АҚ ${ctx.bp.sbp}/${ctx.bp.dbp} мм с.б. (ТЛТ шегінен 185/110 жоғары)`
+                ));
+            }
+            if (ctx.glu.isHypo) {
+                yellowReasons.push(K(
+                    `Гипогликемия (${ctx.glu.val} ммоль/л < 3.3) — исключить гипогликемическую маску ОНМК`,
+                    `Гипогликемия (${ctx.glu.val} ммоль/л < 3.3) — ЖМҚБ-ның гипогликемиялық бетпердесін жоққа шығару`
+                ));
+            } else if (ctx.glu.isHyper) {
+                yellowReasons.push(K(`Гипергликемия (${ctx.glu.val} ммоль/л > 10.0)`, `Гипергликемия (${ctx.glu.val} ммоль/л > 10.0)`));
+            }
+            if (ctx.spo2.isLow && !ctx.spo2.isHypoxia) {
+                yellowReasons.push(K(`Снижение сатурации (SpO₂ ${ctx.spo2.val}% < 94%)`, `Сатурацияның төмендеуі (SpO₂ ${ctx.spo2.val}% < 94%)`));
+            }
+            if (ctx.rr.isAbnormal) {
+                yellowReasons.push(K(`Нарушение частоты дыхания (ЧД ${ctx.rr.val} в мин)`, `Тыныс жиілігінің бұзылуы (ТАЖ ${ctx.rr.val} мин ішінде)`));
+            }
+            if (ctx.temp.isFever || ctx.temp.isHypo) {
+                yellowReasons.push(K(`Нарушение терморегуляции (${ctx.temp.val} °C)`, `Терморегуляцияның бұзылуы (${ctx.temp.val} °C)`));
+            }
+            if (state.pulseRhythm !== OPTIONS.pulseRhythm[0]) {
+                yellowReasons.push(L(state.pulseRhythm));
+            }
+
+            // Обновление визуального светофора
+            const card = document.getElementById('traffic-light-card');
+            const badge = document.getElementById('tl-badge');
+            const title = document.getElementById('tl-title');
+            const reasonsBox = document.getElementById('tl-reasons');
+            const lRed = document.getElementById('light-red');
+            const lYellow = document.getElementById('light-yellow');
+            const lGreen = document.getElementById('light-green');
+
+            lRed.className = "w-4 h-4 rounded-full bg-red-950 transition-all duration-300";
+            lYellow.className = "w-4 h-4 rounded-full bg-amber-950 transition-all duration-300";
+            lGreen.className = "w-4 h-4 rounded-full bg-emerald-950 transition-all duration-300";
+
+            if (redReasons.length > 0) {
+                lRed.className = "w-4 h-4 rounded-full bg-red-500 shadow-[0_0_12px_#ef4444] transition-all duration-300";
+                card.className = "rounded-2xl p-5 border-2 shadow-sm transition-colors duration-300 bg-red-50 border-red-500";
+                badge.className = "inline-block text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-red-600 text-white mb-1";
+                badge.textContent = L("КРАСНЫЙ УРОВЕНЬ — ЭКСТРЕННАЯ ГОСПИТАЛИЗАЦИЯ В ИНСУЛЬТНЫЙ ЦЕНТР (ПРИОРИТЕТ 1)");
+                title.className = "text-base sm:text-lg font-extrabold text-red-950";
+                title.textContent = L("Показана экстренная транспортировка в инсультный центр с предварительным оповещением!");
+                reasonsBox.innerHTML = redReasons.map(r => `<div class="font-medium text-red-900">• ${r}</div>`).join('');
+                return 'RED';
+            } else if (yellowReasons.length > 0) {
+                lYellow.className = "w-4 h-4 rounded-full bg-amber-400 shadow-[0_0_12px_#fbbf24] transition-all duration-300";
+                card.className = "rounded-2xl p-5 border-2 shadow-sm transition-colors duration-300 bg-amber-50 border-amber-400";
+                badge.className = "inline-block text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-amber-500 text-amber-950 mb-1";
+                badge.textContent = L("ЖЕЛТЫЙ УРОВЕНЬ — СРОЧНАЯ ГОСПИТАЛИЗАЦИЯ ДЛЯ НЕЙРОВИЗУАЛИЗАЦИИ (КТ/МРТ)");
+                title.className = "text-base sm:text-lg font-extrabold text-amber-950";
+                title.textContent = L("Требуется осмотр невролога и нейровизуализация в условиях стационара");
+                reasonsBox.innerHTML = yellowReasons.map(r => `<div class="font-medium text-amber-900">• ${r}</div>`).join('');
+                return 'YELLOW';
+            } else {
+                lGreen.className = "w-4 h-4 rounded-full bg-emerald-400 shadow-[0_0_10px_#34d399] transition-all duration-300";
+                card.className = "rounded-2xl p-5 border-2 shadow-sm transition-colors duration-300 bg-emerald-50 border-emerald-500";
+                badge.className = "inline-block text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-600 text-white mb-1";
+                badge.textContent = L("ЗЕЛЕНЫЙ УРОВЕНЬ — ОСТРОЙ ОЧАГОВОЙ СИМПТОМАТИКИ НЕ ВЫЯВЛЕНО");
+                title.className = "text-base sm:text-lg font-extrabold text-emerald-950";
+                title.textContent = L("Признаков острого очагового дефицита и витальных угроз не выявлено");
+                reasonsBox.innerHTML = `<div class="text-emerald-900">• ${K('Витальные показатели стабильны, острый очаговый неврологический дефицит не определяется.', 'Өмірлік көрсеткіштер тұрақты, жедел ошақтық неврологиялық тапшылық анықталмайды.')}</div>`;
+                return 'GREEN';
+            }
+        }
+
+        // ═══════════════════════════════════════════════════════════
+        // ФОРМИРОВАНИЕ МОНОЛИТНОГО СТАТУСА И ТАКТИКИ / SBAR
+        // ═══════════════════════════════════════════════════════════
+        function formatRuDateTime(dtVal) {
+            if (!dtVal) return '';
+            const parts = dtVal.split('T');
+            if (parts.length !== 2) return dtVal;
+            const d = parts[0].split('-');
+            if (d.length !== 3) return dtVal;
+            return `${d[2]}.${d[1]}.${d[0]} ${parts[1]}`;
+        }
+
+        function buildMonolithicStatus(ctx) {
+            const onsetVal = document.getElementById('onsetTime').value;
+            const mrsVal = document.getElementById('mrs').value;
+            const bpRaw = document.getElementById('bp').value.trim() || '____/____';
+            const gluRaw = document.getElementById('glucose').value.trim() || '____';
+            const spo2Raw = document.getElementById('spo2').value.trim() || '____';
+            const hrRaw = document.getElementById('hr').value.trim() || '____';
+            const pulseRaw = document.getElementById('pulse').value.trim() || '____';
+            const rrRaw = document.getElementById('rr').value.trim() || '____';
+            const tempRaw = document.getElementById('temp').value.trim() || '____';
+
+            // 1. Время индекса
+            let timeStr = '';
+            if (state.onsetType === OPTIONS.onsetType[3]) {
+                timeStr = K(
+                    `Индекс события (LKW): время начала симптомов неизвестно (> 24 ч / не установлено); ${ctx.win.windowLabelRu}.`,
+                    `Оқиға индексі (LKW): симптомдардың басталу уақыты белгісіз (> 24 сағ / анықталмаған); ${ctx.win.windowLabelKz}.`
+                );
+            } else if (onsetVal) {
+                timeStr = K(
+                    `Индекс события: ${L(state.onsetType)} — ${formatRuDateTime(onsetVal)} (давность ${ctx.win.elapsedStr}; ${ctx.win.windowLabelRu}).`,
+                    `Оқиға индексі: ${L(state.onsetType)} — ${formatRuDateTime(onsetVal)} (өткен уақыт ${ctx.win.elapsedStr}; ${ctx.win.windowLabelKz}).`
+                );
+            } else {
+                timeStr = K(
+                    `Индекс события: ${L(state.onsetType)} (дата и время не уточнены).`,
+                    `Оқиға индексі: ${L(state.onsetType)} (күні мен уақыты нақтыланбаған).`
+                );
+            }
+
+            // 2. Витальные показатели и mRS
+            const vitalsStr = K(
+                `Преморбидный статус: mRS ${mrsVal} б. Витальные показатели: АД ${bpRaw} мм рт. ст., ЧСС ${hrRaw} уд/мин, пульс ${pulseRaw} уд/мин (${L(state.pulseRhythm)}), ЧД ${rrRaw} в мин, SpO₂ ${spo2Raw}%, температура тела ${tempRaw} °C, глюкоза крови ${gluRaw} ммоль/л.`,
+                `Преморбидтік статус: mRS ${mrsVal} б. Өмірлік көрсеткіштер: АҚ ${bpRaw} мм с.б., ЖСЖ ${hrRaw} рет/мин, пульс ${pulseRaw} рет/мин (${L(state.pulseRhythm)}), ТАЖ ${rrRaw} мин ішінде, SpO₂ ${spo2Raw}%, дене қызуы ${tempRaw} °C, қан глюкозасы ${gluRaw} ммоль/л.`
+            );
+
+            // 3. ABCDE и сознание / ШКГ
+            const gcsTotal = getGcsTotal();
+            const agitationText = state.agitation ? K(', отмечается психомоторное возбуждение', ', психомоторлық қозу байқалады') : '';
+            const abcdeStr = K(
+                `Оценка по ABCDE: ${LJ(state.abcde)}. Уровень сознания: ${L(state.consciousness)} — ШКГ ${gcsTotal} баллов (E${state.gcs.e} V${state.gcs.v} M${state.gcs.m})${agitationText}.`,
+                `ABCDE бойынша бағалау: ${LJ(state.abcde)}. Ес деңгейі: ${L(state.consciousness)} — ГКШ ${gcsTotal} балл (E${state.gcs.e} V${state.gcs.v} M${state.gcs.m})${agitationText}.`
+            );
+
+            // 4. Общемозговая и менингеальная симптоматика
+            const neckDetails = document.getElementById('neckStiffnessDetails').value.trim();
+            const meningealMapped = state.meningeal.map(m => {
+                if (m === "ригидность затылочных мышц" && neckDetails) {
+                    return `${L(m)} (${neckDetails})`;
+                }
+                return L(m);
+            });
+            const cerebralStr = K(
+                `Общемозговая симптоматика: ${LJ(state.cerebral)}. Менингеальные знаки: ${meningealMapped.join(', ')}.`,
+                `Жалпы милық симптоматика: ${LJ(state.cerebral)}. Менингеальды белгілер: ${meningealMapped.join(', ')}.`
+            );
+
+            // 5. Детализированный неврологический статус
+            let motorFull = L(state.motor);
+            if (state.motor !== OPTIONS.motor[0]) {
+                const extras = [];
+                if (state.motorMrc) extras.push(L(state.motorMrc));
+                if (state.motorAccent) extras.push(L(state.motorAccent));
+                if (state.barrePositive) extras.push(L('проба Барре положительная'));
+                if (extras.length > 0) motorFull += ` (${extras.join(', ')})`;
+            }
+
+            const neuroStr = K(
+                `Неврологический статус (Status localis): ЧМН (II, III, IV, VI) — ${LJ(state.cranialEyes)}; лицо (VII) — ${L(state.cranialFace)}; бульбарная группа и язык (IX, X, XII) — ${LJ(state.cranialBulbar)}. Высшие корковые функции: ${LJ(state.cortical)}. Двигательная сфера: ${motorFull}; ${L(state.tone)}; ${L(state.reflexes)}; патологические стопные знаки: ${LJ(state.pathological)}. Чувствительность: ${L(state.sensory)}. Координаторная сфера: ${LJ(state.coordination)}.`,
+                `Неврологиялық статус (Status localis): БМЖ (II, III, IV, VI) — ${LJ(state.cranialEyes)}; беті (VII) — ${L(state.cranialFace)}; бульбарлық топ және тіл (IX, X, XII) — ${LJ(state.cranialBulbar)}. Жоғары қыртыстық функциялар: ${LJ(state.cortical)}. Қимыл-қозғалыс аясы: ${motorFull}; ${L(state.tone)}; ${L(state.reflexes)}; патологиялық табан белгілері: ${LJ(state.pathological)}. Сезімталдық: ${L(state.sensory)}. Координаторлық ая: ${LJ(state.coordination)}.`
+            );
+
+            // 6. Шкалы и анамнез перед реперфузией
+            const activeBefastLabels = OPTIONS.befastItems
+                .filter(i => ctx.scales.effectiveB[i.id])
+                .map(i => i.id);
+            const befastSummary = ctx.scales.befastPositive
+                ? K(`BE-FAST положительный (${activeBefastLabels.join(', ')})`, `BE-FAST оң (${activeBefastLabels.join(', ')})`)
+                : K(`BE-FAST отрицательный`, `BE-FAST теріс`);
+
+            const lvoNote = ctx.scales.lamsTotal >= 4
+                ? K(' — высокий риск окклюзии крупного сосуда (LVO)', ' — ірі тамыр окклюзиясының (LVO) жоғары қаупі')
+                : '';
+
+            const scalesStr = K(
+                `Шкалы и факторы реперфузии: ${befastSummary}; шкала LAMS — ${ctx.scales.lamsTotal}/5 баллов (лицо ${ctx.scales.faceScore}, рука ${ctx.scales.armScore}, кисть ${ctx.scales.gripScore})${lvoNote}. Анамнез перед реперфузией: ${LJ(state.tltFactors)}.`,
+                `Шкалалар және реперфузия факторлары: ${befastSummary}; LAMS шкаласы — ${ctx.scales.lamsTotal}/5 балл (бет ${ctx.scales.faceScore}, қол ${ctx.scales.armScore}, қол басы ${ctx.scales.gripScore})${lvoNote}. Реперфузия алдындағы анамнез: ${LJ(state.tltFactors)}.`
+            );
+
+            const header = K('ОБЪЕКТИВНЫЙ И НЕВРОЛОГИЧЕСКИЙ СТАТУС (ОНМК):', 'ОБЪЕКТИВТІ ЖӘНЕ НЕВРОЛОГИЯЛЫҚ СТАТУС (ЖМҚБ):');
+            document.getElementById('report-preview').textContent = `${header} ${timeStr} ${vitalsStr} ${abcdeStr} ${cerebralStr} ${neuroStr} ${scalesStr}`;
+        }
+
+        function buildTacticsAndSbar(ctx, severityLevel) {
+            const onsetVal = document.getElementById('onsetTime').value;
+            const mrsVal = document.getElementById('mrs').value;
+            const bpRaw = document.getElementById('bp').value.trim() || '—';
+            const gluRaw = document.getElementById('glucose').value.trim() || '—';
+            const spo2Raw = document.getElementById('spo2').value.trim() || '—';
+            const hrRaw = document.getElementById('hr').value.trim() || '—';
+            const gcsTotal = getGcsTotal();
+
+            const lines = [];
+
+            // Часть 1: Сжатый доклад SBAR для диспетчера и инсультного центра
+            lines.push(K(
+                '📡 ПРЕДВАРИТЕЛЬНОЕ ОПОВЕЩЕНИЕ ИНСУЛЬТНОГО ЦЕНТРА (ДОКЛАД SBAR):',
+                '📡 ИНСУЛЬТ ОРТАЛЫҒЫН АЛДЫН АЛА ХАБАРДАР ЕТУ (SBAR БАЯНДАМАСЫ):'
+            ));
+
+            const timeLine = state.onsetType === OPTIONS.onsetType[3]
+                ? K('время начала неизвестно (> 24 ч)', 'басталу уақыты белгісіз (> 24 сағ)')
+                : onsetVal
+                    ? `${formatRuDateTime(onsetVal)} (${ctx.win.elapsedStr} — ${K(ctx.win.windowLabelRu, ctx.win.windowLabelKz)})`
+                    : `${L(state.onsetType)} (${K('точное время уточняется', 'нақты уақыты нақтылануда')})`;
+
+            lines.push(K(`• Время индекса (LKW): ${timeLine}.`, `• Оқиға индексі (LKW): ${timeLine}.`));
+            lines.push(K(
+                `• Сознание / ШКГ: ${L(state.consciousness)} — ${gcsTotal} б. (E${state.gcs.e} V${state.gcs.v} M${state.gcs.m}); преморбидный mRS: ${mrsVal}.`,
+                `• Ес деңгейі / ГКШ: ${L(state.consciousness)} — ${gcsTotal} б. (E${state.gcs.e} V${state.gcs.v} M${state.gcs.m}); преморбидтік mRS: ${mrsVal}.`
+            ));
+
+            const posLetters = ['B', 'E', 'F', 'A', 'S'].filter(k => ctx.scales.effectiveB[k]);
+            const befastSbar = posLetters.length > 0 ? `BE-FAST (+) [${posLetters.join(', ')}]` : 'BE-FAST (-)';
+            const lvoSbar = ctx.scales.lamsTotal >= 4
+                ? K(' — ВЫСОКИЙ РИСК LVO (приоритет РСЦ / тромбоэкстракция)', ' — LVO ЖОҒАРЫ ҚАУПІ (АИО / тромбоэкстракция басымдығы)')
+                : '';
+            lines.push(K(
+                `• Шкалы: ${befastSbar} | LAMS: ${ctx.scales.lamsTotal}/5 б.${lvoSbar}.`,
+                `• Шкалалар: ${befastSbar} | LAMS: ${ctx.scales.lamsTotal}/5 б.${lvoSbar}.`
+            ));
+
+            // Ключевой дефицит для SBAR
+            const keyDeficits = [];
+            if (state.motor !== OPTIONS.motor[0]) {
+                let m = L(state.motor);
+                if (state.motorMrc) m += ` (${L(state.motorMrc)})`;
+                keyDeficits.push(m);
+            }
+            if (state.cortical[0] !== OPTIONS.cortical[0]) keyDeficits.push(LJ(state.cortical));
+            if (state.cranialFace !== OPTIONS.cranialFace[0]) keyDeficits.push(L(state.cranialFace));
+            if (state.cranialBulbar[0] !== OPTIONS.cranialBulbar[0]) keyDeficits.push(LJ(state.cranialBulbar));
+            if (state.cranialEyes[0] !== OPTIONS.cranialEyes[0]) keyDeficits.push(LJ(state.cranialEyes));
+            if (state.meningeal[0] !== OPTIONS.meningeal[0]) keyDeficits.push(LJ(state.meningeal));
+
+            lines.push(K(
+                `• Ключевой дефицит: ${keyDeficits.length > 0 ? keyDeficits.join('; ') : 'очаговый дефицит не выявлен'}.`,
+                `• Негізгі тапшылық: ${keyDeficits.length > 0 ? keyDeficits.join('; ') : 'ошақтық тапшылық анықталмады'}.`
+            ));
+
+            lines.push(K(
+                `• Витальные: АД ${bpRaw} мм рт. ст., ЧСС ${hrRaw} (${L(state.pulseRhythm)}), SpO₂ ${spo2Raw}%, глюкоза ${gluRaw} ммоль/л.`,
+                `• Өмірлік көрсеткіштер: АҚ ${bpRaw} мм с.б., ЖСЖ ${hrRaw} (${L(state.pulseRhythm)}), SpO₂ ${spo2Raw}%, глюкоза ${gluRaw} ммоль/л.`
+            ));
+
+            lines.push(K(
+                `• Факторы реперфузии: ${LJ(state.tltFactors)}.`,
+                `• Реперфузия факторлары: ${LJ(state.tltFactors)}.`
+            ));
+
+            // Часть 2: Догоспитальная тактика бригады СМП
+            lines.push(K(
+                '\n🚑 ДОГОСПИТАЛЬНАЯ ТАКТИКА БРИГАДЫ СМП:',
+                '\n🚑 ЖМЖ БРИГАДАСЫНЫҢ АУРУХАНАҒА ДЕЙІНГІ ТАКТИКАСЫ:'
+            ));
+
+            const hasDysphagiaOrComa = state.cranialBulbar.includes("дисфагия (поперхивание при глотании)") || gcsTotal <= 12 || state.abcde[0] !== OPTIONS.abcde[0];
+            if (hasDysphagiaOrComa) {
+                lines.push(K(
+                    '1. Дыхательные пути и укладка: устойчивое боковое положение (профилактика аспирации при дисфагии / угнетении сознания), санация ротоглотки, строгий запрет приёма жидкости, пищи и таблетированных препаратов per os.',
+                    '1. Тыныс жолдары және жатқызу: тұрақты бүйірлік қалып (дисфагия / ес тежелгенде аспирацияның алдын алу), ауыз-жұтқыншақты тазарту, сұйықтық, тамақ және таблеткаларды per os қабылдауға қатаң тыйым.'
+                ));
+            } else {
+                lines.push(K(
+                    '1. Позиционирование: приподнятый головной конец носилок на 30°, расстегнуть стесняющую одежду, не давать пить и принимать таблетки до скрининга глотания в стационаре.',
+                    '1. Орналастыру: зембілдің бас жағын 30°-қа көтеру, қысатын киімді шешу, стационарда жұтыну скринингінен өткенге дейін су ішуге және таблетка қабылдауға рұқсат бермеу.'
+                ));
+            }
+
+            if (ctx.spo2.isLow) {
+                lines.push(K(
+                    `2. Респираторная поддержка: SpO₂ ${ctx.spo2.val}% (< 94%) — показана ингаляция увлажнённого O₂ 2–4 л/мин до достижения целевого уровня SpO₂ ≥ 94%.`,
+                    `2. Респираторлық қолдау: SpO₂ ${ctx.spo2.val}% (< 94%) — мақсатты деңгейге SpO₂ ≥ 94% жеткенше ылғалдандырылған O₂ 2–4 л/мин ингаляциясы көрсетілген.`
+                ));
+            } else {
+                lines.push(K(
+                    '2. Оксигенотерапия: при SpO₂ ≥ 94% рутинная ингаляция кислорода не требуется; непрерывный пульсоксиметрический мониторинг.',
+                    '2. Оксигенотерапия: SpO₂ ≥ 94% болғанда жоспарлы оттегі ингаляциясы қажет емес; үздіксіз пульсоксиметриялық мониторинг.'
+                ));
+            }
+
+            if (ctx.bp.isHypo) {
+                lines.push(K(
+                    `3. Коррекция гипотензии: САД ${ctx.bp.sbp} мм рт. ст. (< 90) — инфузия 0.9% NaCl 250–500 мл в/в под контролем АД и аускультации лёгких.`,
+                    `3. Гипотензияны түзету: САҚ ${ctx.bp.sbp} мм с.б. (< 90) — АҚ және өкпе аускультациясы бақылауымен 0.9% NaCl 250–500 мл к/і инфузиясы.`
+                ));
+            } else if (ctx.bp.isCritical || ctx.bp.isTltOver) {
+                lines.push(K(
+                    `3. Контроль АД (${ctx.bp.sbp}/${ctx.bp.dbp} мм рт. ст.): при АД > 185/110 у кандидата на ТЛТ или ≥ 220/120 — плавное управляемое снижение в/в (урапидил / эналаприлат) не более чем на 15% от исходного. Исключить сублингвальный нифедипин и резкое падение АД!`,
+                    `3. АҚ бақылауы (${ctx.bp.sbp}/${ctx.bp.dbp} мм с.б.): ТЛТ кандидатында АҚ > 185/110 немесе ≥ 220/120 болғанда — бастапқы деңгейден 15%-дан асырмай к/і (урапидил / эналаприлат) біртіндеп басқарылатын төмендету. Сублингвальды нифедипинді және АҚ-ның күрт төмендеуін болдырмау!`
+                ));
+            } else {
+                lines.push(K(
+                    '3. Контроль АД: медикаментозное снижение АД на догоспитальном этапе не показано (целевой диапазон поддержания церебральной перфузии).',
+                    '3. АҚ бақылауы: ауруханаға дейінгі кезеңде АҚ-ны дәрі-дәрмекпен төмендету көрсетілмеген (церебралдық перфузияны қолдаудың мақсатты диапазоны).'
+                ));
+            }
+
+            if (ctx.glu.isHypo) {
+                lines.push(K(
+                    `4. Экстренная коррекция гипогликемии (${ctx.glu.val} ммоль/л < 3.3): немедленно ввести в/в 40% раствор глюкозы 20–40 мл струйно, повторно оценить неврологический статус и уровень гликемии через 10–15 мин.`,
+                    `4. Гипогликемияны шұғыл түзету (${ctx.glu.val} ммоль/л < 3.3): дереу к/і 40% глюкоза ерітіндісін 20–40 мл сорғалатып енгізу, 10–15 минуттан кейін неврологиялық статусты және гликемия деңгейін қайта бағалау.`
+                ));
+            } else {
+                lines.push(K(
+                    '4. Венозный доступ и ЭКГ: катетеризация периферической вены на непаретичной конечности (инфузия только 0.9% NaCl, не вводить растворы глюкозы!), регистрация ЭКГ в 12 отведениях без задержки транспортировки.',
+                    '4. Веноздық қолжетімділік және ЭКГ: парезі жоқ аяқ-қолдағы шеткері венаны катетерлеу (тек 0.9% NaCl инфузиясы, глюкоза ерітінділерін енгізбеу!), тасымалдауды кешіктірмей 12 әкетуде ЭКГ тіркеу.'
+                ));
+            }
+
+            if (severityLevel === 'RED') {
+                const centerNote = ctx.scales.lamsTotal >= 4
+                    ? K('в региональный сосудистый центр (РСЦ) с рентгенэндоваскулярным отделением', 'рентгенэндоваскулярлық бөлімшесі бар өңірлік қантамыр орталығына (ӨҚО)')
+                    : K('в профильный инсультный центр (ПСО / РСЦ) по правилу «минуя приёмный покой — сразу на КТ»', '«қабылдау бөлімін айналып өтіп — бірден КТ-ға» ережесі бойынша бейінді инсульт орталығына (БҚБ / ӨҚО)');
+                lines.push(K(
+                    `5. Маршрутизация (ПРИОРИТЕТ 1): экстренная госпитализация ${centerNote} с предварительным звонком дежурному неврологу («Код Инсульт»).`,
+                    `5. Бағыттау (1-БАСЫМДЫҚ): кезекші неврологқа алдын ала қоңырау шала отырып («Инсульт коды»), ${centerNote} шұғыл жатқызу.`
+                ));
+            } else if (severityLevel === 'YELLOW') {
+                lines.push(K(
+                    '5. Маршрутизация: срочная доставка в дежурный неврологический стационар / инсультный центр для проведения КТ/МРТ головного мозга и исключения ОНМК / ТИА.',
+                    '5. Бағыттау: бас миының КТ/МРТ жүргізу және ЖМҚБ / ТИА-ны жоққа шығару үшін кезекші неврологиялық стационарға / инсульт орталығына жедел жеткізу.'
+                ));
+            } else {
+                lines.push(K(
+                    '5. Маршрутизация: острых очаговых неврологических нарушений не выявлено; тактика определяется по основному соматическому синдрому / передача в ПМСП.',
+                    '5. Бағыттау: жедел ошақтық неврологиялық бұзылулар анықталмады; тактика негізгі соматикалық синдром бойынша анықталады / МСАК-қа беру.'
+                ));
+            }
+
+            document.getElementById('tactics-preview').textContent = lines.join('\n');
+        }
+
+        // ═══════════════════════════════════════════════════════════
+        // ОБЩЕЕ ОБНОВЛЕНИЕ ИНТЕРФЕЙСА
+        // ═══════════════════════════════════════════════════════════
+        function updateAll() {
+            const win = evaluateTherapeuticWindow();
+            const bp = checkBloodPressure(document.getElementById('bp').value.trim());
+            const glu = checkGlucose(document.getElementById('glucose').value.trim());
+            const spo2 = checkSpo2(document.getElementById('spo2').value.trim());
+            const rr = checkRespiratoryRate(document.getElementById('rr').value.trim());
+            const temp = checkTemperature(document.getElementById('temp').value.trim());
+
+            const scales = renderBefastAndLams();
+
+            const ctx = { win, bp, glu, spo2, rr, temp, scales };
+            const severityLevel = evaluateTrafficLight(ctx);
+
+            buildMonolithicStatus(ctx);
+            buildTacticsAndSbar(ctx, severityLevel);
+        }
+
+        // Копирование текста из любого блока в буфер обмена
+        function copyText(elementId, successMsg) {
+            const text = document.getElementById(elementId).textContent;
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showToast(successMsg);
+            } catch (err) {
+                showToast("Не удалось скопировать текст");
+            }
+            document.body.removeChild(textarea);
+        }
+
+        // Сброс формы
+        function resetForm() {
+            document.getElementById('onsetTime').value = '';
+            document.getElementById('mrs').value = '0';
+            document.getElementById('bp').value = '';
+            document.getElementById('glucose').value = '';
+            document.getElementById('spo2').value = '';
+            document.getElementById('hr').value = '';
+            document.getElementById('pulse').value = '';
+            document.getElementById('rr').value = '';
+            document.getElementById('temp').value = '';
+            document.getElementById('neckStiffnessDetails').value = '';
+            document.getElementById('neck-stiffness-container').classList.add('hidden');
+            document.getElementById('motor-details-container').classList.add('hidden');
+            document.getElementById('onset-time-wrapper').classList.remove('opacity-50');
+
+            initDefaultState();
+            renderAllChips();
+            updateAll();
+            showToast("Форма сброшена к норме");
+        }
+
+        // Всплывающее уведомление (Toast)
+        let toastTimeout;
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-message').textContent = L(message);
+            toast.classList.remove('opacity-0');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('opacity-0');
+            }, 2500);
+        }
+
+        // Инициализация
+        translateStatic();
+        renderCert();
+        initDefaultState();
+        renderAllChips();
+        updateAll();
+
+        // Автообновление расчёта давности каждые 30 секунд
+        setInterval(updateAll, 30000);
+    </script>
+</body>
+</html>
