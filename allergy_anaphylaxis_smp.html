@@ -1,0 +1,1033 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Острые аллергические реакции / Отёк Квинке / Анафилаксия — Карта вызова СМП</title>
+    <!-- Подключение Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Шрифт Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: {
+                        medical: {
+                            50: '#f0f7fa',
+                            100: '#d9ecf4',
+                            600: '#006684',
+                            700: '#005068',
+                            800: '#003c4e',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        input[type='number']::-webkit-inner-spin-button,
+        input[type='number']::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type='number'] {
+            -moz-appearance: textfield;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased pb-28">
+
+    <!-- 1. Верхняя шапка -->
+    <header class="bg-medical-600 text-white sticky top-0 z-20 shadow-md">
+        <div class="max-w-3xl mx-auto px-4 py-3.5 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <a href="index.html" id="btn-back" title="На главную" class="w-8 h-8 rounded-xl bg-white/15 hover:bg-white/25 active:scale-95 flex items-center justify-center shrink-0 transition">
+                    <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M15 19l-7-7 7-7"></path>
+                    </svg>
+                </a>
+                <div class="min-w-0">
+                    <h1 id="hdr-title" class="text-base sm:text-lg font-bold tracking-tight leading-tight truncate">Аллергические реакции / Отёк Квинке / Анафилаксия</h1>
+                    <p id="hdr-sub" class="text-[11px] text-sky-100/85 truncate">Критерии анафилаксии, расчёт дозы адреналина в/м, Status localis и SBAR</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 shrink-0">
+                <div class="flex rounded-lg overflow-hidden border border-white/40" role="group" aria-label="Язык / Тіл">
+                    <button type="button" id="btn-lang-ru" onclick="setLang('ru')">RU</button>
+                    <button type="button" id="btn-lang-kz" onclick="setLang('kz')">ҚАЗ</button>
+                </div>
+                <button type="button" onclick="resetForm()" title="Сбросить все поля" class="flex items-center gap-1.5 bg-medical-700 hover:bg-medical-800 active:scale-95 transition px-3 py-1.5 rounded-lg text-sm font-medium shrink-0">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                    </svg>
+                    <span id="btn-reset-text" class="hidden sm:inline">Сброс</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Основной контейнер -->
+    <main class="max-w-3xl mx-auto px-4 pt-5 space-y-5">
+
+        <!-- БЛОК 1: Этиология (триггер), экспозиция и калькулятор Эпинефрина -->
+        <section class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 space-y-4">
+            <div class="flex items-center justify-between gap-2">
+                <h2 id="s1-title" class="text-base sm:text-lg font-bold text-medical-600">1. Этиология (триггер), экспозиция и анамнез</h2>
+                <span id="mkb-badge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-medical-50 text-medical-800 border border-medical-600/25">L50 / T78.3 / T78.2</span>
+            </div>
+
+            <!-- Группа триггера -->
+            <div>
+                <label id="lbl-trigger" class="block text-xs font-semibold text-slate-600 mb-1.5">Предполагаемый аллерген (триггер):</label>
+                <div class="flex flex-wrap gap-2" id="group-trigger"></div>
+            </div>
+
+            <!-- Конкретный аллерген, время от контакта, возраст пациента -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                <div>
+                    <label id="lbl-allergen" class="block text-xs font-semibold text-slate-600 mb-1">Наименование аллергена:</label>
+                    <input type="text" id="allergenName" placeholder="Цефтриаксон / укус осы / арахис" oninput="updateAll()"
+                        class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-medical-600 outline-none transition">
+                </div>
+                <div>
+                    <label id="lbl-onset" class="block text-xs font-semibold text-slate-600 mb-1">Время от контакта до реакции:</label>
+                    <input type="text" id="onsetTime" placeholder="через 5–10 минут" oninput="updateAll()"
+                        class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-medical-600 outline-none transition">
+                </div>
+                <div>
+                    <label id="lbl-age" class="block text-xs font-semibold text-slate-600 mb-1">Возраст пациента (КП МЗ РК):</label>
+                    <select id="patientAgeGroup" onchange="updateAll()"
+                        class="w-full rounded-xl border-2 border-medical-600/50 bg-medical-50/40 px-3 py-2 text-xs sm:text-sm font-bold text-medical-800 focus:bg-white focus:border-medical-600 outline-none transition">
+                        <option value="adult">Старше 12 лет (взрослые и подростки)</option>
+                        <option value="child_6_12">От 6 до 12 лет</option>
+                        <option value="child_0_6">От 0 до 6 лет</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Интерактивный калькулятор дозы Эпинефрина (КП МЗ РК) -->
+            <div class="rounded-xl bg-rose-50 border border-rose-300 p-3.5 flex flex-wrap items-center justify-between gap-2">
+                <div class="text-xs font-semibold text-rose-900" id="epi-calc-label">
+                    Доза Эпинефрина 0,1% (1 мг/мл) в/м в середину переднебоковой поверхности бедра (МЗ РК):
+                </div>
+                <div id="epi-calc-value" class="text-xs sm:text-sm font-extrabold text-white bg-rose-600 px-3 py-1 rounded-lg shadow-sm">
+                    0,5 мл (0,5 мг) в/м [старше 12 лет]
+                </div>
+            </div>
+
+            <!-- Аллергологический анамнез -->
+            <div>
+                <label id="lbl-history" class="block text-xs font-semibold text-slate-600 mb-1.5">Аллергологический анамнез и принятые до СМП меры:</label>
+                <div class="flex flex-wrap gap-2" id="group-history"></div>
+            </div>
+        </section>
+
+        <!-- БЛОК 2: Гемодинамика и поражение органов-мишеней -->
+        <section class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <h2 id="s2-title" class="text-base sm:text-lg font-bold text-medical-600">2. Гемодинамика и поражение органов-мишеней</h2>
+                <span id="anaph-criteria-badge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300">Локализованная кожная форма (1 система)</span>
+            </div>
+
+            <!-- САД, ДАД, ЧСС, SpO2 -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <div>
+                    <label id="lbl-sbp" class="block text-xs font-semibold text-slate-600 mb-1">САД (мм рт.ст.):</label>
+                    <input type="number" id="sbp" inputmode="numeric" placeholder="115" oninput="updateAll()"
+                        class="w-full rounded-xl border-2 border-medical-600/50 bg-medical-50/40 px-3 py-2.5 text-base font-extrabold text-medical-800 focus:bg-white focus:border-medical-600 outline-none transition">
+                </div>
+                <div>
+                    <label id="lbl-dbp" class="block text-xs font-semibold text-slate-600 mb-1">ДАД (мм рт.ст.):</label>
+                    <input type="number" id="dbp" inputmode="numeric" placeholder="75" oninput="updateAll()"
+                        class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-base font-bold text-slate-800 focus:border-medical-600 outline-none transition">
+                </div>
+                <div>
+                    <label id="lbl-hr" class="block text-xs font-semibold text-slate-600 mb-1">ЧСС (уд/мин):</label>
+                    <input type="number" id="hr" inputmode="numeric" placeholder="92" oninput="updateAll()"
+                        class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-base font-bold text-slate-800 focus:border-medical-600 outline-none transition">
+                </div>
+                <div>
+                    <label id="lbl-spo2" class="block text-xs font-semibold text-slate-600 mb-1">SpO₂ (%):</label>
+                    <input type="number" id="spo2" inputmode="numeric" placeholder="98" oninput="updateAll()"
+                        class="w-full rounded-xl border-2 border-medical-600/50 bg-medical-50/40 px-3 py-2.5 text-base font-extrabold text-medical-800 focus:bg-white focus:border-medical-600 outline-none transition">
+                </div>
+            </div>
+
+            <!-- Кожные покровы и ангиоотёк -->
+            <div>
+                <label id="lbl-skin" class="block text-xs font-semibold text-slate-600 mb-1.5">Кожные покровы, слизистые и ангиоотёк (Квинке):</label>
+                <div class="flex flex-wrap gap-2" id="group-skin"></div>
+            </div>
+
+            <!-- Дыхательная система -->
+            <div>
+                <label id="lbl-resp" class="block text-xs font-semibold text-slate-600 mb-1.5">Дыхательная система (проходимость ВДП, бронхоспазм):</label>
+                <div class="flex flex-wrap gap-2" id="group-resp"></div>
+            </div>
+
+            <!-- ЖКТ и неврология -->
+            <div>
+                <label id="lbl-gi" class="block text-xs font-semibold text-slate-600 mb-1.5">Желудочно-кишечный тракт и сознание:</label>
+                <div class="flex flex-wrap gap-2" id="group-gi"></div>
+            </div>
+        </section>
+
+        <!-- БЛОК 3: Критерии анафилаксии и «Красные флаги» -->
+        <section class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 space-y-3.5">
+            <div>
+                <h2 id="s3-title" class="text-base sm:text-lg font-bold text-rose-700">3. Критерии анафилаксии и жизнеугрожающие признаки («Красные флаги»)</h2>
+                <p id="s3-sub" class="text-xs text-slate-500 mt-0.5">Наличие любого признака = АНАФИЛАКСИЯ! Препарат №1 — Эпинефрин (Адреналин) 0,1% внутримышечно в бедро немедленно!</p>
+            </div>
+            <div class="flex flex-wrap gap-2" id="group-redflags"></div>
+        </section>
+
+        <!-- БЛОК 4: Неотложная терапия СМП, динамика и маршрутизация -->
+        <section class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 space-y-4">
+            <h2 id="s4-title" class="text-base sm:text-lg font-bold text-medical-600">4. Неотложная терапия СМП, динамика и маршрутизация</h2>
+
+            <div>
+                <label id="lbl-therapy" class="block text-xs font-semibold text-slate-600 mb-1.5">Нажмите для добавления в карту (при анафилаксии: 1) Адреналин в/м → 2) Положение лёжа → 3) O₂ + инфузия → 4) ГКС и антигистаминные):</label>
+                <div class="flex flex-wrap gap-1.5 mb-2.5" id="group-therapy-chips"></div>
+                <textarea id="therapyInput" rows="3" placeholder="Прекращено поступление аллергена. Пациент уложен горизонтально с приподнятыми ногами. Введено Sol. Epinephrini 0,1% — 0,5 ml в/м в середину переднебоковой поверхности бедра..." oninput="updateAll()"
+                    class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:border-medical-600 focus:ring-2 focus:ring-medical-600/20 outline-none transition resize-y"></textarea>
+            </div>
+
+            <!-- Контрольные показатели после помощи -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 items-end">
+                <div>
+                    <label id="lbl-sbp-after" class="block text-xs font-semibold text-slate-600 mb-1">САД после помощи:</label>
+                    <input type="number" id="sbpAfter" inputmode="numeric" placeholder="110" oninput="updateAll()"
+                        class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-bold text-emerald-800 bg-emerald-50/40 focus:bg-white focus:border-medical-600 outline-none transition">
+                </div>
+                <div>
+                    <label id="lbl-dbp-after" class="block text-xs font-semibold text-slate-600 mb-1">ДАД после помощи:</label>
+                    <input type="number" id="dbpAfter" inputmode="numeric" placeholder="70" oninput="updateAll()"
+                        class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-bold text-emerald-800 bg-emerald-50/40 focus:bg-white focus:border-medical-600 outline-none transition">
+                </div>
+                <div>
+                    <label id="lbl-spo2-after" class="block text-xs font-semibold text-slate-600 mb-1">SpO₂ после помощи:</label>
+                    <input type="number" id="spo2After" inputmode="numeric" placeholder="99" oninput="updateAll()"
+                        class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-bold text-emerald-800 bg-emerald-50/40 focus:bg-white focus:border-medical-600 outline-none transition">
+                </div>
+                <div class="col-span-2 sm:col-span-1">
+                    <div id="dynamics-pill" class="text-xs font-medium text-slate-500 bg-slate-100 rounded-xl px-3 py-2 border border-slate-200">
+                        Динамика: —
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div>
+                    <label id="lbl-outcome" class="block text-xs font-semibold text-slate-600 mb-1">Решение бригады:</label>
+                    <select id="outcomeSelect" onchange="updateAll()"
+                        class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm bg-white focus:border-medical-600 outline-none transition">
+                        <option value="hosp_icu">Экстренная госпитализация в реанимацию / противошоковую палату</option>
+                        <option value="hosp_ther">Госпитализация в приёмный покой дежурного стационара</option>
+                        <option value="left_home">Оставлен на месте после купирования (актив в ПМСП)</option>
+                        <option value="refusal">Отказ от госпитализации (актив в ПМСП и старшему врачу)</option>
+                    </select>
+                </div>
+                <div>
+                    <label id="lbl-dest" class="block text-xs font-semibold text-slate-600 mb-1">Стационар назначения:</label>
+                    <input type="text" id="destination" placeholder="ОРИТ / Приёмный покой многопрофильного стационара" oninput="updateAll()"
+                        class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-medical-600 outline-none transition">
+                </div>
+            </div>
+        </section>
+
+        <!-- БЛОК 5: СВЕТОФОР ТАКТИКИ БРИГАДЫ -->
+        <section id="traffic-light-box" class="rounded-2xl p-5 border-2 shadow-sm transition-colors duration-200 bg-emerald-50 border-emerald-500/60">
+            <div class="flex items-start gap-3">
+                <div id="tl-icon" class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-extrabold text-lg shrink-0">
+                    ✓
+                </div>
+                <div class="space-y-1.5 min-w-0 flex-1">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span id="tl-badge" class="text-xs font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-600 text-white"></span>
+                        <span id="tl-rule-pill" class="text-xs font-bold text-rose-900 bg-white/95 px-2.5 py-0.5 rounded-lg border border-rose-300"></span>
+                    </div>
+                    <h3 id="tl-title" class="text-base font-bold text-slate-900"></h3>
+                    <p id="tl-tactics" class="text-xs sm:text-sm text-slate-700 leading-relaxed"></p>
+                </div>
+            </div>
+        </section>
+
+        <!-- БЛОК 6: МОНОЛИТНЫЙ STATUS LOCALIS ДЛЯ КАРТЫ ВЫЗОВА -->
+        <section class="bg-medical-50 rounded-2xl p-5 border border-medical-600/25 shadow-sm">
+            <div class="flex items-center justify-between gap-2 mb-2.5">
+                <h3 id="s6-title" class="text-sm font-bold text-medical-700">Готовый текст для карты вызова (Status localis):</h3>
+                <button type="button" onclick="copyText('report-preview')" class="shrink-0 text-xs font-semibold text-medical-700 bg-white hover:bg-medical-100 px-3 py-1.5 rounded-lg border border-medical-600/30 transition flex items-center gap-1.5">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2"></path>
+                    </svg>
+                    <span id="btn-copy-small">Копировать</span>
+                </button>
+            </div>
+            <div id="report-preview" class="font-sans text-sm text-slate-800 leading-relaxed bg-white p-4 rounded-xl border border-slate-200/80 select-all"></div>
+        </section>
+
+        <!-- БЛОК 7: Доклад SBAR для приёмного покоя / ОРИТ -->
+        <section class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm">
+            <div class="flex items-center justify-between gap-2 mb-2.5">
+                <h3 id="s7-title" class="text-sm font-bold text-slate-800">Оповещение приёмного покоя / ОРИТ (SBAR):</h3>
+                <button type="button" onclick="copyText('sbar-preview')" class="shrink-0 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded-lg border border-slate-300 transition flex items-center gap-1.5">
+                    <span id="btn-copy-sbar">Копировать SBAR</span>
+                </button>
+            </div>
+            <div id="sbar-preview" class="font-mono text-xs sm:text-sm text-slate-700 leading-relaxed bg-slate-50 p-3.5 rounded-xl border border-slate-200 whitespace-pre-line select-all"></div>
+        </section>
+
+        <!-- БЛОК 8: Сертификационный знак учебного центра -->
+        <section id="cert-badge" class="flex items-center gap-4 bg-white rounded-2xl p-4 border border-medical-600/25 shadow-sm"></section>
+
+    </main>
+
+    <!-- Закреплённая нижняя панель -->
+    <div class="fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur-md border-t border-slate-200 p-3.5 z-20 shadow-lg">
+        <div class="max-w-3xl mx-auto">
+            <button type="button" onclick="copyText('report-preview')" class="w-full bg-medical-600 hover:bg-medical-700 active:scale-[0.99] text-white font-semibold py-3.5 px-6 rounded-xl shadow-md flex items-center justify-center gap-2 transition text-base">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"></path>
+                </svg>
+                <span id="btn-copy-main">Скопировать Status localis в карту</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Toast уведомление -->
+    <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-sm font-medium px-4 py-2.5 rounded-xl shadow-xl opacity-0 pointer-events-none transition-opacity duration-200 z-50 flex items-center gap-2">
+        <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path>
+        </svg>
+        <span id="toast-message">Скопировано в буфер обмена</span>
+    </div>
+
+    <script>
+        // ═══════════════════════════════════════════════════════════
+        // ЯЗЫК И СПРАВОЧНИКИ (RU / ҚАЗ)
+        // ═══════════════════════════════════════════════════════════
+        let lang = 'ru';
+        try {
+            if (localStorage.getItem('allergy_anaphylaxis_smp_lang') === 'kz' || localStorage.getItem('smp_portal_lang') === 'kz') {
+                lang = 'kz';
+            }
+        } catch (e) {}
+
+        const K = (ru, kz) => lang === 'kz' ? kz : ru;
+
+        const OPTIONS = {
+            triggers: [
+                {
+                    id: 'drug',
+                    ru: 'Лекарственный препарат (инъекция / таблетка / в/в инфузия)',
+                    kz: 'Дәрілік препарат (инъекция / таблетка / в/і инфузия)',
+                    textRu: 'после приёма/введения лекарственного препарата',
+                    textKz: 'дәрілік препаратты қабылдағаннан/енгізгеннен кейін'
+                },
+                {
+                    id: 'insect',
+                    ru: 'Укус / ужаление перепончатокрылого насекомого (оса, пчела, шершень)',
+                    kz: 'Жарғаққанатты жәндіктің шағуы (ара, сона, түкті ара)',
+                    textRu: 'после ужаления насекомым',
+                    textKz: 'жәндік шаққаннан кейін'
+                },
+                {
+                    id: 'food',
+                    ru: 'Пищевой продукт (орехи, рыба, морепродукты, мёд, цитрусовые и др.)',
+                    kz: 'Тағам өнімі (жаңғақтар, балық, теңіз өнімдері, бал, цитрустар және т.б.)',
+                    textRu: 'после употребления пищевого аллергена',
+                    textKz: 'тағамдық аллергенді қолданғаннан кейін'
+                },
+                {
+                    id: 'contrast_vaccine',
+                    ru: 'Рентгеноконтрастное вещество / вакцина / сыворотка / латекс',
+                    kz: 'Рентгеноконтрастылы зат / вакцина / сарысу / латекс',
+                    textRu: 'после введения иммунобиологического/контрастного препарата',
+                    textKz: 'иммунобиологиялық/контрастылы препаратты енгізгеннен кейін'
+                },
+                {
+                    id: 'idiopathic',
+                    ru: 'Причинный аллерген не установлен (идиопатическая форма)',
+                    kz: 'Себепші аллерген анықталмаған (идиопатиялық түрі)',
+                    textRu: 'без очевидного контакта с известным аллергеном',
+                    textKz: 'белгілі аллергенмен айқын жанасусыз'
+                }
+            ],
+            history: [
+                {
+                    id: 'atopy_history',
+                    ru: 'Отягощённый аллергоанамнез (крапивница, поллиноз, БА, реакции на лекарства)',
+                    kz: 'Ауырлаған аллергоанамнез (есекжем, поллиноз, БД, дәрілерге реакциялар)',
+                    textRu: 'аллергологический анамнез отягощён',
+                    textKz: 'аллергологиялық анамнезі ауырлаған'
+                },
+                {
+                    id: 'prev_anaph',
+                    ru: 'Анафилаксия / тяжёлый отёк Квинке в анамнезе',
+                    kz: 'Анамнезінде анафилаксия / ауыр Квинке ісінуі',
+                    textRu: 'в анамнезе эпизод тяжёлой анафилактической реакции',
+                    textKz: 'анамнезінде ауыр анафилактикалық реакция эпизоды бар'
+                },
+                {
+                    id: 'took_antihist',
+                    ru: 'Самостоятельно принял антигистаминный препарат без эффекта',
+                    kz: 'Өз бетінше антигистаминдік препарат қабылдаған, әсері жоқ',
+                    textRu: 'самостоятельно принимал антигистаминный препарат без полного купирования симптомов',
+                    textKz: 'өз бетінше антигистаминдік препарат қабылдаған, симптомдар толық басылмаған'
+                },
+                {
+                    id: 'no_self_med',
+                    ru: 'Препараты до приезда бригады СМП не принимал',
+                    kz: 'ЖМЖ бригадасы келгенге дейін дәрі-дәрмек қабылдамаған',
+                    textRu: 'до приезда бригады СМП медикаменты не принимал',
+                    textKz: 'ЖМЖ бригадасы келгенге дейін дәрі-дәрмек қабылдамаған'
+                }
+            ],
+            skin: [
+                {
+                    id: 'urticaria_local',
+                    ru: 'Локализованная уртикарная сыпь (волдыри) и кожный зуд',
+                    kz: 'Жергілікті уртикарлы бөртпе (күлдіреуіктер) және тері қышуы',
+                    textRu: 'На коже туловища и конечностей отмечаются локализованные уртикарные элементы (волдыри) с гиперемией и выраженным зудом',
+                    textKz: 'Дене мен аяқ-қол терісінде гиперемиясы және айқын қышуы бар жергілікті уртикарлы элементтер байқалады'
+                },
+                {
+                    id: 'urticaria_gen',
+                    ru: 'Генерализованная сливная крапивница, выраженная гиперемия и жар кожи',
+                    kz: 'Жайылған қосылған есекжем, терінің айқын гиперемиясы мен ысуы',
+                    textRu: 'Кожные покровы гиперемированы, горячие на ощупь, отмечается генерализованная сливная уртикарная сыпь по всему телу',
+                    textKz: 'Тері жабындары гиперемияланған, ұстағанда ыстық, бүкіл денеде жайылған қосылған уртикарлы бөртпе байқалады',
+                    isModerate: true
+                },
+                {
+                    id: 'angioedema_face',
+                    ru: 'Ангионевротический отёк (Квинке) лица, век, губ, ушных раковин',
+                    kz: 'Беттің, қабақтың, еріннің, құлақ қалқандарының ангионевротикалық ісінуі (Квинке)',
+                    textRu: 'Выраженный плотный бледный ангионевротический отёк (отёк Квинке) в области век, губ и мягких тканей лица',
+                    textKz: 'Қабақ, ерін және беттің жұмсақ тіндері аймағында айқын тығыз бозғылт ангионевротикалық ісіну (Квинке ісінуі)',
+                    isModerate: true
+                },
+                {
+                    id: 'skin_shock_pale',
+                    ru: 'Резкая бледность, холодный липкий пот, мраморность, акроцианоз (шок)',
+                    kz: 'Күрт бозару, суық жабысқақ тер, мәрмәрлану, акроцианоз (шок)',
+                    textRu: 'Кожные покровы резко бледные, влажные (холодный липкий пот), акроцианоз, время заполнения капилляров > 2 секунд',
+                    textKz: 'Тері жабындары күрт бозғылт, ылғалды (суық жабысқақ тер), акроцианоз, капиллярлардың толу уақыты > 2 сек',
+                    isDanger: true
+                }
+            ],
+            resp: [
+                {
+                    id: 'resp_clear',
+                    ru: 'Дыхание свободное, голос чистый, хрипов в лёгких нет',
+                    kz: 'Тынысы еркін, дауысы таза, өкпеде сырылдар жоқ',
+                    textRu: 'Дыхание через нос и рот свободное, голос звучный, чистый; в лёгких дыхание везикулярное, хрипов нет',
+                    textKz: 'Тыныс алуы еркін, дауысы анық, таза; өкпеде везикулярлы тыныс, сырылдар жоқ'
+                },
+                {
+                    id: 'bronchospasm',
+                    ru: 'Экспираторная одышка, сухие свистящие хрипы (бронхоспазм)',
+                    kz: 'Экспираторлық ентігу, құрғақ ысқырықты сырылдар (бронхоспазм)',
+                    textRu: 'Отмечается экспираторная одышка с участием вспомогательной мускулатуры, аускультативно над лёгкими рассеянные сухие свистящие хрипы (бронхоспазм)',
+                    textKz: 'Қосалқы бұлшықеттердің қатысуымен экспираторлық ентігу байқалады, аускультацияда өкпеде шашыраңқы құрғақ ысқырықты сырылдар (бронхоспазм)',
+                    isDanger: true
+                },
+                {
+                    id: 'larynx_edema',
+                    ru: 'Осиплость голоса, «лающий» кашель, инспираторный стридор, отёк языка/нёба',
+                    kz: 'Дауыстың қарлығуы, «үретін» жөтел, инспираторлық стридор, тіл/таңдай ісінуі',
+                    textRu: 'Отмечается отёк языка и мягкого нёба, осиплость голоса, затруднённый вдох и инспираторный стридор (отёк гортани)',
+                    textKz: 'Тіл мен жұмсақ таңдайдың ісінуі, дауыстың қарлығуы, тыныс алудың қиындауы және инспираторлық стридор (көмей ісінуі)',
+                    isDanger: true
+                }
+            ],
+            gi: [
+                {
+                    id: 'gi_ok',
+                    ru: 'Сознание ясное (ШКГ 15 б.), живот мягкий, безболезненный',
+                    kz: 'Есі анық (ГКШ 15 б.), іші жұмсақ, ауырсынусыз',
+                    textRu: 'Сознание ясное (ШКГ 15 баллов), живот мягкий, при пальпации безболезненный',
+                    textKz: 'Есі анық (ГКШ 15 балл), іші жұмсақ, пальпацияда ауырсынусыз'
+                },
+                {
+                    id: 'gi_cramps',
+                    ru: 'Схваткообразная боль в животе, тошнота, рвота (гастроинтестинальный синдром)',
+                    kz: 'Іштің толғақ тәрізді ауырсынуы, жүрек айну, құсу (гастроинтестинальды синдром)',
+                    textRu: 'Предъявляет жалобы на спастические боли в животе, тошноту и повторную рвоту (гастроинтестинальное проявление анафилаксии)',
+                    textKz: 'Іштің түйіліп ауырсынуына, жүрек айнуына және қайталама құсуға шағымданады',
+                    isModerate: true
+                },
+                {
+                    id: 'neuro_dizzy',
+                    ru: 'Резкая слабость, головокружение, потемнение в глазах, чувство страха',
+                    kz: 'Күрт әлсіздік, бас айналу, көз алдының қарауытуы, қорқыныш сезімі',
+                    textRu: 'Отмечает резкую общую слабость, головокружение, шум в ушах и чувство страха смерти',
+                    textKz: 'Күрт жалпы әлсіздік, бас айналу, құлақтағы шу және өлім қорқынышы сезімін айтады',
+                    isDanger: true
+                }
+            ],
+            redFlags: [
+                {
+                    id: 'hypotension',
+                    ru: 'Артериальная гипотензия (САД < 90 мм рт.ст. или падение > 30% от исходного)',
+                    kz: 'Артериялық гипотензия (СҚҚ < 90 сын.бағ.мм немесе бастапқыдан > 30% төмендеуі)',
+                    textRu: 'острая артериальная гипотензия (анафилактический шок)'
+                },
+                {
+                    id: 'airway_obstruction',
+                    ru: 'Обструкция дыхательных путей (стридор, отёк языка/гортани, тяжёлый бронхоспазм)',
+                    kz: 'Тыныс алу жолдарының обструкциясы (стридор, тіл/көмей ісінуі, ауыр бронхоспазм)',
+                    textRu: 'острая обструкция дыхательных путей (отёк гортани / тяжёлый бронхоспазм)'
+                },
+                {
+                    id: 'syncope_collapse',
+                    ru: 'Обморок / коллапс / угнетение сознания / непроизвольная дефекация или мочеиспускание',
+                    kz: 'Естен тану / коллапс / естің тежелуі / еріксіз дефекация немесе зәр шығару',
+                    textRu: 'синкопальное состояние / коллапс и угнетение сознания'
+                },
+                {
+                    id: 'hypoxia',
+                    ru: 'Гипоксемия (SpO₂ < 92%) / центральный цианоз',
+                    kz: 'Гипоксемия (SpO₂ < 92%) / орталық цианоз',
+                    textRu: 'острая дыхательная недостаточность (гипоксемия)'
+                }
+            ],
+            therapyChips: [
+                'Немедленно прекращено поступление аллергена (остановлена инфузия / удалено жало / наложен жгут проксимальнее места укуса или инъекции на 15 мин)',
+                'Пациент уложен горизонтально на спину с приподнятыми нижними конечностями (профилактика синдрома «пустого сердца»)',
+                'Sol. Epinephrini (Adrenalini) 0,1% — 0,5 ml (0,5 мг) в/м в середину переднебоковой поверхности бедра (доза для лиц старше 12 лет)',
+                'Sol. Epinephrini (Adrenalini) 0,1% — 0,3 ml (0,3 мг) в/м в середину переднебоковой поверхности бедра (доза 6–12 лет)',
+                'Sol. Epinephrini (Adrenalini) 0,1% — 0,2 ml (0,2 мг) в/м в середину переднебоковой поверхности бедра (доза 0–6 лет)',
+                'Повторное введение Sol. Epinephrini 0,1% — 0,5 ml в/м через 5 минут в связи с сохраняющейся гипотензией / бронхоспазмом',
+                'Оксигенотерапия увлажнённым 100% O₂ 6–10 л/мин через лицевую маску',
+                'Катетеризация периферической вены 18G + Sol. Natrii chloridi 0,9% — 500,0–1000,0 ml в/в струйно/болюсно (инфузионная нагрузка 20 мл/кг)',
+                'Sol. Prednisoloni 90–120 mg (или Sol. Dexamethasoni 8–12 mg) в/в (препарат второй линии)',
+                'Sol. Chloropyramini (Suprastin) 2% — 1,0–2,0 ml в/в медленно после стабилизации АД (препарат второй линии)',
+                'Ингаляция Sol. Salbutamoli 2,5–5,0 mg через небулайзер (при стойком бронхоспазме на фоне введения адреналина)'
+            ]
+        };
+
+        // Состояние формы
+        let selected = {
+            trigger: 'drug',
+            history: new Set(['no_self_med']),
+            skin: new Set(['urticaria_local']),
+            resp: new Set(['resp_clear']),
+            gi: new Set(['gi_ok']),
+            redFlags: new Set()
+        };
+
+        // ═══════════════════════════════════════════════════════════
+        // ЯЗЫК И РЕНДЕРИНГ
+        // ═══════════════════════════════════════════════════════════
+        function setLang(l) {
+            lang = l;
+            try {
+                localStorage.setItem('allergy_anaphylaxis_smp_lang', l);
+                localStorage.setItem('smp_portal_lang', l);
+            } catch (e) {}
+
+            updateLangUI();
+            renderAllGroups();
+            renderCert();
+            updateAll();
+        }
+
+        function updateLangUI() {
+            const cls = active => 'px-2.5 py-1.5 text-xs font-bold transition ' + (active ? 'bg-white text-medical-700' : 'text-white/85 hover:bg-white/10');
+            document.getElementById('btn-lang-ru').className = cls(lang === 'ru');
+            document.getElementById('btn-lang-kz').className = cls(lang === 'kz');
+
+            document.getElementById('hdr-title').textContent = K('Аллергические реакции / Отёк Квинке / Анафилаксия', 'Аллергиялық реакциялар / Квинке ісінуі / Анафилаксия');
+            document.getElementById('hdr-sub').textContent = K('Критерии анафилаксии, расчёт дозы адреналина в/м, Status localis и SBAR', 'Анафилаксия критерийлері, адреналин б/і дозасын есептеу, Status localis және SBAR');
+            document.getElementById('btn-reset-text').textContent = K('Сброс', 'Тазалау');
+
+            document.getElementById('s1-title').textContent = K('1. Этиология (триггер), экспозиция и анамнез', '1. Этиология (триггер), экспозиция және анамнез');
+            document.getElementById('lbl-trigger').textContent = K('Предполагаемый аллерген (триггер):', 'Болжамды аллерген (триггер):');
+            document.getElementById('lbl-allergen').textContent = K('Наименование аллергена:', 'Аллерген атауы:');
+            document.getElementById('lbl-onset').textContent = K('Время от контакта до реакции:', 'Жанасудан реакцияға дейінгі уақыт:');
+            document.getElementById('lbl-age').textContent = K('Возраст пациента (КП МЗ РК):', 'Науқастың жасы (ҚР ДСМ КХ):');
+            document.getElementById('epi-calc-label').textContent = K('Доза Эпинефрина 0,1% (1 мг/мл) в/м в середину переднебоковой поверхности бедра (МЗ РК):', 'Санның алдыңғы-бүйір бетінің ортасына б/і Эпинефрин 0,1% (1 мг/мл) дозасы (ҚР ДСМ):');
+            document.getElementById('lbl-history').textContent = K('Аллергологический анамнез и принятые до СМП меры:', 'Аллергологиялық анамнез және ЖМЖ-ға дейін қабылданған шаралар:');
+
+            const ageSel = document.getElementById('patientAgeGroup');
+            if (ageSel && ageSel.options.length >= 3) {
+                ageSel.options[0].text = K('Старше 12 лет (взрослые и подростки)', '12 жастан асқан (ересектер мен жасөспірімдер)');
+                ageSel.options[1].text = K('От 6 до 12 лет', '6 жастан 12 жасқа дейін');
+                ageSel.options[2].text = K('От 0 до 6 лет', '0 жастан 6 жасқа дейін');
+            }
+
+            document.getElementById('s2-title').textContent = K('2. Гемодинамика и поражение органов-мишеней', '2. Гемодинамика және нысана-ағзалардың зақымдануы');
+            document.getElementById('lbl-sbp').textContent = K('САД (мм рт.ст.):', 'СҚҚ (сын.бағ.мм):');
+            document.getElementById('lbl-dbp').textContent = K('ДАД (мм рт.ст.):', 'ДҚҚ (сын.бағ.мм):');
+            document.getElementById('lbl-hr').textContent = K('ЧСС (уд/мин):', 'ЖСЖ (соққы/мин):');
+            document.getElementById('lbl-skin').textContent = K('Кожные покровы, слизистые и ангиоотёк (Квинке):', 'Тері жабындары, шырышты қабаттар және ангиоісіну (Квинке):');
+            document.getElementById('lbl-resp').textContent = K('Дыхательная система (проходимость ВДП, бронхоспазм):', 'Тыныс алу жүйесі (ЖТА өткізгіштігі, бронхоспазм):');
+            document.getElementById('lbl-gi').textContent = K('Желудочно-кишечный тракт и сознание:', 'Асқазан-ішек жолдары және есі:');
+
+            document.getElementById('s3-title').textContent = K('3. Критерии анафилаксии и жизнеугрожающие признаки («Красные флаги»)', '3. Анафилаксия критерийлері және өмірге қауіпті белгілер («Қызыл жалаушалар»)');
+            document.getElementById('s3-sub').textContent = K('Наличие любого признака = АНАФИЛАКСИЯ! Препарат №1 — Эпинефрин (Адреналин) 0,1% внутримышечно в бедро немедленно!', 'Кез келген белгінің болуы = АНАФИЛАКСИЯ! №1 препарат — Эпинефрин (Адреналин) 0,1% санға бұлшықет ішіне дереу!');
+
+            document.getElementById('s4-title').textContent = K('4. Неотложная терапия СМП, динамика и маршрутизация', '4. ЖМЖ шұғыл емі, динамика және бағыттау');
+            document.getElementById('lbl-therapy').textContent = K('Нажмите для добавления в карту (при анафилаксии: 1) Адреналин в/м → 2) Положение лёжа → 3) O₂ + инфузия → 4) ГКС и антигистаминные):', 'Картаға қосу үшін басыңыз (анафилаксияда: 1) Адреналин б/і → 2) Жату қалпы → 3) O₂ + инфузия → 4) ГКС және антигистаминдер):');
+            document.getElementById('lbl-sbp-after').textContent = K('САД после помощи:', 'Көмектен кейінгі СҚҚ:');
+            document.getElementById('lbl-dbp-after').textContent = K('ДАД после помощи:', 'Көмектен кейінгі ДҚҚ:');
+            document.getElementById('lbl-spo2-after').textContent = K('SpO₂ после помощи:', 'Көмектен кейінгі SpO₂:');
+            document.getElementById('lbl-outcome').textContent = K('Решение бригады:', 'Бригада шешімі:');
+            document.getElementById('lbl-dest').textContent = K('Стационар назначения:', 'Тағайындалған стационар:');
+
+            document.getElementById('s6-title').textContent = K('Готовый текст для карты вызова (Status localis):', 'Шақыру картасына дайын мәтін (Status localis):');
+            document.getElementById('btn-copy-small').textContent = K('Копировать', 'Көшіру');
+            document.getElementById('s7-title').textContent = K('Оповещение приёмного покоя / ОРИТ (SBAR):', 'Қабылдау бөлімін / ЖАҚБ хабардар ету (SBAR):');
+            document.getElementById('btn-copy-sbar').textContent = K('Копировать SBAR', 'SBAR көшіру');
+            document.getElementById('btn-copy-main').textContent = K('Скопировать Status localis в карту', 'Status localis-ті картаға көшіру');
+        }
+
+        function renderAllGroups() {
+            // Триггер
+            renderSingleGroup('group-trigger', OPTIONS.triggers, selected.trigger, val => {
+                selected.trigger = val;
+                renderAllGroups();
+                updateAll();
+            });
+
+            // Анамнез
+            renderSmartMultiGroup('group-history', OPTIONS.history, selected.history, [
+                ['took_antihist', 'no_self_med']
+            ]);
+
+            // Кожа и слизистые
+            renderSmartMultiGroup('group-skin', OPTIONS.skin, selected.skin, [
+                ['urticaria_local', 'urticaria_gen']
+            ]);
+
+            // Дыхательная система
+            renderSmartMultiGroup('group-resp', OPTIONS.resp, selected.resp, [
+                ['resp_clear', 'bronchospasm'],
+                ['resp_clear', 'larynx_edema']
+            ]);
+
+            // ЖКТ и неврология
+            renderSmartMultiGroup('group-gi', OPTIONS.gi, selected.gi, [
+                ['gi_ok', 'gi_cramps'],
+                ['gi_ok', 'neuro_dizzy']
+            ]);
+
+            // Красные флаги
+            const rfBox = document.getElementById('group-redflags');
+            rfBox.innerHTML = '';
+            OPTIONS.redFlags.forEach(opt => {
+                const active = selected.redFlags.has(opt.id);
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium border transition cursor-pointer select-none active:scale-95 text-left ' +
+                    (active
+                        ? 'bg-red-100 text-red-900 border-red-500 shadow-sm'
+                        : 'bg-white text-slate-700 border-slate-300 hover:bg-red-50/50 hover:border-red-300');
+                btn.innerHTML = `${active ? checkIconSvg() : ''}<span class="text-rose-600 font-bold">!</span><span>${K(opt.ru, opt.kz)}</span>`;
+                btn.onclick = () => {
+                    if (active) selected.redFlags.delete(opt.id);
+                    else selected.redFlags.add(opt.id);
+                    renderAllGroups();
+                    updateAll();
+                };
+                rfBox.appendChild(btn);
+            });
+
+            // Чипсы терапии
+            const thBox = document.getElementById('group-therapy-chips');
+            thBox.innerHTML = '';
+            OPTIONS.therapyChips.forEach(drug => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'px-2.5 py-1 rounded-lg text-xs font-medium bg-medical-50/80 hover:bg-medical-100 text-medical-800 border border-medical-600/20 transition active:scale-95 text-left';
+                btn.textContent = `+ ${drug}`;
+                btn.onclick = () => {
+                    const ta = document.getElementById('therapyInput');
+                    const cur = ta.value.trim();
+                    if (!cur) ta.value = drug;
+                    else if (!cur.includes(drug)) ta.value = `${cur}; ${drug}`;
+                    updateAll();
+                };
+                thBox.appendChild(btn);
+            });
+        }
+
+        function renderSingleGroup(containerId, items, activeId, onSelect) {
+            const box = document.getElementById(containerId);
+            box.innerHTML = '';
+            items.forEach(opt => {
+                const active = opt.id === activeId;
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                const cls = 'inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium border transition cursor-pointer select-none active:scale-95 text-left ' +
+                    (active ? 'bg-medical-100 text-medical-800 border-medical-600 shadow-sm' : 'bg-white text-slate-600 border-slate-300 hover:bg-slate-50');
+                btn.className = cls;
+                btn.innerHTML = `${active ? checkIconSvg() : ''}<span>${K(opt.ru, opt.kz)}</span>`;
+                btn.onclick = () => onSelect(opt.id);
+                box.appendChild(btn);
+            });
+        }
+
+        function renderSmartMultiGroup(containerId, items, activeSet, conflictPairs) {
+            const box = document.getElementById(containerId);
+            box.innerHTML = '';
+            items.forEach(opt => {
+                const active = activeSet.has(opt.id);
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                let cls = 'inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium border transition cursor-pointer select-none active:scale-95 text-left ';
+                if (active) {
+                    if (opt.isDanger) cls += 'bg-red-100 text-red-900 border-red-500 shadow-sm';
+                    else if (opt.isModerate) cls += 'bg-amber-100 text-amber-900 border-amber-500 shadow-sm';
+                    else cls += 'bg-medical-100 text-medical-800 border-medical-600 shadow-sm';
+                } else {
+                    cls += 'bg-white text-slate-600 border-slate-300 hover:bg-slate-50';
+                }
+                btn.className = cls;
+                btn.innerHTML = `${active ? checkIconSvg() : ''}<span>${K(opt.ru, opt.kz)}</span>`;
+                btn.onclick = () => {
+                    if (active) {
+                        activeSet.delete(opt.id);
+                    } else {
+                        conflictPairs.forEach(pair => {
+                            if (pair.includes(opt.id)) {
+                                pair.forEach(conflictId => {
+                                    if (conflictId !== opt.id) activeSet.delete(conflictId);
+                                });
+                            }
+                        });
+                        activeSet.add(opt.id);
+                    }
+                    renderAllGroups();
+                    updateAll();
+                };
+                box.appendChild(btn);
+            });
+        }
+
+        // ═══════════════════════════════════════════════════════════
+        // РАСЧЁТ ДОЗЫ ЭПИНЕФРИНА ПО ВОЗРАСТУ (КП МЗ РК), СТРАТИФИКАЦИЯ И ОТЧЁТЫ
+        // ═══════════════════════════════════════════════════════════
+        function updateAll() {
+            const ageGroup = document.getElementById('patientAgeGroup').value;
+            const sbp = parseInt(document.getElementById('sbp').value, 10);
+            const dbp = parseInt(document.getElementById('dbp').value, 10);
+            const hr = parseInt(document.getElementById('hr').value, 10);
+            const spo2 = parseInt(document.getElementById('spo2').value, 10);
+
+            const sbpAfter = parseInt(document.getElementById('sbpAfter').value, 10);
+            const dbpAfter = parseInt(document.getElementById('dbpAfter').value, 10);
+            const spo2After = parseInt(document.getElementById('spo2After').value, 10);
+
+            // 1. Расчёт дозы эпинефрина 0,1% (1 мг/мл) по возрасту согласно клиническим протоколам МЗ РК
+            const epiValEl = document.getElementById('epi-calc-value');
+            const epiMap = {
+                child_0_6: K('0,2 мл (0,2 мг) в/м [возраст 0–6 лет]', '0,2 мл (0,2 мг) б/і [жасы 0–6 жас]'),
+                child_6_12: K('0,3 мл (0,3 мг) в/м [возраст 6–12 лет]', '0,3 мл (0,3 мг) б/і [жасы 6–12 жас]'),
+                adult: K('0,5 мл (0,5 мг) в/м [старше 12 лет]', '0,5 мл (0,5 мг) б/і [12 жастан асқан]')
+            };
+            epiValEl.textContent = epiMap[ageGroup] || epiMap.adult;
+
+            // 2. Автоматическая проверка мультисистемности (критерий анафилаксии)
+            const hasSkin = selected.skin.size > 0;
+            const hasRespProblem = selected.resp.has('bronchospasm') || selected.resp.has('larynx_edema') || (!isNaN(spo2) && spo2 < 94);
+            const hasGiProblem = selected.gi.has('gi_cramps') || selected.gi.has('neuro_dizzy');
+            const hasHypotension = (!isNaN(sbp) && sbp < 90) || selected.skin.has('skin_shock_pale');
+
+            const systemsCount = (hasSkin ? 1 : 0) + (hasRespProblem ? 1 : 0) + (hasGiProblem ? 1 : 0) + (hasHypotension ? 1 : 0);
+
+            const isAnaphylaxis =
+                selected.redFlags.size > 0 ||
+                hasHypotension ||
+                selected.resp.has('larynx_edema') ||
+                selected.resp.has('bronchospasm') ||
+                systemsCount >= 2;
+
+            const isAngioedemaOnly = !isAnaphylaxis && selected.skin.has('angioedema_face');
+
+            // Обновление бейджа систем и МКБ-10
+            const critBadge = document.getElementById('anaph-criteria-badge');
+            const mkbBadge = document.getElementById('mkb-badge');
+
+            if (isAnaphylaxis) {
+                critBadge.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-red-600 text-white';
+                critBadge.textContent = K(`Критерии анафилаксии ВЫПОЛНЕНЫ (${systemsCount} сист.)`, `Анафилаксия критерийлері ОРЫНДАЛДЫ (${systemsCount} жүйе)`);
+                mkbBadge.textContent = 'T78.2 / T88.6 / T78.0';
+            } else if (isAngioedemaOnly) {
+                critBadge.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300';
+                critBadge.textContent = K('Ангионевротический отёк (Квинке)', 'Ангионевротикалық ісіну (Квинке)');
+                mkbBadge.textContent = 'T78.3';
+            } else {
+                critBadge.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300';
+                critBadge.textContent = K('Локализованная кожная форма (1 система)', 'Жергілікті тері формасы (1 жүйе)');
+                mkbBadge.textContent = 'L50.0';
+            }
+
+            // Индикатор динамики
+            const dynEl = document.getElementById('dynamics-pill');
+            if (!isNaN(sbpAfter) && !isNaN(dbpAfter)) {
+                const spPart = !isNaN(spo2After) ? `, SpO₂ ${spo2After}%` : '';
+                dynEl.className = sbpAfter < 90
+                    ? 'text-xs font-bold text-red-800 bg-red-100 rounded-xl px-3 py-2 border border-red-300'
+                    : 'text-xs font-bold text-emerald-800 bg-emerald-100 rounded-xl px-3 py-2 border border-emerald-300';
+                dynEl.textContent = K(`После помощи: АД ${sbpAfter}/${dbpAfter}${spPart}`, `Көмектен кейін: ҚҚ ${sbpAfter}/${dbpAfter}${spPart}`);
+            } else {
+                dynEl.className = 'text-xs font-medium text-slate-500 bg-slate-100 rounded-xl px-3 py-2 border border-slate-200';
+                dynEl.textContent = K('Динамика: —', 'Динамика: —');
+            }
+
+            // 3. Светофор тяжести и тактики
+            const tlBox = document.getElementById('traffic-light-box');
+            const tlIcon = document.getElementById('tl-icon');
+            const tlBadge = document.getElementById('tl-badge');
+            const tlRule = document.getElementById('tl-rule-pill');
+            const tlTitle = document.getElementById('tl-title');
+            const tlTactics = document.getElementById('tl-tactics');
+
+            tlRule.textContent = K('ПРЕПАРАТ №1: Эпинефрин 0,1% в/м в бедро (НЕ п/к и НЕ в ягодицу!)', '№1 ПРЕПАРАТ: Эпинефрин 0,1% санға б/і (тері астына ЕМЕС!)');
+
+            if (isAnaphylaxis) {
+                tlBox.className = 'rounded-2xl p-5 border-2 shadow-sm transition-colors duration-200 bg-red-50 border-red-500';
+                tlIcon.className = 'w-10 h-10 rounded-xl bg-red-600 text-white flex items-center justify-center font-extrabold text-lg shrink-0';
+                tlIcon.textContent = '!';
+                tlBadge.className = 'text-xs font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-red-600 text-white';
+                tlBadge.textContent = K('КРАСНЫЙ — АНАФИЛАКСИЯ / АНАФИЛАКТИЧЕСКИЙ ШОК (T78.2)', 'ҚЫЗЫЛ — АНАФИЛАКСИЯ / АНАФИЛАКТИКАЛЫҚ ШОК (T78.2)');
+                tlTitle.textContent = K('Немедленно Эпинефрин (Адреналин) в/м в бедро + экстренная госпитализация в ОРИТ', 'Дереу санға б/і Эпинефрин (Адреналин) + ЖАҚБ-ға шұғыл госпитализация');
+                tlTactics.textContent = K(
+                    'Алгоритм (КП МЗ РК): 1) Прекратить контакт с аллергеном. 2) Немедленно ввести Эпинефрин (Адреналин) 0,1% (1 мг/мл) в/м в середину переднебоковой поверхности бедра: старше 12 лет — 0,5 мг (0,5 мл), 6–12 лет — 0,3 мг (0,3 мл), 0–6 лет — 0,2 мг (0,2 мл); при отсутствии эффекта повторить через 5–10 мин. 3) Уложить горизонтально с приподнятыми ногами (не сажать резко — риск синдрома «пустого сердца»!). 4) Кислород 6–10 л/мин, венозный доступ + NaCl 0,9%, затем ГКС (преднизолон/дексаметазон) и антигистаминные. Обязательная госпитализация в связи с риском двухфазной реакции!',
+                    'Алгоритм (ҚР ДСМ КХ): 1) Аллергенмен жанасуды тоқтату. 2) Дереу Эпинефрин (Адреналин) 0,1% (1 мг/мл) санның алдыңғы-бүйір бетінің ортасына б/і енгізу: 12 жастан асқандарға — 0,5 мг (0,5 мл), 6–12 жас — 0,3 мг (0,3 мл), 0–6 жас — 0,2 мг (0,2 мл); әсері болмаса 5–10 мин кейін қайталау. 3) Аяқтарын көтеріп көлденең жатқызу. 4) Оттегі 6–10 л/мин, веналық қолжетімділік + NaCl 0,9%, содан кейін ГКС және антигистаминдер.'
+                );
+            } else if (isAngioedemaOnly) {
+                tlBox.className = 'rounded-2xl p-5 border-2 shadow-sm transition-colors duration-200 bg-amber-50 border-amber-500';
+                tlIcon.className = 'w-10 h-10 rounded-xl bg-amber-500 text-white flex items-center justify-center font-extrabold text-lg shrink-0';
+                tlIcon.textContent = '⚠';
+                tlBadge.className = 'text-xs font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-amber-600 text-white';
+                tlBadge.textContent = K('ЖЁЛТЫЙ — ОТЁК КВИНКЕ В ОБЛАСТИ ГОЛОВЫ И ШЕИ (T78.3)', 'САРЫ — БАС ПЕН МОЙЫН АЙМАҒЫНДАҒЫ КВИНКЕ ІСІНУІ (T78.3)');
+                tlTitle.textContent = K('Высокий риск перехода отёка на гортань — госпитализация в стационар', 'Ісінудің көмейге өту қаупі жоғары — стационарға госпитализация');
+                tlTactics.textContent = K(
+                    'Тактика: ангиоотёк в области лица, губ и языка в любой момент может распространиться на слизистую гортани. Обеспечить венозный доступ, ввести преднизолон 60–90 мг (или дексаметазон 8 мг) в/в + хлоропирамин 2% — 1–2 мл в/в медленно. При малейших признаках осиплости голоса или затруднения дыхания — немедленно Эпинефрин 0,1% в/м! Доставить в стационар для наблюдения.',
+                    'Тактикасы: бет, ерін және тіл аймағындағы ангиоісіну кез келген сәтте көмейдің шырышты қабатына таралуы мүмкін. Веналық қолжетімділік, преднизолон 60–90 мг в/і + хлоропирамин 2% — 1–2 мл в/і баяу. Дауыс қарлығуының алғашқы белгілерінде — дереу Эпинефрин 0,1% б/і!'
+                );
+            } else {
+                tlBox.className = 'rounded-2xl p-5 border-2 shadow-sm transition-colors duration-200 bg-emerald-50 border-emerald-500/60';
+                tlIcon.className = 'w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-extrabold text-lg shrink-0';
+                tlIcon.textContent = '✓';
+                tlBadge.className = 'text-xs font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-600 text-white';
+                tlBadge.textContent = K('ЗЕЛЁНЫЙ — ОСТРАЯ КРАПИВНИЦА БЕЗ ПРИЗНАКОВ АНАФИЛАКСИИ (L50)', 'ЖАСЫЛ — АНАФИЛАКСИЯ БЕЛГІЛЕРІ ЖОҚ ЖІТІ ЕСЕКЖЕМ (L50)');
+                tlTitle.textContent = K('Локализованная кожная реакция при стабильной гемодинамике и свободном дыхании', 'Тұрақты гемодинамика және еркін тыныс алу кезіндегі жергілікті тері реакциясы');
+                tlTactics.textContent = K(
+                    'Тактика: прекратить контакт с аллергеном, ввести антигистаминный препарат (хлоропирамин 2% — 1–2 мл в/м или в/в), при распространённой сыпи — преднизолон 30–60 мг в/м или в/в. Наблюдать 20–30 минут на вызове для исключения прогрессирования; при полном регрессе элементов возможно оставление на месте с передачей актива в ПМСП.',
+                    'Тактикасы: аллергенмен жанасуды тоқтату, антигистаминдік препарат енгізу (хлоропирамин 2% — 1–2 мл б/і немесе в/і), жайылған бөртпеде — преднизолон 30–60 мг б/і немесе в/і. Үдеуін жоққа шығару үшін 20–30 минут бақылау.'
+                );
+            }
+
+            buildReports({ ageGroup, sbp, dbp, hr, spo2, sbpAfter, dbpAfter, spo2After, isAnaphylaxis, isAngioedemaOnly });
+        }
+
+        function buildReports({ ageGroup, sbp, dbp, hr, spo2, sbpAfter, dbpAfter, spo2After, isAnaphylaxis, isAngioedemaOnly }) {
+            const parts = [];
+            const allergen = document.getElementById('allergenName').value.trim();
+            const onset = document.getElementById('onsetTime').value.trim();
+            const trigObj = OPTIONS.triggers.find(t => t.id === selected.trigger);
+            const ageTextMap = {
+                child_0_6: K('возрастная категория 0–6 лет', 'жас санаты 0–6 жас'),
+                child_6_12: K('возрастная категория 6–12 лет', 'жас санаты 6–12 жас'),
+                adult: K('возрастная категория старше 12 лет', 'жас санаты 12 жастан асқан')
+            };
+
+            // 1. Вступление и связь с триггером
+            let intro = K('Осмотр пациента с острой аллергической реакцией', 'Жіті аллергиялық реакциясы бар науқасты қарау');
+            if (trigObj) intro += ` (${K(trigObj.textRu, trigObj.textKz)}${allergen ? ' — ' + allergen : ''})`;
+            if (onset) intro += K(`, симптомы развились ${onset}`, `, симптомдар ${onset} дамыды`);
+            intro += '.';
+            parts.push(intro);
+
+            // 2. Анамнез
+            const histList = OPTIONS.history.filter(h => selected.history.has(h.id)).map(h => K(h.textRu, h.textKz));
+            if (histList.length > 0) parts.push(`${histList.join('; ')}.`);
+
+            // 3. Поражение кожи, дыхания, ЖКТ
+            const skinList = OPTIONS.skin.filter(s => selected.skin.has(s.id)).map(s => s.textRu);
+            if (skinList.length > 0) parts.push(`${skinList.join('. ')}.`);
+
+            const respList = OPTIONS.resp.filter(r => selected.resp.has(r.id)).map(r => r.textRu);
+            if (respList.length > 0) parts.push(`${respList.join('. ')}.`);
+
+            const giList = OPTIONS.gi.filter(g => selected.gi.has(g.id)).map(g => g.textRu);
+            if (giList.length > 0) parts.push(`${giList.join('. ')}.`);
+
+            // 4. Красные флаги
+            const rfList = OPTIONS.redFlags.filter(r => selected.redFlags.has(r.id)).map(r => r.textRu);
+            if (rfList.length > 0) {
+                parts.push(K(
+                    `Выявлены жизнеугрожающие проявления анафилаксии: ${rfList.join(', ')}.`,
+                    `Анафилаксияның өмірге қауіпті көріністері анықталды: ${rfList.join(', ')}.`
+                ));
+            }
+
+            // 5. Гемодинамика
+            const vitals = [];
+            if (!isNaN(sbp) && !isNaN(dbp)) vitals.push(`АД ${sbp}/${dbp} мм рт.ст.`);
+            if (!isNaN(hr)) vitals.push(`ЧСС ${hr} уд/мин`);
+            if (!isNaN(spo2)) vitals.push(`SpO₂ ${spo2}%`);
+            if (ageTextMap[ageGroup]) vitals.push(ageTextMap[ageGroup]);
+            if (vitals.length > 0) {
+                parts.push(K(`Гемодинамика и витальные показатели при осмотре: ${vitals.join(', ')}.`, `Қарау кезіндегі гемодинамика және витальды көрсеткіштер: ${vitals.join(', ')}.`));
+            }
+
+            // 6. Терапия и динамика
+            const therapy = document.getElementById('therapyInput').value.trim();
+            if (therapy) {
+                parts.push(K(`Оказана неотложная помощь: ${therapy}.`, `Көрсетілген шұғыл көмек: ${therapy}.`));
+            }
+            if (!isNaN(sbpAfter) && !isNaN(dbpAfter)) {
+                const spPart = !isNaN(spo2After) ? `, SpO₂ ${spo2After}%` : '';
+                parts.push(K(
+                    `В динамике на фоне проведённой терапии состояние с положительной динамикой: АД ${sbpAfter}/${dbpAfter} мм рт.ст.${spPart}, дыхание свободное.`,
+                    `Жүргізілген ем аясында оң динамика байқалады: ҚҚ ${sbpAfter}/${dbpAfter} сын.бағ.мм${spPart}, тынысы еркін.`
+                ));
+            }
+
+            // 7. Маршрутизация
+            const outcome = document.getElementById('outcomeSelect').value;
+            const dest = document.getElementById('destination').value.trim();
+            const outMap = {
+                hosp_icu: K(
+                    `Пациент экстренно транспортирован на носилках в реанимационное отделение / противошоковую палату стационара${dest ? ' (' + dest + ')' : ''} в связи с риском двухфазной анафилактической реакции.`,
+                    `Екі фазалы анафилактикалық реакция қаупіне байланысты науқас зембілде стационардың реанимация бөлімшесіне${dest ? ' (' + dest + ')' : ''} шұғыл тасымалданды.`
+                ),
+                hosp_ther: K(
+                    `Пациент доставлен в приёмный покой дежурного стационара${dest ? ' (' + dest + ')' : ''} для продолжения терапии и динамического наблюдения.`,
+                    `Науқас емді жалғастыру және динамикалық бақылау үшін кезекші стационардың қабылдау бөліміне${dest ? ' (' + dest + ')' : ''} жеткізілді.`
+                ),
+                left_home: K(
+                    'После оказания помощи кожный зуд и уртикарные высыпания значительно регрессировали, гемодинамика и дыхание стабильны; пациент оставлен на месте с рекомендациями по гипоаллергенной диете и приёму антигистаминных препаратов, передан актив в ПМСП.',
+                    'Көмек көрсетілгеннен кейін тері қышуы мен уртикарлы бөртпелер айтарлықтай азайды, гемодинамика мен тыныс алуы тұрақты; науқас орнында қалдырылып, МСАК-қа актив берілді.'
+                ),
+                refusal: K(
+                    'От предложенной госпитализации пациент категорически отказался; разъяснены риски рецидива и двухфазной анафилаксии, оформлен письменный отказ, передан актив в ПМСП и доложено старшему врачу смены.',
+                    'Ұсынылған госпитализациядан науқас үзілді-кесілді бас тартты; қайталану және екі фазалы анафилаксия қауіптері түсіндірілді, жазбаша бас тарту ресімделді.'
+                )
+            };
+            if (outMap[outcome]) parts.push(outMap[outcome]);
+
+            document.getElementById('report-preview').textContent = parts.join(' ');
+
+            // SBAR
+            const diagStr = isAnaphylaxis
+                ? 'Анафилактический шок / анафилаксия (T78.2)'
+                : isAngioedemaOnly
+                    ? 'Ангионевротический отёк Квинке (T78.3)'
+                    : 'Острая аллергическая крапивница (L50.0)';
+
+            const sbarLines = [
+                `S (Ситуация): Бригада СМП доставляет пациента с диагнозом: ${diagStr}.`,
+                `B (Анамнез): Триггер — ${allergen || (trigObj ? trigObj.ru : 'уточняется')}${onset ? ', развитие ' + onset : ''}. ${histList.join('; ')}.`,
+                `A (Оценка): Исходно АД ${!isNaN(sbp) && !isNaN(dbp) ? sbp + '/' + dbp : '—'} мм рт.ст., ЧСС ${!isNaN(hr) ? hr : '—'} уд/мин, SpO₂ ${!isNaN(spo2) ? spo2 + '%' : '—'}. ${rfList.length > 0 ? 'Критерии анафилаксии: ' + rfList.join(', ') + '.' : ''}`,
+                `R (Помощь/Запрос): ${therapy || 'Эпинефрин в/м, инфузионная терапия, ГКС'}. ${isAnaphylaxis ? 'Просим подготовить противошоковую палату / ОРИТ и набор для интубации!' : 'Просим принять пациента в приёмном покое для наблюдения.'}`
+            ];
+            document.getElementById('sbar-preview').textContent = sbarLines.join('\n');
+        }
+
+        // ═══════════════════════════════════════════════════════════
+        // СЕРТИФИКАЦИОННЫЙ ЗНАК (КГП «ОССМП» УЗКО)
+        // ═══════════════════════════════════════════════════════════
+        const CERT_ORG = 'КГП «ОССМП» УЗКО';
+        function renderCert() {
+            const c = '#006684', c2 = '#005068', bg = '#f0f7fa';
+            const ring = K('УЧЕБНО-СИМУЛЯЦИОННЫЙ ЦЕНТР', 'ОҚУ-СИМУЛЯЦИЯЛЫҚ ОРТАЛЫҒЫ');
+            const uid = 'cs' + Math.random().toString(36).slice(2, 7);
+            const svg = `<svg width="78" height="78" viewBox="0 0 120 120" role="img" style="flex-shrink:0">
+              <defs>
+                <path id="${uid}t" d="M19.9,80.43 A45,45 0 1,1 100.1,80.43" />
+                <path id="${uid}b" d="M19.32,86.41 A48.5,48.5 0 0,0 100.68,86.41" />
+              </defs>
+              <circle cx="60" cy="60" r="58" fill="${bg}" stroke="${c}" stroke-width="2.5"/>
+              <circle cx="60" cy="60" r="37" fill="none" stroke="${c}" stroke-width="1.2"/>
+              <circle cx="60" cy="60" r="54" fill="none" stroke="${c}" stroke-width="0.8" stroke-dasharray="2 2.2"/>
+              <text font-family="Inter, Arial, sans-serif" font-size="${lang === 'kz' ? 8 : 7.6}" font-weight="700" fill="${c2}" letter-spacing="0.5">
+                <textPath href="#${uid}t" startOffset="50%" text-anchor="middle">${ring}</textPath>
+              </text>
+              <text font-family="Inter, Arial, sans-serif" font-size="8.6" font-weight="800" fill="${c2}" letter-spacing="0.6">
+                <textPath href="#${uid}b" startOffset="50%" text-anchor="middle">${CERT_ORG}</textPath>
+              </text>
+              <path d="M53 40 h14 v13 h13 v14 h-13 v13 h-14 v-13 h-13 v-14 h13 z" fill="${c}" opacity="0.92"/>
+              <path d="M51 60 l6 6 l12 -13" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+              <text x="60" y="91" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="8" font-weight="800" fill="${c2}" letter-spacing="1">${K('СМП', 'ЖМЖ')}</text>
+            </svg>`;
+
+            document.getElementById('cert-badge').innerHTML = `${svg}
+              <div class="min-w-0">
+                <div class="text-[11px] font-semibold text-medical-600 tracking-wide">${K('Сертифицировано', 'Сертификатталған')}</div>
+                <div class="text-sm sm:text-base font-bold text-slate-800 leading-snug">${K('Учебно-симуляционный центр', 'Оқу-симуляциялық орталығы')}<br>${CERT_ORG}</div>
+                <div class="text-xs text-slate-500 mt-0.5">${K('Шаблон карты вызова СМП: Острые аллергические реакции / Анафилаксия', 'ЖМЖ шақыру картасының үлгісі: Жіті аллергиялық реакциялар / Анафилаксия')}</div>
+              </div>`;
+        }
+
+        // ═══════════════════════════════════════════════════════════
+        // КОПИРОВАНИЕ И СБРОС
+        // ═══════════════════════════════════════════════════════════
+        function copyText(elementId) {
+            const text = document.getElementById(elementId).textContent;
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+                document.execCommand('copy');
+                showToast(K('Скопировано в буфер обмена', 'Алмасу буферіне көшірілді'));
+            } catch (e) {
+                showToast(K('Не удалось скопировать текст', 'Мәтінді көшіру мүмкін болмады'));
+            }
+            document.body.removeChild(ta);
+        }
+
+        function resetForm() {
+            ['allergenName', 'onsetTime', 'sbp', 'dbp', 'hr', 'spo2', 'therapyInput', 'sbpAfter', 'dbpAfter', 'spo2After', 'destination'].forEach(id => {
+                document.getElementById(id).value = '';
+            });
+            document.getElementById('patientAgeGroup').value = 'adult';
+            document.getElementById('outcomeSelect').value = 'hosp_icu';
+            document.getElementById('mkb-badge').textContent = 'L50 / T78.3 / T78.2';
+
+            selected = {
+                trigger: 'drug',
+                history: new Set(['no_self_med']),
+                skin: new Set(['urticaria_local']),
+                resp: new Set(['resp_clear']),
+                gi: new Set(['gi_ok']),
+                redFlags: new Set()
+            };
+
+            renderAllGroups();
+            updateAll();
+            showToast(K('Форма сброшена', 'Пішін тазартылды'));
+        }
+
+        function checkIconSvg() {
+            return `<svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg>`;
+        }
+
+        let toastTimer;
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-message').textContent = msg;
+            toast.classList.remove('opacity-0');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => toast.classList.add('opacity-0'), 2300);
+        }
+
+        // Инициализация
+        updateLangUI();
+        renderAllGroups();
+        renderCert();
+        updateAll();
+    </script>
+</body>
+</html>
