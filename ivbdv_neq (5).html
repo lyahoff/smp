@@ -28,6 +28,8 @@
             }
         }
     </script>
+<style>html.smp-embedded body > header { display: none !important; }</style>
+<script>if (new URLSearchParams(location.search).has("embed")) document.documentElement.classList.add("smp-embedded");</script>
 </head>
 <body class="bg-slate-50 text-slate-800 font-sans antialiased pb-28">
 
@@ -1728,6 +1730,13 @@
         initDefaultState();
         renderAllChips();
         updateAll();
+    </script>
+<script>
+        window.addEventListener("message", event => {
+            if (event.data?.type !== "smp-reset-template") return;
+            if (typeof resetForm === "function") resetForm();
+            else if (typeof askResetForm === "function") askResetForm();
+        });
     </script>
 </body>
 </html>

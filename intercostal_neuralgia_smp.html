@@ -1,0 +1,1028 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Осмотр при межрёберной невралгии + Светофор</title>
+    <!-- Подключение Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Шрифт Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        medical: {
+                            50: '#f0f7fa',
+                            100: '#d9ecf4',
+                            600: '#006684',
+                            700: '#005068',
+                            800: '#003c4e',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+<style>html.smp-embedded body > header { display: none !important; }</style>
+<script>if (new URLSearchParams(location.search).has("embed")) document.documentElement.classList.add("smp-embedded");</script>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased pb-28">
+
+    <!-- Верхняя панель навигации -->
+    <header class="bg-medical-600 text-white sticky top-0 z-20 shadow-md">
+        <div class="max-w-3xl mx-auto px-4 py-3.5 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <svg class="w-6 h-6 text-sky-200 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                </svg>
+                <div class="min-w-0">
+                    <h1 class="text-base sm:text-lg font-bold tracking-tight leading-tight truncate">Осмотр при межрёберной невралгии + Светофор</h1>
+                    <p class="text-[11px] text-sky-100/85 hidden sm:block truncate">Локальный статус межрёберных промежутков, дифдиагностика торакалгий, ЭКГ-контроль и тактика СМП</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+                <div class="flex rounded-lg overflow-hidden border border-white/40" role="group" aria-label="Язык / Тіл">
+                    <button type="button" id="btn-lang-ru" onclick="setLang('ru')">RU</button>
+                    <button type="button" id="btn-lang-kz" onclick="setLang('kz')">ҚАЗ</button>
+                </div>
+                <button type="button" onclick="resetForm()" title="Сбросить к норме" class="flex items-center gap-1.5 bg-medical-700 hover:bg-medical-800 active:scale-95 transition px-3 py-1.5 rounded-lg text-sm font-medium shrink-0">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                    </svg>
+                    <span>Сброс</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Основной контейнер формы -->
+    <main class="max-w-3xl mx-auto px-4 pt-5 space-y-5">
+
+        <!-- БЛОК 1: Витальные показатели, ЭКГ и аускультация лёгких -->
+        <section class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 space-y-4">
+            <div class="flex items-center justify-between gap-2">
+                <h2 class="text-base sm:text-lg font-bold text-medical-600">1. Витальные показатели, ЭКГ и кардиореспираторный скрининг</h2>
+                <span class="text-xs text-slate-400 font-medium shrink-0">Исключение ОКС / ТЭЛА</span>
+            </div>
+
+            <!-- Сетка витальных показателей -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
+                <div>
+                    <div class="flex items-center justify-between gap-1 mb-1">
+                        <label for="bp" class="block text-xs font-medium text-slate-500">АД (мм рт. ст.)</label>
+                        <span id="bp-badge" class="text-[11px] font-semibold text-right"></span>
+                    </div>
+                    <input type="text" id="bp" placeholder="125/80" oninput="updateAll()"
+                        class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:border-medical-600 focus:ring-2 focus:ring-medical-600/20 outline-none transition">
+                </div>
+                <div>
+                    <label for="hr" class="block text-xs font-medium text-slate-500 mb-1">ЧСС (уд/мин)</label>
+                    <input type="number" inputmode="numeric" id="hr" placeholder="78" oninput="updateAll()"
+                        class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:border-medical-600 focus:ring-2 focus:ring-medical-600/20 outline-none transition">
+                </div>
+                <div>
+                    <div class="flex items-center justify-between gap-1 mb-1">
+                        <label for="spo2" class="block text-xs font-medium text-slate-500">SpO₂ (%)</label>
+                        <span id="spo2-badge" class="text-[11px] font-semibold text-right"></span>
+                    </div>
+                    <input type="number" inputmode="numeric" id="spo2" placeholder="98" oninput="updateAll()"
+                        class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:border-medical-600 focus:ring-2 focus:ring-medical-600/20 outline-none transition">
+                </div>
+                <div>
+                    <div class="flex items-center justify-between gap-1 mb-1">
+                        <label for="rr" class="block text-xs font-medium text-slate-500">ЧД (в мин)</label>
+                        <span id="rr-badge" class="text-[11px] font-semibold text-right"></span>
+                    </div>
+                    <input type="number" inputmode="numeric" id="rr" placeholder="16" oninput="updateAll()"
+                        class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:border-medical-600 focus:ring-2 focus:ring-medical-600/20 outline-none transition">
+                </div>
+                <div>
+                    <div class="flex items-center justify-between gap-1 mb-1">
+                        <label for="temp" class="block text-xs font-medium text-slate-500">Температура (°C)</label>
+                        <span id="temp-badge" class="text-[11px] font-semibold text-right"></span>
+                    </div>
+                    <input type="text" inputmode="decimal" id="temp" placeholder="36.6" oninput="updateAll()"
+                        class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:border-medical-600 focus:ring-2 focus:ring-medical-600/20 outline-none transition">
+                </div>
+                <div class="col-span-2 sm:col-span-3">
+                    <span class="block text-xs font-medium text-slate-500 mb-1">ЭКГ в 12 отведениях (обязательно при левосторонней и загрудинной боли):</span>
+                    <div class="flex flex-wrap gap-1.5" id="group-ecg"></div>
+                </div>
+            </div>
+
+            <hr class="border-slate-100">
+
+            <div>
+                <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Аускультация лёгких и сердца:</p>
+                <div class="flex flex-wrap gap-2" id="group-auscultation"></div>
+            </div>
+        </section>
+
+        <!-- БЛОК 2: Характеристика болевого синдрома (ВАШ) -->
+        <section class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 space-y-4">
+            <div class="flex items-center justify-between gap-2">
+                <h2 class="text-base sm:text-lg font-bold text-medical-600">2. Характеристика болевого синдрома (ВАШ)</h2>
+                <span id="vas-badge" class="text-xs font-bold px-2.5 py-0.5 rounded-lg bg-amber-100 text-amber-900 border border-amber-300 shrink-0">ВАШ: 6 баллов (умеренная боль)</span>
+            </div>
+
+            <div>
+                <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Интенсивность боли по ВАШ (0–10 баллов):</p>
+                <div class="flex flex-wrap gap-1.5" id="group-vas"></div>
+            </div>
+
+            <hr class="border-slate-100">
+
+            <div>
+                <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Сторона и уровень межрёберных промежутков:</p>
+                <div class="flex flex-wrap gap-2" id="group-side"></div>
+                <div class="mt-2.5">
+                    <input type="text" id="intercostalLevel" placeholder="Уточните межрёберья (напр. IV–VI межрёберья по передней и средней подмышечной линии)" oninput="updateAll()"
+                        class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:border-medical-600 focus:ring-2 focus:ring-medical-600/20 outline-none transition">
+                </div>
+            </div>
+
+            <hr class="border-slate-100">
+
+            <div>
+                <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Характер боли и провоцирующие факторы:</p>
+                <div class="flex flex-wrap gap-2" id="group-painPattern"></div>
+            </div>
+        </section>
+
+        <!-- БЛОК 3: Локальный статус межрёберных нервов (Status localis) -->
+        <section class="bg-white rounded-2xl p-5 shadow-sm border-2 border-medical-600/30 space-y-4">
+            <div class="flex items-center justify-between gap-2">
+                <div>
+                    <h2 class="text-base sm:text-lg font-bold text-medical-600">3. Локальный неврологический статус (Status localis)</h2>
+                    <p class="text-xs text-slate-500">Пальпация болевых точек межрёберного нерва, кожные покровы и чувствительность</p>
+                </div>
+                <span class="text-xs text-slate-400 font-medium shrink-0">Точки Балле — Валле</span>
+            </div>
+
+            <!-- 3.1 Пальпация межрёберных промежутков и триггерных точек -->
+            <div>
+                <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Пальпация межрёберных промежутков и болевых точек (Балле — Валле):</p>
+                <div class="flex flex-wrap gap-2" id="group-palpationPoints"></div>
+            </div>
+
+            <hr class="border-slate-100">
+
+            <!-- 3.2 Осмотр кожных покровов грудной клетки (Herpes zoster) -->
+            <div>
+                <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Осмотр кожных покровов по ходу межрёберного нерва:</p>
+                <div class="flex flex-wrap gap-2" id="group-skin"></div>
+            </div>
+
+            <hr class="border-slate-100">
+
+            <!-- 3.3 Чувствительность и мышечно-тонический компонент -->
+            <div>
+                <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Чувствительность в зоне иннервации и вертебральный компонент:</p>
+                <div class="flex flex-wrap gap-2" id="group-sensory"></div>
+            </div>
+        </section>
+
+        <!-- БЛОК 4: Дифференциальная диагностика и «Красные флаги» торакалгии -->
+        <section class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 space-y-4">
+            <div class="flex items-start justify-between gap-3">
+                <div>
+                    <h2 class="text-base sm:text-lg font-bold text-medical-600">4. Исключение жизнеугрожающих причин торакалгии («Красные флаги»)</h2>
+                    <p class="text-xs text-slate-500">ОКС, расслоение аорты, ТЭЛА, спонтанный пневмоторакс, плевропневмония</p>
+                </div>
+                <span class="text-xs text-red-500 font-bold text-right shrink-0">RED FLAGS</span>
+            </div>
+
+            <div class="flex flex-wrap gap-2" id="group-redFlags"></div>
+        </section>
+
+        <!-- БЛОК 5: СВЕТОФОР ТЯЖЕСТИ И МАРШРУТИЗАЦИИ -->
+        <section id="traffic-light-card" class="rounded-2xl p-5 border-2 shadow-sm transition-colors duration-300 bg-emerald-50 border-emerald-500">
+            <div class="flex items-start justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <div class="flex flex-col gap-1.5 bg-slate-900 p-2 rounded-xl shrink-0 shadow-inner">
+                        <span id="light-red" class="w-4 h-4 rounded-full bg-red-950 transition-all duration-300"></span>
+                        <span id="light-yellow" class="w-4 h-4 rounded-full bg-amber-950 transition-all duration-300"></span>
+                        <span id="light-green" class="w-4 h-4 rounded-full bg-emerald-400 shadow-[0_0_10px_#34d399] transition-all duration-300"></span>
+                    </div>
+                    <div>
+                        <span id="tl-badge" class="inline-block text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-600 text-white mb-1">
+                            ЗЕЛЕНЫЙ УРОВЕНЬ — НЕОСЛОЖНЕННАЯ МЕЖРЁБЕРНАЯ НЕВРАЛГИЯ
+                        </span>
+                        <h3 id="tl-title" class="text-base sm:text-lg font-extrabold text-emerald-950">
+                            Кардиореспираторных угроз не выявлено. Обезболивание на месте и передача в ПМСП
+                        </h3>
+                    </div>
+                </div>
+            </div>
+            <div id="tl-reasons" class="mt-3 text-sm text-slate-700 space-y-1"></div>
+        </section>
+
+        <!-- БЛОК 6: МОНОЛИТНЫЙ СТАТУС ДЛЯ МЕДИЦИНСКОЙ КАРТЫ -->
+        <section class="bg-medical-50 rounded-2xl p-5 border border-medical-600/25 shadow-sm">
+            <div class="flex items-center justify-between gap-2 mb-2.5">
+                <h3 class="text-sm font-bold text-medical-700">Монолитный статус для медицинской карты (Status localis):</h3>
+                <button type="button" onclick="copyText('report-preview', 'Локальный статус скопирован в карту!')" class="text-xs font-semibold text-medical-700 bg-white hover:bg-medical-100 px-3 py-1.5 rounded-lg border border-medical-600/30 transition flex items-center gap-1.5 shrink-0">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2"></path>
+                    </svg>
+                    <span>Копировать статус</span>
+                </button>
+            </div>
+            <div id="report-preview" class="font-sans text-sm text-slate-800 leading-relaxed bg-white p-4 rounded-xl border border-slate-200/80 select-all"></div>
+        </section>
+
+        <!-- БЛОК 7: ТАКТИКА БРИГАДЫ СМП -->
+        <section class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm space-y-3">
+            <div class="flex items-center justify-between gap-2">
+                <div>
+                    <h3 class="text-base font-bold text-medical-600">Тактика бригады СМП и обезболивание</h3>
+                    <p class="text-xs text-slate-500">Формируется автоматически по данным ЭКГ, ВАШ и исключению ургентных масок</p>
+                </div>
+                <button type="button" onclick="copyText('tactics-preview', 'Тактика бригады СМП скопирована!')" class="shrink-0 text-xs font-semibold text-medical-700 bg-medical-50 hover:bg-medical-100 px-3 py-1.5 rounded-lg border border-medical-600/30 transition flex items-center gap-1.5">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2"></path>
+                    </svg>
+                    <span>Копировать тактику</span>
+                </button>
+            </div>
+            <div id="tactics-preview" class="text-sm text-slate-800 leading-relaxed bg-slate-50 p-4 rounded-xl border border-slate-200 whitespace-pre-line select-all"></div>
+        </section>
+
+        <!-- СЕРТИФИКАЦИОННЫЙ ЗНАК -->
+        <section id="cert-badge" class="flex items-center gap-4 bg-white rounded-2xl p-4 border border-medical-600/25 shadow-sm"></section>
+
+    </main>
+
+    <!-- Фиксированная нижняя панель -->
+    <div class="fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur-md border-t border-slate-200 p-3.5 z-20 shadow-lg">
+        <div class="max-w-3xl mx-auto">
+            <button type="button" onclick="copyText('report-preview', 'Локальный статус скопирован в карту!')" class="w-full bg-medical-600 hover:bg-medical-700 active:scale-[0.99] text-white font-semibold py-3.5 px-6 rounded-xl shadow-md flex items-center justify-center gap-2 transition text-base">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"></path>
+                </svg>
+                <span>Скопировать статус в карту</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Всплывающее уведомление (Toast) -->
+    <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-sm font-medium px-4 py-2.5 rounded-xl shadow-xl opacity-0 pointer-events-none transition-opacity duration-200 z-50 flex items-center gap-2">
+        <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path>
+        </svg>
+        <span id="toast-message">Скопировано в буфер обмена</span>
+    </div>
+
+    <script>
+        // ═══════════════════════════════════════════════════════════
+        // ЯЗЫК ИНТЕРФЕЙСА (RU / ҚАЗ)
+        // ═══════════════════════════════════════════════════════════
+        const KZ = {
+            'Осмотр при межрёберной невралгии + Светофор': 'Қабырғааралық невралгия кезіндегі қарау + Бағдаршам',
+            'Локальный статус межрёберных промежутков, дифдиагностика торакалгий, ЭКГ-контроль и тактика СМП': 'Қабырғааралық кеңістіктердің жергілікті статусы, торакалгиялардың дифдиагностикасы, ЭКГ-бақылау және ЖМЖ тактикасы',
+            'RU': 'RU',
+            'ҚАЗ': 'ҚАЗ',
+            'Сброс': 'Тазарту',
+            'Сбросить к норме': 'Қалыпқа қайтару',
+
+            '1. Витальные показатели, ЭКГ и кардиореспираторный скрининг': '1. Өмірлік көрсеткіштер, ЭКГ және кардиореспираторлық скрининг',
+            'Исключение ОКС / ТЭЛА': 'ЖКС / ӨАТЭ жоққа шығару',
+            'АД (мм рт. ст.)': 'АҚ (мм с.б.)',
+            'ЧСС (уд/мин)': 'ЖСЖ (рет/мин)',
+            'SpO₂ (%)': 'SpO₂ (%)',
+            'ЧД (в мин)': 'ТАЖ (мин ішінде)',
+            'Температура (°C)': 'Дене қызуы (°C)',
+            'ЭКГ в 12 отведениях (обязательно при левосторонней и загрудинной боли):': '12 әкетудегі ЭКГ (сол жақты және төс артындағы ауырсынуда міндетті):',
+            'Аускультация лёгких и сердца:': 'Өкпе мен жүрек аускультациясы:',
+
+            '2. Характеристика болевого синдрома (ВАШ)': '2. Ауырсыну синдромының сипаттамасы (ВАШ)',
+            'Интенсивность боли по ВАШ (0–10 баллов):': 'ВАШ бойынша ауырсыну қарқындылығы (0–10 балл):',
+            'Сторона и уровень межрёберных промежутков:': 'Қабырғааралық кеңістіктердің жағы мен деңгейі:',
+            'Уточните межрёберья (напр. IV–VI межрёберья по передней и средней подмышечной линии)': 'Қабырғааралықтарды нақтылаңыз (мыс. алдыңғы және ортаңғы қолтық сызығы бойынша IV–VI қабырғааралықтар)',
+            'Характер боли и провоцирующие факторы:': 'Ауырсыну сипаты және қоздырушы факторлар:',
+
+            '3. Локальный неврологический статус (Status localis)': '3. Жергілікті неврологиялық статус (Status localis)',
+            'Пальпация болевых точек межрёберного нерва, кожные покровы и чувствительность': 'Қабырғааралық жүйкенің ауырсыну нүктелерін пальпациялау, тері жабындары және сезімталдық',
+            'Точки Балле — Валле': 'Балле — Валле нүктелері',
+            'Пальпация межрёберных промежутков и болевых точек (Балле — Валле):': 'Қабырғааралық кеңістіктер мен ауырсыну нүктелерін (Балле — Валле) пальпациялау:',
+            'Осмотр кожных покровов по ходу межрёберного нерва:': 'Қабырғааралық жүйке бойымен тері жабындарын қарау:',
+            'Чувствительность в зоне иннервации и вертебральный компонент:': 'Иннервация аймағындағы сезімталдық және вертебралды компонент:',
+
+            '4. Исключение жизнеугрожающих причин торакалгии («Красные флаги»)': '4. Торакалгияның өмірге қауіп төндіретін себептерін жоққа шығару («Қызыл жалаушалар»)',
+            'ОКС, расслоение аорты, ТЭЛА, спонтанный пневмоторакс, плевропневмония': 'ЖКС, қолқаның қатпарлануы, ӨАТЭ, спонтанды пневмоторакс, плевропневмония',
+
+            'Монолитный статус для медицинской карты (Status localis):': 'Медициналық картаға арналған біртұтас статус (Status localis):',
+            'Копировать статус': 'Статусты көшіру',
+            'Тактика бригады СМП и обезболивание': 'ЖМЖ бригадасының тактикасы және ауырсынуды басу',
+            'Формируется автоматически по данным ЭКГ, ВАШ и исключению ургентных масок': 'ЭКГ, ВАШ деректері және шұғыл бетперделерді жоққа шығару бойынша автоматты құрылады',
+            'Копировать тактику': 'Тактиканы көшіру',
+            'Скопировать статус в карту': 'Статусты картаға көшіру',
+            'Скопировано в буфер обмена': 'Алмасу буферіне көшірілді',
+
+            // Опции Блока 1
+            'ЭКГ без острой ишемии и нарушений проводимости': 'ЭКГ-да жедел ишемия және өткізгіштік бұзылыстары жоқ',
+            'ЭКГ не проводилась': 'ЭКГ жүргізілмеді',
+            'ишемические изменения / элевация или депрессия ST / инверсия T на ЭКГ!': 'ЭКГ-да ишемиялық өзгерістер / ST элевациясы немесе депрессиясы / T инверсиясы!',
+
+            'дыхание везикулярное, проводится во все отделы равномерно, хрипов нет; тоны сердца ясные, ритмичные': 'тынысы везикулярлы, барлық бөлімдерге біркелкі өтеді, сырылдар жоқ; жүрек тондары анық, ырғақты',
+            'щадящее поверхностное дыхание из-за боли в грудной клетке (хрипов и ослабления нет)': 'кеуде қуысындағы ауырсынуға байланысты аяушы беткей тыныс (сырылдар мен әлсіреу жоқ)',
+            'ослабление / отсутствие дыхания на стороне боли (подозрение на пневмоторакс / гидроторакс)!': 'ауырсыну жағында тыныстың әлсіреуі / жоқтығы (пневмотораксқа / гидротораксқа күдік)!',
+            'крепитация / влажные хрипы / шум трения плевры!': 'крепитация / ылғалды сырылдар / плевраның үйкеліс шуы!',
+
+            // Опции Блока 2
+            'слева по ходу межрёберного нерва': 'қабырғааралық жүйке бойымен сол жақта',
+            'справа по ходу межрёберного нерва': 'қабырғааралық жүйке бойымен оң жақта',
+            'двусторонняя опоясывающая боль в грудном отделе': 'кеуде бөлімінде екі жақты белдеу тәрізді ауырсыну',
+
+            'острая жгучая / стреляющая боль («прострел») по ходу межрёберного промежутка': 'қабырғааралық кеңістік бойымен жіті күйдіріп / атып ауыру («шойырылу»)',
+            'ноющая / стягивающая боль с периодическими прострелами': 'мерзімді атып ауыруы бар сыздап / тартып ауыру',
+            'резко усиливается при глубоком вдохе, кашле, чихании, смехе': 'терең тыныс алғанда, жөтелгенде, түшкіргенде, күлгенде күрт күшейеді',
+            'усиливается при поворотах, наклонах туловища и движении рукой': 'денені бұрғанда, еңкейткенде және қолды қимылдатқанда күшейеді',
+            'возникла после переохлаждения, сквозняка или физической нагрузки': 'тоңудан, жел өтінен немесе физикалық жүктемеден кейін пайда болған',
+
+            // Опции Блока 3
+            'резкая локальная болезненность при пальпации межрёберного промежутка (точки Балле — Валле)': 'қабырғааралық кеңістікті (Балле — Валле нүктелері) пальпациялағанда күрт жергілікті ауырсыну',
+            'болезненность в паравертебральной точке грудного отдела позвоночника': 'омыртқаның кеуде бөлімінің паравертебралды нүктесінде ауырсыну',
+            'болезненность по подмышечной и парастернальной линиям': 'қолтық және парастернальды сызықтар бойынша ауырсыну',
+            'напряжение (дефанс) грудных и паравертебральных мышц на стороне поражения': 'зақымдалған жақта кеуде және паравертебралды бұлшықеттердің ширығуы (дефанс)',
+            'пальпация межрёберных промежутков безболезненна': 'қабырғааралық кеңістіктерді пальпациялау ауырсынусыз',
+
+            'кожные покровы над зоной боли чистые, обычной окраски, высыпаний нет': 'ауырсыну аймағындағы тері жабындары таза, қалыпты түсті, бөртпе жоқ',
+            'локальная гиперемия / отёчность в зоне болевого синдрома': 'ауырсыну синдромы аймағында жергілікті гиперемия / ісіну',
+            'сгруппированные везикулярные высыпания на эритематозном фоне по ходу межрёберья (опоясывающий герпес / Herpes zoster)!': 'қабырғааралық бойымен эритематозды фонда топтасқан везикулярлы бөртпелер (белдеме теміреткі / Herpes zoster)!',
+
+            'гиперестезия / аллодиния (повышенная болезненность при прикосновении) в зоне дерматома': 'дерматом аймағында гиперестезия / аллодиния (жанасу кезінде жоғары ауырсыну)',
+            'гипестезия / чувство онемения и «ползания мурашек» по ходу межрёберья': 'қабырғааралық бойымен гипестезия / ұю және «құмырсқа жорғалау» сезімі',
+            'болезненность и ограничение ротации грудного отдела позвоночника': 'омыртқаның кеуде бөлімінде ауырсыну және ротацияның шектелуі',
+            'чувствительность в зоне межрёберного нерва не нарушена': 'қабырғааралық жүйке аймағында сезімталдық бұзылмаған',
+
+            // Опции Блока 4 (Red Flags)
+            '«красных флагов» не выявлено, боль чётко воспроизводится при пальпации': '«қызыл жалаушалар» анықталмады, ауырсыну пальпация кезінде нақты қайталанады',
+            'давящая / сжимающая боль за грудиной с иррадиацией в левую руку/челюсть, холодный пот (подозрение на ОКС)!': 'сол қолға/жаққа берілетін төс артындағы басып / қысып ауыру, суық тер (ЖКС-қа күдік)!',
+            'внезапная «разрывающая» боль с иррадиацией в межлопаточную область и асимметрией АД/пульса (расслоение аорты)!': 'жауырын арасына берілетін және АҚ/пульс асимметриясы бар кенеттен «жыртылғандай» ауырсыну (қолқаның қатпарлануы)!',
+            'внезапная одышка, тахикардия, кровохарканье (подозрение на ТЭЛА)!': 'кенеттен ентігу, тахикардия, қан түкіру (ӨАТЭ-ге күдік)!',
+            'острая боль после травмы грудной клетки / падения (подозрение на перелом рёбер / пневмоторакс)!': 'кеуде қуысының жарақатынан / құлаудан кейінгі жіті ауырсыну (қабырға сынуына / пневмотораксқа күдік)!',
+            'фебрильная лихорадка, озноб, кашель с мокротой (подозрение на пневмонию / плеврит)!': 'фебрильді қызба, қалтырау, қақырықты жөтел (пневмонияға / плевритке күдік)!',
+
+            // Бейджи
+            'Гипотензия!': 'Гипотензия!',
+            'Высокое АД': 'Жоғары АҚ',
+            'Допустимо': 'Рұқсат етілген',
+            'Гипоксемия!': 'Гипоксемия!',
+            'Снижена (<95%)': 'Төмендеген (<95%)',
+            'Норма': 'Қалыпты',
+            'Тахипноэ!': 'Тахипноэ!',
+            'Лихорадка!': 'Қызба!',
+
+            // Светофор
+            'КРАСНЫЙ УРОВЕНЬ — ЭКСТРЕННАЯ ГОСПИТАЛИЗАЦИЯ (ИСКЛЮЧИТЬ ОКС / ТЭЛА / ПНЕВМОТОРАКС / АОРТУ)': 'ҚЫЗЫЛ ДЕҢГЕЙ — ШҰҒЫЛ ЖАТҚЫЗУ (ЖКС / ӨАТЭ / ПНЕВМОТОРАКС / ҚОЛҚАНЫ ЖОҚҚА ШЫҒАРУ)',
+            'Выявлены «красные флаги», изменения ЭКГ или кардиореспираторные нарушения — экстренная госпитализация!': '«Қызыл жалаушалар», ЭКГ өзгерістері немесе кардиореспираторлық бұзылыстар анықталды — шұғыл жатқызу!',
+            'ЖЕЛТЫЙ УРОВЕНЬ — ВЫРАЖЕННЫЙ БОЛЕВОЙ СИНДРОМ (ВАШ ≥ 7) / ОПОЯСЫВАЮЩИЙ ГЕРПЕС / НЕТ ЭКГ': 'САРЫ ДЕҢГЕЙ — АЙҚЫН АУЫРСЫНУ СИНДРОМЫ (ВАШ ≥ 7) / БЕЛДЕМЕ ТЕМІРЕТКІ / ЭКГ ЖОҚ',
+            'Требуется купирование выраженной боли, контроль ЭКГ или осмотр врача поликлиники / инфекциониста': 'Айқын ауырсынуды басу, ЭКГ бақылауы немесе емхана дәрігерінің / инфекционисттің қарауы қажет',
+            'ЗЕЛЕНЫЙ УРОВЕНЬ — НЕОСЛОЖНЕННАЯ МЕЖРЁБЕРНАЯ НЕВРАЛГИЯ': 'ЖАСЫЛ ДЕҢГЕЙ — АСҚЫНБАҒАН ҚАБЫРҒААРАЛЫҚ НЕВРАЛГИЯ',
+            'Кардиореспираторных угроз не выявлено. Обезболивание на месте и передача в ПМСП': 'Кардиореспираторлық қауіптер анықталмады. Орнында ауырсынуды басу және МСАК-қа беру',
+
+            'Форма сброшена к норме': 'Пішін қалыпқа қайтарылды',
+            'Не удалось скопировать текст': 'Мәтінді көшіру мүмкін болмады',
+            'Локальный статус скопирован в карту!': 'Жергілікті статус картаға көшірілді!',
+            'Тактика бригады СМП скопирована!': 'ЖМЖ бригадасының тактикасы көшірілді!'
+        };
+
+        let lang = 'ru';
+        try { if (localStorage.getItem('intercostal_neuralgia_smp_lang') === 'kz') lang = 'kz'; } catch (e) {}
+
+        const L = s => (lang === 'kz' && s != null && KZ[s] !== undefined) ? KZ[s] : s;
+        const LJ = (arr, sep = ', ') => arr.map(L).join(sep);
+        const K = (ru, kz) => lang === 'kz' ? kz : ru;
+
+        const KZ_DYNAMIC_IDS = [
+            'cert-badge', 'report-preview', 'tactics-preview', 'tl-reasons',
+            'tl-badge', 'tl-title', 'bp-badge', 'spo2-badge', 'rr-badge',
+            'temp-badge', 'vas-badge', 'toast-message'
+        ];
+
+        function translateStatic() {
+            document.documentElement.lang = lang === 'kz' ? 'kk' : 'ru';
+            if (!document.__ruTitle) document.__ruTitle = document.title;
+            document.title = lang === 'kz' ? (KZ[document.__ruTitle] || document.__ruTitle) : document.__ruTitle;
+
+            const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
+                acceptNode: n => {
+                    const p = n.parentElement;
+                    if (!p || p.closest('script,style') || p.closest('[id^="group-"]')) return NodeFilter.FILTER_REJECT;
+                    if (KZ_DYNAMIC_IDS.some(id => p.closest('#' + id))) return NodeFilter.FILTER_REJECT;
+                    return n.nodeValue.trim() ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
+                }
+            });
+            let n;
+            while ((n = walker.nextNode())) {
+                if (n.__ru === undefined) n.__ru = n.nodeValue;
+                const t = n.__ru.trim().replace(/\s+/g, ' ');
+                n.nodeValue = lang === 'kz' && KZ[t] !== undefined ? n.__ru.replace(n.__ru.trim(), KZ[t]) : n.__ru;
+            }
+
+            document.querySelectorAll('[placeholder],[title]').forEach(el => {
+                ['placeholder', 'title'].forEach(attr => {
+                    if (!el.hasAttribute(attr)) return;
+                    const key = 'ru_' + attr;
+                    if (el.dataset[key] === undefined) el.dataset[key] = el.getAttribute(attr);
+                    const ru = el.dataset[key];
+                    el.setAttribute(attr, lang === 'kz' && KZ[ru] !== undefined ? KZ[ru] : ru);
+                });
+            });
+
+            const btnClass = active => 'px-2.5 py-1.5 text-xs font-bold transition ' + (active ? 'bg-white text-medical-700' : 'text-white/85 hover:bg-white/10');
+            document.getElementById('btn-lang-ru').className = btnClass(lang === 'ru');
+            document.getElementById('btn-lang-kz').className = btnClass(lang === 'kz');
+        }
+
+        function setLang(l) {
+            lang = l;
+            try { localStorage.setItem('intercostal_neuralgia_smp_lang', l); } catch (e) {}
+            translateStatic();
+            renderCert();
+            renderAllChips();
+            updateAll();
+        }
+
+        // ═══════════════════════════════════════════════════════════
+        // СЕРТИФИКАЦИОННЫЙ ЗНАК (КГП «ОССМП» УЗКО)
+        // ═══════════════════════════════════════════════════════════
+        const CERT_ORG = 'КГП «ОССМП» УЗКО';
+        function renderCert() {
+            const c = '#006684', c2 = '#005068', bg = '#f0f7fa';
+            const ring = K('УЧЕБНО-СИМУЛЯЦИОННЫЙ ЦЕНТР', 'ОҚУ-СИМУЛЯЦИЯЛЫҚ ОРТАЛЫҒЫ');
+            const uid = 'cs' + Math.random().toString(36).slice(2, 7);
+            const svg = `<svg width="84" height="84" viewBox="0 0 120 120" role="img" style="flex-shrink:0">
+              <defs>
+                <path id="${uid}t" d="M19.9,80.43 A45,45 0 1,1 100.1,80.43" />
+                <path id="${uid}b" d="M19.32,86.41 A48.5,48.5 0 0,0 100.68,86.41" />
+              </defs>
+              <circle cx="60" cy="60" r="58" fill="${bg}" stroke="${c}" stroke-width="2.5"/>
+              <circle cx="60" cy="60" r="37" fill="none" stroke="${c}" stroke-width="1.2"/>
+              <circle cx="60" cy="60" r="54" fill="none" stroke="${c}" stroke-width="0.8" stroke-dasharray="2 2.2"/>
+              <text font-family="Inter, Arial, sans-serif" font-size="${lang === 'kz' ? 8 : 7.6}" font-weight="700" fill="${c2}" letter-spacing="0.5">
+                <textPath href="#${uid}t" startOffset="50%" text-anchor="middle">${ring}</textPath>
+              </text>
+              <text font-family="Inter, Arial, sans-serif" font-size="8.6" font-weight="800" fill="${c2}" letter-spacing="0.6">
+                <textPath href="#${uid}b" startOffset="50%" text-anchor="middle">${CERT_ORG}</textPath>
+              </text>
+              <path d="M53 40 h14 v13 h13 v14 h-13 v13 h-14 v-13 h-13 v-14 h13 z" fill="${c}" opacity="0.92"/>
+              <path d="M51 60 l6 6 l12 -13" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+              <text x="60" y="91" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="7.5" font-weight="800" fill="${c2}" letter-spacing="0.8">НЕВРОЛОГИЯ</text>
+            </svg>`;
+
+            document.getElementById('cert-badge').innerHTML = `${svg}
+              <div class="min-w-0">
+                <div class="text-[11px] font-semibold text-medical-600 tracking-wide">${K('Сертифицировано', 'Сертификатталған')}</div>
+                <div class="text-sm sm:text-base font-bold text-slate-800 leading-snug">${K('Учебно-симуляционный центр', 'Оқу-симуляциялық орталығы')}<br>${CERT_ORG}</div>
+                <div class="text-xs text-slate-500 mt-0.5">${K('Инструмент осмотра при межрёберной невралгии', 'Қабырғааралық невралгия кезіндегі қарау құралы')}</div>
+              </div>`;
+        }
+
+        // ═══════════════════════════════════════════════════════════
+        // СПРАВОЧНИКИ ОПЦИЙ
+        // ═══════════════════════════════════════════════════════════
+        const OPTIONS = {
+            ecg: [
+                "ЭКГ без острой ишемии и нарушений проводимости",
+                "ЭКГ не проводилась",
+                "ишемические изменения / элевация или депрессия ST / инверсия T на ЭКГ!"
+            ],
+            auscultation: [
+                "дыхание везикулярное, проводится во все отделы равномерно, хрипов нет; тоны сердца ясные, ритмичные",
+                "щадящее поверхностное дыхание из-за боли в грудной клетке (хрипов и ослабления нет)",
+                "ослабление / отсутствие дыхания на стороне боли (подозрение на пневмоторакс / гидроторакс)!",
+                "крепитация / влажные хрипы / шум трения плевры!"
+            ],
+            side: [
+                "слева по ходу межрёберного нерва",
+                "справа по ходу межрёберного нерва",
+                "двусторонняя опоясывающая боль в грудном отделе"
+            ],
+            painPattern: [
+                "острая жгучая / стреляющая боль («прострел») по ходу межрёберного промежутка",
+                "ноющая / стягивающая боль с периодическими прострелами",
+                "резко усиливается при глубоком вдохе, кашле, чихании, смехе",
+                "усиливается при поворотах, наклонах туловища и движении рукой",
+                "возникла после переохлаждения, сквозняка или физической нагрузки"
+            ],
+            palpationPoints: [
+                "резкая локальная болезненность при пальпации межрёберного промежутка (точки Балле — Валле)",
+                "болезненность в паравертебральной точке грудного отдела позвоночника",
+                "болезненность по подмышечной и парастернальной линиям",
+                "напряжение (дефанс) грудных и паравертебральных мышц на стороне поражения",
+                "пальпация межрёберных промежутков безболезненна"
+            ],
+            skin: [
+                "кожные покровы над зоной боли чистые, обычной окраски, высыпаний нет",
+                "локальная гиперемия / отёчность в зоне болевого синдрома",
+                "сгруппированные везикулярные высыпания на эритематозном фоне по ходу межрёберья (опоясывающий герпес / Herpes zoster)!"
+            ],
+            sensory: [
+                "гиперестезия / аллодиния (повышенная болезненность при прикосновении) в зоне дерматома",
+                "гипестезия / чувство онемения и «ползания мурашек» по ходу межрёберья",
+                "болезненность и ограничение ротации грудного отдела позвоночника",
+                "чувствительность в зоне межрёберного нерва не нарушена"
+            ],
+            redFlags: [
+                "«красных флагов» не выявлено, боль чётко воспроизводится при пальпации",
+                "давящая / сжимающая боль за грудиной с иррадиацией в левую руку/челюсть, холодный пот (подозрение на ОКС)!",
+                "внезапная «разрывающая» боль с иррадиацией в межлопаточную область и асимметрией АД/пульса (расслоение аорты)!",
+                "внезапная одышка, тахикардия, кровохарканье (подозрение на ТЭЛА)!",
+                "острая боль после травмы грудной клетки / падения (подозрение на перелом рёбер / пневмоторакс)!",
+                "фебрильная лихорадка, озноб, кашель с мокротой (подозрение на пневмонию / плеврит)!"
+            ]
+        };
+
+        let state = {};
+
+        function initDefaultState() {
+            state = {
+                ecg: OPTIONS.ecg[0],
+                auscultation: OPTIONS.auscultation[0],
+                vas: 6,
+                side: OPTIONS.side[0],
+                painPattern: [OPTIONS.painPattern[0], OPTIONS.painPattern[2]],
+                palpationPoints: [OPTIONS.palpationPoints[0]],
+                skin: OPTIONS.skin[0],
+                sensory: [OPTIONS.sensory[0]],
+                redFlags: [OPTIONS.redFlags[0]]
+            };
+        }
+
+        // ═══════════════════════════════════════════════════════════
+        // ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ РЕНДЕРИНГА ЧИПОВ
+        // ═══════════════════════════════════════════════════════════
+        function getChipClasses(isSelected, isWarning, isCritical) {
+            const base = "inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-medium border transition cursor-pointer select-none active:scale-95 ";
+            if (!isSelected) {
+                return base + "bg-white text-slate-600 border-slate-300 hover:bg-slate-50";
+            }
+            if (isWarning && isCritical) {
+                return base + "bg-red-100 text-red-900 border-red-400 shadow-sm";
+            }
+            if (isWarning) {
+                return base + "bg-amber-100 text-amber-900 border-amber-400 shadow-sm";
+            }
+            return base + "bg-medical-100 text-medical-800 border-medical-600 shadow-sm";
+        }
+
+        function checkIconSvg() {
+            return `<svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg>`;
+        }
+
+        function renderSingleChoice(containerId, stateKey, items, highlightNonFirst = true, isCriticalChecker = null) {
+            const container = document.getElementById(containerId);
+            container.innerHTML = '';
+
+            items.forEach((item, index) => {
+                const isSelected = state[stateKey] === item;
+                const isWarning = highlightNonFirst && index !== 0;
+                const isCritical = typeof isCriticalChecker === 'function' ? isCriticalChecker(item, index) : !!isCriticalChecker;
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = getChipClasses(isSelected, isWarning, isCritical);
+                btn.innerHTML = `${isSelected ? checkIconSvg() : ''}<span>${L(item)}</span>`;
+                btn.onclick = () => {
+                    state[stateKey] = item;
+                    renderSingleChoice(containerId, stateKey, items, highlightNonFirst, isCriticalChecker);
+                    updateAll();
+                };
+                container.appendChild(btn);
+            });
+        }
+
+        function renderMultiWithNormal(containerId, stateKey, items, isCriticalChecker = false) {
+            const container = document.getElementById(containerId);
+            container.innerHTML = '';
+            const normalOpt = items[0];
+
+            items.forEach((item, index) => {
+                const isSelected = state[stateKey].includes(item);
+                const isCritical = typeof isCriticalChecker === 'function' ? isCriticalChecker(item, index) : !!isCriticalChecker;
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = getChipClasses(isSelected, index !== 0, isCritical);
+                btn.innerHTML = `${isSelected ? checkIconSvg() : ''}<span>${L(item)}</span>`;
+                btn.onclick = () => {
+                    if (item === normalOpt) {
+                        state[stateKey] = [normalOpt];
+                    } else {
+                        state[stateKey] = state[stateKey].filter(i => i !== normalOpt);
+                        if (isSelected) {
+                            state[stateKey] = state[stateKey].filter(i => i !== item);
+                            if (state[stateKey].length === 0) state[stateKey] = [normalOpt];
+                        } else {
+                            state[stateKey].push(item);
+                        }
+                    }
+                    renderMultiWithNormal(containerId, stateKey, items, isCriticalChecker);
+                    updateAll();
+                };
+                container.appendChild(btn);
+            });
+        }
+
+        function renderMultiFree(containerId, stateKey, items, highlightAll = false) {
+            const container = document.getElementById(containerId);
+            container.innerHTML = '';
+
+            items.forEach((item) => {
+                const isSelected = state[stateKey].includes(item);
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = getChipClasses(isSelected, highlightAll, false);
+                btn.innerHTML = `${isSelected ? checkIconSvg() : ''}<span>${L(item)}</span>`;
+                btn.onclick = () => {
+                    if (isSelected) {
+                        if (state[stateKey].length > 1) {
+                            state[stateKey] = state[stateKey].filter(i => i !== item);
+                        }
+                    } else {
+                        state[stateKey].push(item);
+                    }
+                    renderMultiFree(containerId, stateKey, items, highlightAll);
+                    updateAll();
+                };
+                container.appendChild(btn);
+            });
+        }
+
+        function renderVasChips() {
+            const box = document.getElementById('group-vas');
+            box.innerHTML = '';
+            for (let i = 0; i <= 10; i++) {
+                const isSel = state.vas === i;
+                const isCrit = i >= 8;
+                const isWarn = i >= 4;
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = getChipClasses(isSel, isWarn, isCrit) + ' !px-3 !py-1.5 font-bold';
+                btn.textContent = String(i);
+                btn.onclick = () => {
+                    state.vas = i;
+                    renderVasChips();
+                    updateAll();
+                };
+                box.appendChild(btn);
+            }
+
+            const badge = document.getElementById('vas-badge');
+            let descRu = 'боли нет';
+            let descKz = 'ауырсыну жоқ';
+            if (state.vas >= 1 && state.vas <= 3) { descRu = 'слабая боль'; descKz = 'әлсіз ауырсыну'; }
+            else if (state.vas >= 4 && state.vas <= 6) { descRu = 'умеренная боль'; descKz = 'орташа ауырсыну'; }
+            else if (state.vas >= 7 && state.vas <= 8) { descRu = 'сильная боль'; descKz = 'күшті ауырсыну'; }
+            else if (state.vas >= 9) { descRu = 'нестерпимая боль'; descKz = 'шыдатпайтын ауырсыну'; }
+
+            badge.textContent = K(`ВАШ: ${state.vas} баллов (${descRu})`, `ВАШ: ${state.vas} балл (${descKz})`);
+            if (state.vas >= 8) {
+                badge.className = 'text-xs font-bold px-2.5 py-0.5 rounded-lg bg-red-100 text-red-900 border border-red-400 shrink-0';
+            } else if (state.vas >= 4) {
+                badge.className = 'text-xs font-bold px-2.5 py-0.5 rounded-lg bg-amber-100 text-amber-900 border border-amber-300 shrink-0';
+            } else {
+                badge.className = 'text-xs font-bold px-2.5 py-0.5 rounded-lg bg-emerald-100 text-emerald-900 border border-emerald-300 shrink-0';
+            }
+        }
+
+        function renderAllChips() {
+            renderSingleChoice('group-ecg', 'ecg', OPTIONS.ecg, true, (item) => item.includes('ишемические'));
+            renderSingleChoice('group-auscultation', 'auscultation', OPTIONS.auscultation, true, (item, idx) => idx >= 2);
+            renderVasChips();
+            renderSingleChoice('group-side', 'side', OPTIONS.side, false);
+            renderMultiFree('group-painPattern', 'painPattern', OPTIONS.painPattern, false);
+            renderMultiFree('group-palpationPoints', 'palpationPoints', OPTIONS.palpationPoints, false);
+            renderSingleChoice('group-skin', 'skin', OPTIONS.skin, true, false);
+            renderMultiFree('group-sensory', 'sensory', OPTIONS.sensory, false);
+            renderMultiWithNormal('group-redFlags', 'redFlags', OPTIONS.redFlags, true);
+        }
+
+        // ═══════════════════════════════════════════════════════════
+        // ПРОВЕРКА ВИТАЛЬНЫХ ПОКАЗАТЕЛЕЙ
+        // ═══════════════════════════════════════════════════════════
+        function checkBloodPressure(bpStr) {
+            const badge = document.getElementById('bp-badge');
+            const m = bpStr.match(/(\d{2,3})\s*[\/\\-]\s*(\d{2,3})/);
+            if (!m) {
+                badge.textContent = '';
+                return { valid: false, sbp: null, dbp: null, isHypo: false, isHigh: false };
+            }
+            const sbp = parseInt(m[1], 10);
+            const dbp = parseInt(m[2], 10);
+            if (sbp < 90) {
+                badge.textContent = L('Гипотензия!');
+                badge.className = 'text-[11px] font-bold text-red-600';
+                return { valid: true, sbp, dbp, isHypo: true, isHigh: false };
+            } else if (sbp >= 160 || dbp >= 100) {
+                badge.textContent = L('Высокое АД');
+                badge.className = 'text-[11px] font-bold text-amber-600';
+                return { valid: true, sbp, dbp, isHypo: false, isHigh: true };
+            } else {
+                badge.textContent = L('Допустимо');
+                badge.className = 'text-[11px] font-semibold text-emerald-600';
+                return { valid: true, sbp, dbp, isHypo: false, isHigh: false };
+            }
+        }
+
+        function checkSpo2(spo2Str) {
+            const badge = document.getElementById('spo2-badge');
+            const num = parseInt(spo2Str, 10);
+            if (isNaN(num) || num <= 0) {
+                badge.textContent = '';
+                return { valid: false, val: null, isHypoxia: false, isLow: false };
+            }
+            if (num < 92) {
+                badge.textContent = L('Гипоксемия!');
+                badge.className = 'text-[11px] font-bold text-red-600';
+                return { valid: true, val: num, isHypoxia: true, isLow: true };
+            } else if (num < 95) {
+                badge.textContent = L('Снижена (<95%)');
+                badge.className = 'text-[11px] font-bold text-amber-600';
+                return { valid: true, val: num, isHypoxia: false, isLow: true };
+            } else {
+                badge.textContent = L('Норма');
+                badge.className = 'text-[11px] font-semibold text-emerald-600';
+                return { valid: true, val: num, isHypoxia: false, isLow: false };
+            }
+        }
+
+        function checkRespiratoryRate(rrStr) {
+            const badge = document.getElementById('rr-badge');
+            const num = parseInt(rrStr, 10);
+            if (isNaN(num) || num <= 0) {
+                badge.textContent = '';
+                return { valid: false, val: null, isTachypnea: false };
+            }
+            if (num > 22) {
+                badge.textContent = L('Тахипноэ!');
+                badge.className = 'text-[11px] font-bold text-red-600';
+                return { valid: true, val: num, isTachypnea: true };
+            } else {
+                badge.textContent = L('Норма');
+                badge.className = 'text-[11px] font-semibold text-emerald-600';
+                return { valid: true, val: num, isTachypnea: false };
+            }
+        }
+
+        function checkTemperature(tempStr) {
+            const badge = document.getElementById('temp-badge');
+            const val = parseFloat(tempStr.replace(',', '.'));
+            if (isNaN(val) || val <= 0) {
+                badge.textContent = '';
+                return { valid: false, val: null, isFever: false };
+            }
+            if (val >= 37.8) {
+                badge.textContent = L('Лихорадка!');
+                badge.className = 'text-[11px] font-bold text-red-600';
+                return { valid: true, val, isFever: true };
+            } else {
+                badge.textContent = L('Норма');
+                badge.className = 'text-[11px] font-semibold text-emerald-600';
+                return { valid: true, val, isFever: false };
+            }
+        }
+
+        // ═══════════════════════════════════════════════════════════
+        // СВЕТОФОР ТЯЖЕСТИ И МАРШРУТИЗАЦИИ
+        // ═══════════════════════════════════════════════════════════
+        function evaluateTrafficLight(ctx) {
+            const redReasons = [];
+            const yellowReasons = [];
+
+            if (state.redFlags[0] !== OPTIONS.redFlags[0]) {
+                redReasons.push(`${K('«Красные флаги»', '«Қызыл жалаушалар»')}: ${LJ(state.redFlags)}`);
+            }
+            if (state.ecg === OPTIONS.ecg[2]) {
+                redReasons.push(L(state.ecg));
+            }
+            if (state.auscultation === OPTIONS.auscultation[2] || state.auscultation === OPTIONS.auscultation[3]) {
+                redReasons.push(L(state.auscultation));
+            }
+            if (ctx.bp.isHypo) {
+                redReasons.push(K(`Гипотензия (АД ${ctx.bp.sbp}/${ctx.bp.dbp} мм рт. ст.)`, `Гипотензия (АҚ ${ctx.bp.sbp}/${ctx.bp.dbp} мм с.б.)`));
+            }
+            if (ctx.spo2.isHypoxia) {
+                redReasons.push(K(`Гипоксемия (SpO₂ ${ctx.spo2.val}% < 92%)`, `Гипоксемия (SpO₂ ${ctx.spo2.val}% < 92%)`));
+            }
+            if (ctx.rr.isTachypnea) {
+                redReasons.push(K(`Выраженное тахипноэ (ЧД ${ctx.rr.val} в мин > 22)`, `Айқын тахипноэ (ТАЖ ${ctx.rr.val} мин ішінде > 22)`));
+            }
+            if (ctx.temp.isFever) {
+                redReasons.push(K(`Фебрильная лихорадка (${ctx.temp.val} °C) — исключить плеврит / пневмонию`, `Фебрильді қызба (${ctx.temp.val} °C) — плевритті / пневмонияны жоққа шығару`));
+            }
+
+            // Жёлтые критерии
+            if (state.vas >= 7) {
+                yellowReasons.push(K(`Интенсивный болевой синдром (ВАШ ${state.vas} баллов)`, `Қарқынды ауырсыну синдромы (ВАШ ${state.vas} балл)`));
+            }
+            if (state.skin === OPTIONS.skin[2]) {
+                yellowReasons.push(L(state.skin));
+            }
+            if (state.side === OPTIONS.side[0] && state.ecg === OPTIONS.ecg[1]) {
+                yellowReasons.push(K('Левосторонняя боль в грудной клетке без регистрации ЭКГ — рекомендуется снять ЭКГ', 'ЭКГ тіркеусіз кеуде қуысының сол жақты ауырсынуы — ЭКГ түсіру ұсынылады'));
+            }
+            if (ctx.spo2.isLow && !ctx.spo2.isHypoxia) {
+                yellowReasons.push(K(`Пограничная сатурация (SpO₂ ${ctx.spo2.val}%)`, `Шекаралық сатурация (SpO₂ ${ctx.spo2.val}%)`));
+            }
+
+            const card = document.getElementById('traffic-light-card');
+            const badge = document.getElementById('tl-badge');
+            const title = document.getElementById('tl-title');
+            const reasonsBox = document.getElementById('tl-reasons');
+            const lRed = document.getElementById('light-red');
+            const lYellow = document.getElementById('light-yellow');
+            const lGreen = document.getElementById('light-green');
+
+            lRed.className = "w-4 h-4 rounded-full bg-red-950 transition-all duration-300";
+            lYellow.className = "w-4 h-4 rounded-full bg-amber-950 transition-all duration-300";
+            lGreen.className = "w-4 h-4 rounded-full bg-emerald-950 transition-all duration-300";
+
+            if (redReasons.length > 0) {
+                lRed.className = "w-4 h-4 rounded-full bg-red-500 shadow-[0_0_12px_#ef4444] transition-all duration-300";
+                card.className = "rounded-2xl p-5 border-2 shadow-sm transition-colors duration-300 bg-red-50 border-red-500";
+                badge.className = "inline-block text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-red-600 text-white mb-1";
+                badge.textContent = L("КРАСНЫЙ УРОВЕНЬ — ЭКСТРЕННАЯ ГОСПИТАЛИЗАЦИЯ (ИСКЛЮЧИТЬ ОКС / ТЭЛА / ПНЕВМОТОРАКС / АОРТУ)");
+                title.className = "text-base sm:text-lg font-extrabold text-red-950";
+                title.textContent = L("Выявлены «красные флаги», изменения ЭКГ или кардиореспираторные нарушения — экстренная госпитализация!");
+                reasonsBox.innerHTML = redReasons.map(r => `<div class="font-medium text-red-900">• ${r}</div>`).join('');
+                return 'RED';
+            } else if (yellowReasons.length > 0) {
+                lYellow.className = "w-4 h-4 rounded-full bg-amber-400 shadow-[0_0_12px_#fbbf24] transition-all duration-300";
+                card.className = "rounded-2xl p-5 border-2 shadow-sm transition-colors duration-300 bg-amber-50 border-amber-400";
+                badge.className = "inline-block text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-amber-500 text-amber-950 mb-1";
+                badge.textContent = L("ЖЕЛТЫЙ УРОВЕНЬ — ВЫРАЖЕННЫЙ БОЛЕВОЙ СИНДРОМ (ВАШ ≥ 7) / ОПОЯСЫВАЮЩИЙ ГЕРПЕС / НЕТ ЭКГ");
+                title.className = "text-base sm:text-lg font-extrabold text-amber-950";
+                title.textContent = L("Требуется купирование выраженной боли, контроль ЭКГ или осмотр врача поликлиники / инфекциониста");
+                reasonsBox.innerHTML = yellowReasons.map(r => `<div class="font-medium text-amber-900">• ${r}</div>`).join('');
+                return 'YELLOW';
+            } else {
+                lGreen.className = "w-4 h-4 rounded-full bg-emerald-400 shadow-[0_0_10px_#34d399] transition-all duration-300";
+                card.className = "rounded-2xl p-5 border-2 shadow-sm transition-colors duration-300 bg-emerald-50 border-emerald-500";
+                badge.className = "inline-block text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-600 text-white mb-1";
+                badge.textContent = L("ЗЕЛЕНЫЙ УРОВЕНЬ — НЕОСЛОЖНЕННАЯ МЕЖРЁБЕРНАЯ НЕВРАЛГИЯ");
+                title.className = "text-base sm:text-lg font-extrabold text-emerald-950";
+                title.textContent = L("Кардиореспираторных угроз не выявлено. Обезболивание на месте и передача в ПМСП");
+                reasonsBox.innerHTML = `<div class="text-emerald-900">• ${K('ЭКГ без острой ишемии, дыхание проводится равномерно, боль типично воспроизводится при пальпации межрёберного промежутка.', 'ЭКГ-да жедел ишемия жоқ, тыныс біркелкі өтеді, ауырсыну қабырғааралық кеңістікті пальпациялағанда тән түрде қайталанады.')}</div>`;
+                return 'GREEN';
+            }
+        }
+
+        // ═══════════════════════════════════════════════════════════
+        // ФОРМИРОВАНИЕ МОНОЛИТНОГО СТАТУСА И ТАКТИКИ
+        // ═══════════════════════════════════════════════════════════
+        function buildMonolithicStatus() {
+            const bpRaw = document.getElementById('bp').value.trim() || '____/____';
+            const hrRaw = document.getElementById('hr').value.trim() || '____';
+            const spo2Raw = document.getElementById('spo2').value.trim() || '____';
+            const rrRaw = document.getElementById('rr').value.trim() || '____';
+            const tempRaw = document.getElementById('temp').value.trim() || '____';
+            const levelRaw = document.getElementById('intercostalLevel').value.trim();
+
+            const vitalsStr = K(
+                `Витальные показатели: АД ${bpRaw} мм рт. ст., ЧСС ${hrRaw} уд/мин, ЧД ${rrRaw} в мин, SpO₂ ${spo2Raw}%, температура тела ${tempRaw} °C. Аускультативно: ${L(state.auscultation)}. Данные ЭКГ: ${L(state.ecg)}.`,
+                `Өмірлік көрсеткіштер: АҚ ${bpRaw} мм с.б., ЖСЖ ${hrRaw} рет/мин, ТАЖ ${rrRaw} мин ішінде, SpO₂ ${spo2Raw}%, дене қызуы ${tempRaw} °C. Аускультацияда: ${L(state.auscultation)}. ЭКГ деректері: ${L(state.ecg)}.`
+            );
+
+            const levelSuffix = levelRaw ? ` (${levelRaw})` : '';
+            const painStr = K(
+                `Болевой синдром: локализация — ${L(state.side)}${levelSuffix}; характер — ${LJ(state.painPattern)}; интенсивность по ВАШ — ${state.vas} из 10 баллов.`,
+                `Ауырсыну синдромы: орналасуы — ${L(state.side)}${levelSuffix}; сипаты — ${LJ(state.painPattern)}; ВАШ бойынша қарқындылығы — 10-нан ${state.vas} балл.`
+            );
+
+            const localStr = K(
+                `Локальный статус (Status localis): при пальпации грудной клетки — ${LJ(state.palpationPoints)}. Кожные покровы: ${L(state.skin)}. Чувствительность и вертебральный статус: ${LJ(state.sensory)}. Скрининг «красных флагов» торакалгии: ${LJ(state.redFlags)}.`,
+                `Жергілікті статус (Status localis): кеуде қуысын пальпациялағанда — ${LJ(state.palpationPoints)}. Тері жабындары: ${L(state.skin)}. Сезімталдық және вертебралды статус: ${LJ(state.sensory)}. Торакалгияның «қызыл жалаушалар» скринингі: ${LJ(state.redFlags)}.`
+            );
+
+            const header = K('ОБЪЕКТИВНЫЙ И ЛОКАЛЬНЫЙ СТАТУС (МЕЖРЁБЕРНАЯ НЕВРАЛГИЯ / ТОРАКАЛГИЯ):', 'ОБЪЕКТИВТІ ЖӘНЕ ЖЕРГІЛІКТІ СТАТУС (ҚАБЫРҒААРАЛЫҚ НЕВРАЛГИЯ / ТОРАКАЛГИЯ):');
+            document.getElementById('report-preview').textContent = `${header} ${vitalsStr} ${painStr} ${localStr}`;
+        }
+
+        function buildTactics(severityLevel) {
+            const lines = [];
+
+            lines.push(K(
+                '1. Диагностика и дифференциальный поиск: регистрация ЭКГ в 12 отведениях (особенно при локализации боли слева или за грудиной), пульсоксиметрия, аускультация лёгких и осмотр кожи по ходу межрёберных промежутков для исключения Herpes zoster.',
+                '1. Диагностика және дифференциалды іздеу: 12 әкетуде ЭКГ тіркеу (әсіресе ауырсыну сол жақта немесе төс артында орналасқанда), пульсоксиметрия, өкпе аускультациясы және Herpes zoster-ді жоққа шығару үшін қабырғааралық кеңістіктер бойымен теріні қарау.'
+            ));
+
+            if (state.vas >= 7) {
+                lines.push(K(
+                    `2. Обезболивание (ВАШ ${state.vas} б.): парентеральное введение НПВС (кеторолак 30 мг в/м или в/в, либо лорноксикам / декскетопрофен с учётом противопоказаний и АД); при выраженном мышечно-тоническом спазме — миорелаксант (толперизон 100 мг в/м).`,
+                    `2. Ауырсынуды басу (ВАШ ${state.vas} б.): қарсы көрсетілімдер мен АҚ-ны ескере отырып, ҚҚСЕП парентеральды енгізу (кеторолак 30 мг б/і немесе к/і, не лорноксикам / декскетопрофен); айқын бұлшықет-тоникалық түйілу кезінде — миорелаксант (толперизон 100 мг б/і).`
+                ));
+            } else if (state.vas >= 4) {
+                lines.push(K(
+                    `2. Обезболивание (ВАШ ${state.vas} б.): введение НПВС (кеторолак 30 мг в/м или диклофенак 75 мг в/м при отсутствии противопоказаний со стороны ЖКТ и ССС).`,
+                    `2. Ауырсынуды басу (ВАШ ${state.vas} б.): АІЖ және ЖҚЖ тарапынан қарсы көрсетілімдер болмаған кезде ҚҚСЕП енгізу (кеторолак 30 мг б/і немесе диклофенак 75 мг б/і).`
+                ));
+            } else {
+                lines.push(K(
+                    `2. Обезболивание (ВАШ ${state.vas} б.): парентеральная анальгезия не требуется; рекомендации по щадящему режиму и плановой терапии.`,
+                    `2. Ауырсынуды басу (ВАШ ${state.vas} б.): парентеральды анальгезия қажет емес; аяушы режим және жоспарлы ем бойынша ұсыныстар.`
+                ));
+            }
+
+            if (severityLevel === 'RED') {
+                lines.push(K(
+                    '3. Маршрутизация (ПРИОРИТЕТ 1 — ЭКСТРЕННАЯ ГОСПИТАЛИЗАЦИЯ): выявлены «красные флаги» / изменения ЭКГ / дыхательные нарушения — показана экстренная госпитализация в профильный стационар (кардиология / торакальная хирургия / пульмонология / сосудистая хирургия).',
+                    '3. Бағыттау (1-БАСЫМДЫҚ — ШҰҒЫЛ ЖАТҚЫЗУ): «қызыл жалаушалар» / ЭКГ өзгерістері / тыныс алу бұзылыстары анықталды — бейінді стационарға (кардиология / торакальды хирургия / пульмонология / қантамыр хирургиясы) шұғыл жатқызу көрсетілген.'
+                ));
+            } else if (severityLevel === 'YELLOW') {
+                const herpesNote = state.skin === OPTIONS.skin[2]
+                    ? K(' При везикулярных высыпаниях (опоясывающий герпес) — рекомендация раннего назначения противовирусной терапии (ацикловир / валацикловир) и осмотр врача ПМСП / инфекциониста.', ' Везикулярлы бөртпелер (белдеме теміреткі) кезінде — вирусқа қарсы терапияны (ацикловир / валацикловир) ерте тағайындау ұсынысы және МСАК дәрігерінің / инфекционисттің қарауы.')
+                    : '';
+                lines.push(K(
+                    `3. Маршрутизация: оценка эффективности анальгезии через 15–20 мин. При некупируемом болевом синдроме или невозможности исключить кардиальную патологию — доставка в приёмное отделение стационара; при купировании боли — передача актива в ПМСП.${herpesNote}`,
+                    `3. Бағыттау: 15–20 минуттан кейін анальгезия тиімділігін бағалау. Басылмайтын ауырсыну синдромы немесе кардиалды патологияны жоққа шығару мүмкін болмаған жағдайда — стационардың қабылдау бөліміне жеткізу; ауырсыну басылса — МСАК-қа актив беру.${herpesNote}`
+                ));
+            } else {
+                lines.push(K(
+                    '3. Маршрутизация: экстренная госпитализация не показана. Рекомендован охранительный двигательный режим, исключение переохлаждения и прогреваний в остром периоде, плановое наблюдение врача ВОП / невролога в ПМСП.',
+                    '3. Бағыттау: шұғыл жатқызу көрсетілмеген. Қорғаушы қимыл режимі, жедел кезеңде тоңуды және қыздыруды болдырмау, МСАК-та ЖТД / невролог дәрігерінің жоспарлы бақылауы ұсынылады.'
+                ));
+            }
+
+            document.getElementById('tactics-preview').textContent = lines.join('\n');
+        }
+
+        // ═══════════════════════════════════════════════════════════
+        // ОБЩЕЕ ОБНОВЛЕНИЕ И СЛУЖЕБНЫЕ ФУНКЦИИ
+        // ═══════════════════════════════════════════════════════════
+        function updateAll() {
+            const bp = checkBloodPressure(document.getElementById('bp').value.trim());
+            const spo2 = checkSpo2(document.getElementById('spo2').value.trim());
+            const rr = checkRespiratoryRate(document.getElementById('rr').value.trim());
+            const temp = checkTemperature(document.getElementById('temp').value.trim());
+
+            const ctx = { bp, spo2, rr, temp };
+            const severityLevel = evaluateTrafficLight(ctx);
+
+            buildMonolithicStatus();
+            buildTactics(severityLevel);
+        }
+
+        function copyText(elementId, successMsg) {
+            const text = document.getElementById(elementId).textContent;
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showToast(successMsg);
+            } catch (err) {
+                showToast("Не удалось скопировать текст");
+            }
+            document.body.removeChild(textarea);
+        }
+
+        function resetForm() {
+            document.getElementById('bp').value = '';
+            document.getElementById('hr').value = '';
+            document.getElementById('spo2').value = '';
+            document.getElementById('rr').value = '';
+            document.getElementById('temp').value = '';
+            document.getElementById('intercostalLevel').value = '';
+
+            initDefaultState();
+            renderAllChips();
+            updateAll();
+            showToast("Форма сброшена к норме");
+        }
+
+        let toastTimeout;
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-message').textContent = L(message);
+            toast.classList.remove('opacity-0');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('opacity-0');
+            }, 2500);
+        }
+
+        // Инициализация
+        translateStatic();
+        renderCert();
+        initDefaultState();
+        renderAllChips();
+        updateAll();
+    </script>
+<script>
+        window.addEventListener("message", event => {
+            if (event.data?.type !== "smp-reset-template") return;
+            if (typeof resetForm === "function") resetForm();
+            else if (typeof askResetForm === "function") askResetForm();
+        });
+    </script>
+</body>
+</html>

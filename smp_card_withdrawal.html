@@ -1,0 +1,1047 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Осмотр при алкогольном абстинентном синдроме и делирии + Светофор</title>
+    <!-- Подключение Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Шрифт Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        medical: {
+                            50: '#f0f7fa',
+                            100: '#d9ecf4',
+                            600: '#006684',
+                            700: '#005068',
+                            800: '#003c4e',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+<style>html.smp-embedded body > header { display: none !important; }</style>
+<script>if (new URLSearchParams(location.search).has("embed")) document.documentElement.classList.add("smp-embedded");</script>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased pb-28">
+
+    <!-- Верхняя панель навигации -->
+    <header class="bg-medical-600 text-white sticky top-0 z-20 shadow-md">
+        <div class="max-w-3xl mx-auto px-4 py-3.5 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <svg class="w-6 h-6 text-sky-200 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                </svg>
+                <div class="min-w-0">
+                    <h1 class="text-base sm:text-lg font-bold tracking-tight leading-tight truncate">Алкогольный абстинентный синдром / Делирий + Светофор</h1>
+                    <p class="text-[11px] text-sky-100/85 hidden sm:block truncate">Оценка тяжести абстиненции, вегетативный и психический статус, судорожная готовность и тактика СМП</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+                <div class="flex rounded-lg overflow-hidden border border-white/40" role="group" aria-label="Язык / Тіл">
+                    <button type="button" id="btn-lang-ru" onclick="setLang('ru')">RU</button>
+                    <button type="button" id="btn-lang-kz" onclick="setLang('kz')">ҚАЗ</button>
+                </div>
+                <button type="button" onclick="resetForm()" title="Сбросить к норме" class="flex items-center gap-1.5 bg-medical-700 hover:bg-medical-800 active:scale-95 transition px-3 py-1.5 rounded-lg text-sm font-medium shrink-0">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                    </svg>
+                    <span>Сброс</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Основной контейнер формы -->
+    <main class="max-w-3xl mx-auto px-4 pt-5 space-y-5">
+
+        <!-- БЛОК 1: Алкогольный анамнез и витальные показатели -->
+        <section class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 space-y-4">
+            <div class="flex items-center justify-between gap-2">
+                <h2 class="text-base sm:text-lg font-bold text-medical-600">1. Анамнез отмены алкоголя и витальные показатели</h2>
+                <span class="text-xs text-slate-400 font-medium shrink-0">Гемодинамика и гликемия</span>
+            </div>
+
+            <div>
+                <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Длительность эксцесса и время после прекращения приёма алкоголя:</p>
+                <div class="flex flex-wrap gap-2" id="group-abstinenceTimeline"></div>
+            </div>
+
+            <hr class="border-slate-100">
+
+            <!-- Сетка витальных показателей -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
+                <div>
+                    <div class="flex items-center justify-between gap-1 mb-1">
+                        <label for="bp" class="block text-xs font-medium text-slate-500">АД (мм рт. ст.)</label>
+                        <span id="bp-badge" class="text-[11px] font-semibold text-right"></span>
+                    </div>
+                    <input type="text" id="bp" placeholder="155/95" oninput="updateAll()"
+                        class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:border-medical-600 focus:ring-2 focus:ring-medical-600/20 outline-none transition">
+                </div>
+                <div>
+                    <div class="flex items-center justify-between gap-1 mb-1">
+                        <label for="hr" class="block text-xs font-medium text-slate-500">ЧСС (уд/мин)</label>
+                        <span id="hr-badge" class="text-[11px] font-semibold text-right"></span>
+                    </div>
+                    <input type="number" inputmode="numeric" id="hr" placeholder="112" oninput="updateAll()"
+                        class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:border-medical-600 focus:ring-2 focus:ring-medical-600/20 outline-none transition">
+                </div>
+                <div>
+                    <div class="flex items-center justify-between gap-1 mb-1">
+                        <label for="spo2" class="block text-xs font-medium text-slate-500">SpO₂ (%)</label>
+                        <span id="spo2-badge" class="text-[11px] font-semibold text-right"></span>
+                    </div>
+                    <input type="number" inputmode="numeric" id="spo2" placeholder="97" oninput="updateAll()"
+                        class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:border-medical-600 focus:ring-2 focus:ring-medical-600/20 outline-none transition">
+                </div>
+                <div>
+                    <div class="flex items-center justify-between gap-1 mb-1">
+                        <label for="glucose" class="block text-xs font-medium text-slate-500">Глюкоза (ммоль/л)</label>
+                        <span id="glucose-badge" class="text-[11px] font-semibold text-right"></span>
+                    </div>
+                    <input type="text" inputmode="decimal" id="glucose" placeholder="4.8" oninput="updateAll()"
+                        class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:border-medical-600 focus:ring-2 focus:ring-medical-600/20 outline-none transition">
+                </div>
+                <div>
+                    <div class="flex items-center justify-between gap-1 mb-1">
+                        <label for="temp" class="block text-xs font-medium text-slate-500">Температура (°C)</label>
+                        <span id="temp-badge" class="text-[11px] font-semibold text-right"></span>
+                    </div>
+                    <input type="text" inputmode="decimal" id="temp" placeholder="37.1" oninput="updateAll()"
+                        class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:border-medical-600 focus:ring-2 focus:ring-medical-600/20 outline-none transition">
+                </div>
+                <div class="col-span-2 sm:col-span-3">
+                    <span class="block text-xs font-medium text-slate-500 mb-1">Соматико-неврологический и ЭКГ-скрининг (исключение суррогатов, ЧМТ, ОНМК):</span>
+                    <div class="flex flex-wrap gap-1.5" id="group-somaticScreen"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- БЛОК 2: Соматовегетативные проявления абстиненции -->
+        <section class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 space-y-4">
+            <div class="flex items-center justify-between gap-2">
+                <h2 class="text-base sm:text-lg font-bold text-medical-600">2. Соматовегетативный и неврологический статус</h2>
+                <span class="text-xs text-slate-400 font-medium shrink-0">Тремор и вегетатика</span>
+            </div>
+
+            <div>
+                <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Выраженность тремора и двигательных нарушений:</p>
+                <div class="flex flex-wrap gap-2" id="group-tremor"></div>
+            </div>
+
+            <hr class="border-slate-100">
+
+            <div>
+                <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Вегетативные и диспепсические проявления:</p>
+                <div class="flex flex-wrap gap-2" id="group-vegetative"></div>
+            </div>
+
+            <hr class="border-slate-100">
+
+            <div>
+                <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Судорожная готовность / пароксизмы в текущем эпизоде:</p>
+                <div class="flex flex-wrap gap-2" id="group-seizures"></div>
+            </div>
+        </section>
+
+        <!-- БЛОК 3: Психический статус и признаки алкогольного делирия (Delirium tremens) -->
+        <section class="bg-white rounded-2xl p-5 shadow-sm border-2 border-medical-600/30 space-y-4">
+            <div class="flex items-center justify-between gap-2">
+                <div>
+                    <h2 class="text-base sm:text-lg font-bold text-medical-600">3. Психический статус (скрининг алкогольного делирия)</h2>
+                    <p class="text-xs text-slate-500">Оценка аллопсихической ориентировки, галлюциноза и психомоторного возбуждения</p>
+                </div>
+                <span id="delirium-badge" class="text-[11px] font-bold uppercase px-2.5 py-1 rounded-full bg-amber-100 text-amber-900 border border-amber-300 shrink-0">Без делирия</span>
+            </div>
+
+            <!-- 3.1 Сознание и ориентировка -->
+            <div>
+                <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Сознание и ориентировка (в месте, времени, ситуации, собственной личности):</p>
+                <div class="flex flex-wrap gap-2" id="group-orientation"></div>
+            </div>
+
+            <hr class="border-slate-100">
+
+            <!-- 3.2 Галлюцинаторно-бредовая симптоматика -->
+            <div>
+                <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Обманы восприятия и бред (характерные для «белой горячки»):</p>
+                <div class="flex flex-wrap gap-2" id="group-hallucinations"></div>
+            </div>
+
+            <hr class="border-slate-100">
+
+            <!-- 3.3 Поведение, аффект и критика -->
+            <div>
+                <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Поведение, аффект и сон:</p>
+                <div class="flex flex-wrap gap-2" id="group-behavior"></div>
+            </div>
+        </section>
+
+        <!-- БЛОК 4: Осложнения и «Красные флаги» абстинентного состояния -->
+        <section class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 space-y-4">
+            <div class="flex items-start justify-between gap-3">
+                <div>
+                    <h2 class="text-base sm:text-lg font-bold text-medical-600">4. Осложнения и соматические «Красные флаги»</h2>
+                    <p class="text-xs text-slate-500">Отёк мозга, гипертермический делирий, ЖКК, острый панкреатит, энцефалопатия Гайе — Вернике</p>
+                </div>
+                <span class="text-xs text-red-500 font-bold text-right shrink-0">RED FLAGS</span>
+            </div>
+
+            <div class="flex flex-wrap gap-2" id="group-redFlags"></div>
+        </section>
+
+        <!-- БЛОК 5: СВЕТОФОР ТЯЖЕСТИ И МАРШРУТИЗАЦИИ -->
+        <section id="traffic-light-card" class="rounded-2xl p-5 border-2 shadow-sm transition-colors duration-300 bg-amber-50 border-amber-400">
+            <div class="flex items-start justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <div class="flex flex-col gap-1.5 bg-slate-900 p-2 rounded-xl shrink-0 shadow-inner">
+                        <span id="light-red" class="w-4 h-4 rounded-full bg-red-950 transition-all duration-300"></span>
+                        <span id="light-yellow" class="w-4 h-4 rounded-full bg-amber-400 shadow-[0_0_12px_#fbbf24] transition-all duration-300"></span>
+                        <span id="light-green" class="w-4 h-4 rounded-full bg-emerald-950 transition-all duration-300"></span>
+                    </div>
+                    <div>
+                        <span id="tl-badge" class="inline-block text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-amber-500 text-amber-950 mb-1">
+                            ЖЕЛТЫЙ УРОВЕНЬ — АБСТИНЕНТНЫЙ СИНДРОМ СРЕДНЕЙ ТЯЖЕСТИ
+                        </span>
+                        <h3 id="tl-title" class="text-base sm:text-lg font-extrabold text-amber-950">
+                            Выраженные вегетативные и неврологические нарушения — показана дезинтоксикация / направление в наркологию
+                        </h3>
+                    </div>
+                </div>
+            </div>
+            <div id="tl-reasons" class="mt-3 text-sm text-slate-700 space-y-1"></div>
+        </section>
+
+        <!-- БЛОК 6: МОНОЛИТНЫЙ СТАТУС ДЛЯ МЕДИЦИНСКОЙ КАРТЫ -->
+        <section class="bg-medical-50 rounded-2xl p-5 border border-medical-600/25 shadow-sm">
+            <div class="flex items-center justify-between gap-2 mb-2.5">
+                <h3 class="text-sm font-bold text-medical-700">Монолитный статус для медицинской карты (Status praesens et psychicus):</h3>
+                <button type="button" onclick="copyText('report-preview', 'Статус абстинентного синдрома скопирован в карту!')" class="text-xs font-semibold text-medical-700 bg-white hover:bg-medical-100 px-3 py-1.5 rounded-lg border border-medical-600/30 transition flex items-center gap-1.5 shrink-0">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2"></path>
+                    </svg>
+                    <span>Копировать статус</span>
+                </button>
+            </div>
+            <div id="report-preview" class="font-sans text-sm text-slate-800 leading-relaxed bg-white p-4 rounded-xl border border-slate-200/80 select-all"></div>
+        </section>
+
+        <!-- БЛОК 7: ТАКТИКА БРИГАДЫ СМП -->
+        <section class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm space-y-3">
+            <div class="flex items-center justify-between gap-2">
+                <div>
+                    <h3 class="text-base font-bold text-medical-600">Тактика бригады СМП, дезинтоксикация и маршрутизация</h3>
+                    <p class="text-xs text-slate-500">Формируется автоматически по наличию делирия, судорог, гликемии и вегетативного криза</p>
+                </div>
+                <button type="button" onclick="copyText('tactics-preview', 'Тактика бригады СМП скопирована!')" class="shrink-0 text-xs font-semibold text-medical-700 bg-medical-50 hover:bg-medical-100 px-3 py-1.5 rounded-lg border border-medical-600/30 transition flex items-center gap-1.5">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2"></path>
+                    </svg>
+                    <span>Копировать тактику</span>
+                </button>
+            </div>
+            <div id="tactics-preview" class="text-sm text-slate-800 leading-relaxed bg-slate-50 p-4 rounded-xl border border-slate-200 whitespace-pre-line select-all"></div>
+        </section>
+
+        <!-- СЕРТИФИКАЦИОННЫЙ ЗНАК -->
+        <section id="cert-badge" class="flex items-center gap-4 bg-white rounded-2xl p-4 border border-medical-600/25 shadow-sm"></section>
+
+    </main>
+
+    <!-- Фиксированная нижняя панель -->
+    <div class="fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur-md border-t border-slate-200 p-3.5 z-20 shadow-lg">
+        <div class="max-w-3xl mx-auto">
+            <button type="button" onclick="copyText('report-preview', 'Статус абстинентного синдрома скопирован в карту!')" class="w-full bg-medical-600 hover:bg-medical-700 active:scale-[0.99] text-white font-semibold py-3.5 px-6 rounded-xl shadow-md flex items-center justify-center gap-2 transition text-base">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"></path>
+                </svg>
+                <span>Скопировать статус в карту</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Всплывающее уведомление (Toast) -->
+    <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-sm font-medium px-4 py-2.5 rounded-xl shadow-xl opacity-0 pointer-events-none transition-opacity duration-200 z-50 flex items-center gap-2">
+        <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path>
+        </svg>
+        <span id="toast-message">Скопировано в буфер обмена</span>
+    </div>
+
+    <script>
+        // ═══════════════════════════════════════════════════════════
+        // ЯЗЫК ИНТЕРФЕЙСА (RU / ҚАЗ)
+        // ═══════════════════════════════════════════════════════════
+        const KZ = {
+            'Осмотр при алкогольном абстинентном синдроме и делирии + Светофор': 'Алкогольді абстинентті синдром және делирий кезіндегі қарау + Бағдаршам',
+            'Алкогольный абстинентный синдром / Делирий + Светофор': 'Алкогольді абстинентті синдром / Делирий + Бағдаршам',
+            'Оценка тяжести абстиненции, вегетативный и психический статус, судорожная готовность и тактика СМП': 'Абстиненция ауырлығын бағалау, вегетативті және психикалық статус, тырысуға дайындық және ЖМЖ тактикасы',
+            'RU': 'RU',
+            'ҚАЗ': 'ҚАЗ',
+            'Сброс': 'Тазарту',
+            'Сбросить к норме': 'Қалыпқа қайтару',
+
+            '1. Анамнез отмены алкоголя и витальные показатели': '1. Алкогольді тоқтату анамнезі және өмірлік көрсеткіштер',
+            'Гемодинамика и гликемия': 'Гемодинамика және гликемия',
+            'Длительность эксцесса и время после прекращения приёма алкоголя:': 'Эксцесс ұзақтығы және алкоголь қабылдауды тоқтатқаннан кейінгі уақыт:',
+            'АД (мм рт. ст.)': 'АҚ (мм с.б.)',
+            'ЧСС (уд/мин)': 'ЖСЖ (рет/мин)',
+            'SpO₂ (%)': 'SpO₂ (%)',
+            'Глюкоза (ммоль/л)': 'Глюкоза (ммоль/л)',
+            'Температура (°C)': 'Дене қызуы (°C)',
+            'Соматико-неврологический и ЭКГ-скрининг (исключение суррогатов, ЧМТ, ОНМК):': 'Соматикалық-неврологиялық және ЭКГ-скрининг (суррогаттарды, БМЖ, ЖМҚБ жоққа шығару):',
+
+            '2. Соматовегетативный и неврологический статус': '2. Соматовегетативті және неврологиялық статус',
+            'Тремор и вегетатика': 'Тремор және вегетатика',
+            'Выраженность тремора и двигательных нарушений:': 'Тремор және қимыл-қозғалыс бұзылыстарының айқындылығы:',
+            'Вегетативные и диспепсические проявления:': 'Вегетативті және диспепсиялық көріністер:',
+            'Судорожная готовность / пароксизмы в текущем эпизоде:': 'Ағымдағы эпизодтағы тырысуға дайындық / пароксизмдер:',
+
+            '3. Психический статус (скрининг алкогольного делирия)': '3. Психикалық статус (алкогольді делирий скринингі)',
+            'Оценка аллопсихической ориентировки, галлюциноза и психомоторного возбуждения': 'Аллопсихикалық бағдарлануды, галлюцинозды және психомоторлық қозуды бағалау',
+            'Без делирия': 'Делирийсіз',
+            'ПРЕДДЕЛИРИЙ / РИСК': 'ДЕЛИРИЙ АЛДЫ / ҚАУІП',
+            'АЛКОГОЛЬНЫЙ ДЕЛИРИЙ': 'АЛКОГОЛЬДІ ДЕЛИРИЙ',
+            'Сознание и ориентировка (в месте, времени, ситуации, собственной личности):': 'Ес және бағдарлану (орында, уақытта, жағдайда, өз жеке басында):',
+            'Обманы восприятия и бред (характерные для «белой горячки»):': 'Қабылдау алдаулары және сандырақ («ақ қызбаға» тән):',
+            'Поведение, аффект и сон:': 'Мінез-құлқы, аффект және ұйқы:',
+
+            '4. Осложнения и соматические «Красные флаги»': '4. Асқынулар және соматикалық «Қызыл жалаушалар»',
+            'Отёк мозга, гипертермический делирий, ЖКК, острый панкреатит, энцефалопатия Гайе — Вернике': 'Ми ісінуі, гипертермиялық делирий, АІЖҚ, жедел панкреатит, Гайе — Вернике энцефалопатиясы',
+            'RED FLAGS': 'RED FLAGS',
+
+            'Монолитный статус для медицинской карты (Status praesens et psychicus):': 'Медициналық картаға арналған біртұтас статус (Status praesens et psychicus):',
+            'Копировать статус': 'Статусты көшіру',
+            'Тактика бригады СМП, дезинтоксикация и маршрутизация': 'ЖМЖ бригадасының тактикасы, дезинтоксикация және бағыттау',
+            'Формируется автоматически по наличию делирия, судорог, гликемии и вегетативного криза': 'Делирий, тырысу, гликемия және вегетативті криздің болуы бойынша автоматты құрылады',
+            'Копировать тактику': 'Тактиканы көшіру',
+            'Скопировать статус в карту': 'Статусты картаға көшіру',
+            'Скопировано в буфер обмена': 'Алмасу буферіне көшірілді',
+
+            // Опции Блока 1
+            'многодневный запой, отмена алкоголя 12–48 часов назад': 'көп күндік салынып ішу, алкогольді 12–48 сағат бұрын тоқтатқан',
+            'отмена алкоголя 48–96 часов назад (пик риска делирия!)': 'алкогольді 48–96 сағат бұрын тоқтатқан (делирий қаупінің шыңы!)',
+            'кратковременный алкогольный эксцесс (1–2 дня), отмена < 24 часов': 'қысқа мерзімді алкогольдік эксцесс (1–2 күн), тоқтатқанына < 24 сағат',
+            'продолжающаяся алкогольная интоксикация с элементами абстиненции': 'абстиненция элементтері бар жалғасып жатқан алкогольдік улану',
+
+            'зрачки D=S, фотореакция живая, очаговых и менингеальных знаков нет, ЭКГ без острой ишемии': 'қарашықтар D=S, фотореакциясы тірі, ошақтық және менингеальды белгілер жоқ, ЭКГ-да жедел ишемия жоқ',
+            'следы недавней травмы головы / ссадины (исключить субдуральную гематому!)': 'жақында болған бас жарақатының іздері / сыдырылулар (субдуральды гематоманы жоққа шығару!)',
+            'нарушение зрения / «туман» в глазах / ацидоз (подозрение на суррогаты / метанол)!': 'көрудің бұзылуы / көзде «тұман» / ацидоз (суррогаттарға / метанолға күдік)!',
+            'аритмия / ишемические изменения / удлинение QT на ЭКГ!': 'ЭКГ-да аритмия / ишемиялық өзгерістер / QT ұзаруы!',
+
+            // Опции Блока 2
+            'тремор не определяется': 'тремор анықталмайды',
+            'лёгкий тремор пальцев вытянутых рук': 'созылған қол саусақтарының жеңіл треморы',
+            'выраженный крупноразмашистый тремор рук, языка, век': 'қолдың, тілдің, қабақтың айқын ірі ауқымды треморы',
+            'генерализованный тремор всего тела, атаксия, шаткость при ходьбе': 'бүкіл дененің жайылған треморы, атаксия, жүргенде теңселу',
+
+            'вегетативных нарушений нет, кожа сухая, обычной окраски': 'вегетативті бұзылыстар жоқ, терісі құрғақ, қалыпты түсті',
+            'умеренный гипергидроз, гиперемия лица, сухость во рту, жажда': 'орташа гипергидроз, беттің қызаруы, ауыз құрғауы, шөлдеу',
+            'профузный пот, выраженная тахикардия и артериальная гипертензия': 'профузды тер, айқын тахикардия және артериялық гипертензия',
+            'тошнота, повторная рвота, тремор эпигастрия': 'жүрек айну, қайталама құсу, эпигастрий треморы',
+
+            'судорожных припадков в данном эпизоде не было': 'бұл эпизодта тырысу ұстамалары болған жоқ',
+            'абстинентный судорожный припадок в анамнезе (за последние 24 часа)': 'анамнезінде абстинентті тырысу ұстамасы (соңғы 24 сағат ішінде)',
+            'повторные судорожные припадки / серия припадков (риск эпистатуса и делирия)!': 'қайталама тырысу ұстамалары / ұстамалар сериясы (эпистатус және делирий қаупі)!',
+
+            // Опции Блока 3
+            'сознание ясное, ориентирован во всех сферах полностью': 'есі анық, барлық салаларда толық бағдарланған',
+            'растерянность, лёгкая дезориентация в дате и времени суток': 'абдырау, күні мен тәулік уақытында жеңіл бағдарсыздық',
+            'аллопсихическая дезориентация (не ориентирован в месте и времени, в личности ориентирован) — ДЕЛИРИЙ!': 'аллопсихикалық бағдарсыздық (орын мен уақытта бағдарланбаған, жеке басында бағдарланған) — ДЕЛИРИЙ!',
+            'оглушение / сопор / глубокое нарушение сознания!': 'есеңгіреу / сопор / естің терең бұзылуы!',
+
+            'галлюцинаций и бредовых идей не выявлено': 'галлюцинациялар және сандырақ идеялар анықталмады',
+            'гипнагогические обманы восприятия / зрительные иллюзии в темноте': 'гипнагогиялық қабылдау алдаулары / қараңғыдағы көру иллюзиялары',
+            'истинные зрительные галлюцинации (мелкие животные, насекомые, «черти», нити, проволока)!': 'шынайы көру галлюцинациялары (ұсақ жануарлар, жәндіктер, «жындар», жіптер, сымдар)!',
+            'слуховые и тактильные галлюцинации (ощущение ползания насекомых, инородного тела во рту)!': 'есту және тактильді галлюцинациялар (жәндіктердің жорғалау сезімі, ауыздағы бөгде дене)!',
+            'острый чувственный бред преследования, страх расправы': 'жіті сезімдік қуғындау сандырағы, жазалау қорқынышы',
+
+            'спокоен, адекватен, критичен к злоупотреблению алкоголем': 'сабырлы, адекватты, алкогольді шамадан тыс пайдалануға сын көзқарасы бар',
+            'стойкая бессонница (не спит 2 и более суток), внутреннее напряжение, тревога': 'тұрақты ұйқысыздық (2 тәулік және одан да көп ұйықтамайды), ішкі ширығу, үрей',
+            'психомоторное возбуждение, суетливость, «профессиональный» / мусситирующий бред': 'психомоторлық қозу, әбігерлену, «кәсіби» / күбірлеу сандырағы',
+            'выраженная агрессия, попытки бегства, угроза себе и окружающим!': 'айқын агрессия, қашу әрекеттері, өзіне және айналасындағыларға қауіп!',
+
+            // Опции Блока 4 (Red Flags)
+            'острых соматических осложнений не выявлено': 'жедел соматикалық асқынулар анықталмады',
+            'признаки алкогольного делирия (дезориентация + истинные галлюцинации)!': 'алкогольді делирий белгілері (бағдарсыздық + шынайы галлюцинациялар)!',
+            'гипертермия ≥ 38.0 °C на фоне возбуждения (тяжёлый / фебрильный делирий)!': 'қозу аясында гипертермия ≥ 38.0 °C (ауыр / фебрильді делирий)!',
+            'признаки энцефалопатии Гайе — Вернике (нистагм, офтальмоплегия, грубая атаксия)!': 'Гайе — Вернике энцефалопатиясының белгілері (нистагм, офтальмоплегия, өрескел атаксия)!',
+            'рвота «кофейной гущей» / мелена (подозрение на ЖКК / синдром Меллори — Вейсса)!': '«кофе қоюы» тәрізді құсу / мелена (АІЖҚ / Меллори — Вейсс синдромына күдік)!',
+            'опоясывающая боль в эпигастрии, неукротимая рвота (острый панкреатит)!': 'эпигастрийде белдеу тәрізді ауырсыну, тоқтамайтын құсу (жедел панкреатит)!',
+            'ригидность затылочных мышц / очаговый неврологический дефицит (ЧМТ / ОНМК / менингит)!': 'желке бұлшықеттерінің сіресуі / ошақтық неврологиялық тапшылық (БМЖ / ЖМҚБ / менингит)!',
+
+            // Бейджи
+            'Гипотензия!': 'Гипотензия!',
+            'Высокое АД': 'Жоғары АҚ',
+            'Допустимо': 'Рұқсат етілген',
+            'Выраж. тахикардия!': 'Айқын тахикардия!',
+            'Тахикардия': 'Тахикардия',
+            'Норма': 'Қалыпты',
+            'Гипоксемия!': 'Гипоксемия!',
+            'Гипогликемия!': 'Гипогликемия!',
+            'Гипергликемия': 'Гипергликемия',
+            'Гипертермия!': 'Гипертермия!',
+            'Субфебрилитет': 'Субфебрилитет',
+
+            // Светофор
+            'КРАСНЫЙ УРОВЕНЬ — АЛКОГОЛЬНЫЙ ДЕЛИРИЙ / СУДОРОГИ / ТЯЖЁЛЫЕ ОСЛОЖНЕНИЯ': 'ҚЫЗЫЛ ДЕҢГЕЙ — АЛКОГОЛЬДІ ДЕЛИРИЙ / ТЫРЫСУ / АУЫР АСҚЫНУЛАР',
+            'Угрожающее жизни состояние — показана экстренная госпитализация в ОРИТ / токсикологию / наркологический стационар!': 'Өмірге қауіп төндіретін жағдай — ЖТБ / токсикология / наркологиялық стационарға шұғыл жатқызу көрсетілген!',
+            'ЖЕЛТЫЙ УРОВЕНЬ — АБСТИНЕНТНЫЙ СИНДРОМ СРЕДНЕЙ ТЯЖЕСТИ / ПРЕДДЕЛИРИЙ': 'САРЫ ДЕҢГЕЙ — ОРТАША АУЫРЛЫҚТАҒЫ АБСТИНЕНТТІ СИНДРОМ / ДЕЛИРИЙ АЛДЫ',
+            'Выраженные вегетативные и неврологические нарушения — показана дезинтоксикация / госпитализация в наркологию': 'Айқын вегетативті және неврологиялық бұзылыстар — дезинтоксикация / наркологияға жатқызу көрсетілген',
+            'ЗЕЛЕНЫЙ УРОВЕНЬ — АБСТИНЕНТНЫЙ СИНДРОМ ЛЁГКОЙ СТЕПЕНИ': 'ЖАСЫЛ ДЕҢГЕЙ — ЖЕҢІЛ ДӘРЕЖЕДЕГІ АБСТИНЕНТТІ СИНДРОМ',
+            'Витальных нарушений, судорог и делирия нет. Симптоматическая помощь и наблюдение в наркологическом кабинете / ПМСП': 'Өмірлік бұзылыстар, тырысу және делирий жоқ. Симптоматикалық көмек және наркологиялық кабинетте / МСАК-та бақылау',
+
+            'Форма сброшена к норме': 'Пішін қалыпқа қайтарылды',
+            'Не удалось скопировать текст': 'Мәтінді көшіру мүмкін болмады',
+            'Статус абстинентного синдрома скопирован в карту!': 'Абстинентті синдром статусы картаға көшірілді!',
+            'Тактика бригады СМП скопирована!': 'ЖМЖ бригадасының тактикасы көшірілді!'
+        };
+
+        let lang = 'ru';
+        try { if (localStorage.getItem('smp_missing_cards_lang') === 'kz') lang = 'kz'; } catch (e) {}
+
+        const L = s => (lang === 'kz' && s != null && KZ[s] !== undefined) ? KZ[s] : s;
+        const LJ = (arr, sep = ', ') => arr.map(L).join(sep);
+        const K = (ru, kz) => lang === 'kz' ? kz : ru;
+
+        const KZ_DYNAMIC_IDS = [
+            'cert-badge', 'report-preview', 'tactics-preview', 'tl-reasons',
+            'tl-badge', 'tl-title', 'bp-badge', 'hr-badge', 'spo2-badge',
+            'glucose-badge', 'temp-badge', 'delirium-badge', 'toast-message'
+        ];
+
+        function translateStatic() {
+            document.documentElement.lang = lang === 'kz' ? 'kk' : 'ru';
+            if (!document.__ruTitle) document.__ruTitle = document.title;
+            document.title = lang === 'kz' ? (KZ[document.__ruTitle] || document.__ruTitle) : document.__ruTitle;
+
+            const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
+                acceptNode: n => {
+                    const p = n.parentElement;
+                    if (!p || p.closest('script,style') || p.closest('[id^="group-"]')) return NodeFilter.FILTER_REJECT;
+                    if (KZ_DYNAMIC_IDS.some(id => p.closest('#' + id))) return NodeFilter.FILTER_REJECT;
+                    return n.nodeValue.trim() ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
+                }
+            });
+            let n;
+            while ((n = walker.nextNode())) {
+                if (n.__ru === undefined) n.__ru = n.nodeValue;
+                const t = n.__ru.trim().replace(/\s+/g, ' ');
+                n.nodeValue = lang === 'kz' && KZ[t] !== undefined ? n.__ru.replace(n.__ru.trim(), KZ[t]) : n.__ru;
+            }
+
+            document.querySelectorAll('[title]').forEach(el => {
+                if (el.dataset.ru_title === undefined) el.dataset.ru_title = el.getAttribute('title');
+                const ru = el.dataset.ru_title;
+                el.setAttribute('title', lang === 'kz' && KZ[ru] !== undefined ? KZ[ru] : ru);
+            });
+
+            const btnClass = active => 'px-2.5 py-1.5 text-xs font-bold transition ' + (active ? 'bg-white text-medical-700' : 'text-white/85 hover:bg-white/10');
+            document.getElementById('btn-lang-ru').className = btnClass(lang === 'ru');
+            document.getElementById('btn-lang-kz').className = btnClass(lang === 'kz');
+        }
+
+        function setLang(l) {
+            lang = l;
+            try { localStorage.setItem('smp_missing_cards_lang', l); } catch (e) {}
+            translateStatic();
+            renderCert();
+            renderAllChips();
+            updateAll();
+        }
+
+        window.addEventListener("message", event => {
+            if (event.data?.type === "smp-set-language" && event.data.lang) {
+                setLang(event.data.lang);
+            }
+        });
+
+        // ═══════════════════════════════════════════════════════════
+        // СЕРТИФИКАЦИОННЫЙ ЗНАК (КГП «ОССМП» УЗКО)
+        // ═══════════════════════════════════════════════════════════
+        const CERT_ORG = 'КГП «ОССМП» УЗКО';
+        function renderCert() {
+            const c = '#006684', c2 = '#005068', bg = '#f0f7fa';
+            const ring = K('УЧЕБНО-СИМУЛЯЦИОННЫЙ ЦЕНТР', 'ОҚУ-СИМУЛЯЦИЯЛЫҚ ОРТАЛЫҒЫ');
+            const uid = 'cs' + Math.random().toString(36).slice(2, 7);
+            const svg = `<svg width="84" height="84" viewBox="0 0 120 120" role="img" style="flex-shrink:0">
+              <defs>
+                <path id="${uid}t" d="M19.9,80.43 A45,45 0 1,1 100.1,80.43" />
+                <path id="${uid}b" d="M19.32,86.41 A48.5,48.5 0 0,0 100.68,86.41" />
+              </defs>
+              <circle cx="60" cy="60" r="58" fill="${bg}" stroke="${c}" stroke-width="2.5"/>
+              <circle cx="60" cy="60" r="37" fill="none" stroke="${c}" stroke-width="1.2"/>
+              <circle cx="60" cy="60" r="54" fill="none" stroke="${c}" stroke-width="0.8" stroke-dasharray="2 2.2"/>
+              <text font-family="Inter, Arial, sans-serif" font-size="${lang === 'kz' ? 8 : 7.6}" font-weight="700" fill="${c2}" letter-spacing="0.5">
+                <textPath href="#${uid}t" startOffset="50%" text-anchor="middle">${ring}</textPath>
+              </text>
+              <text font-family="Inter, Arial, sans-serif" font-size="8.6" font-weight="800" fill="${c2}" letter-spacing="0.6">
+                <textPath href="#${uid}b" startOffset="50%" text-anchor="middle">${CERT_ORG}</textPath>
+              </text>
+              <path d="M53 40 h14 v13 h13 v14 h-13 v13 h-14 v-13 h-13 v-14 h13 z" fill="${c}" opacity="0.92"/>
+              <path d="M51 60 l6 6 l12 -13" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+              <text x="60" y="91" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="7.2" font-weight="800" fill="${c2}" letter-spacing="0.6">${K('НАРКОЛОГИЯ', 'НАРКОЛОГИЯ')}</text>
+            </svg>`;
+
+            document.getElementById('cert-badge').innerHTML = `${svg}
+              <div class="min-w-0">
+                <div class="text-[11px] font-semibold text-medical-600 tracking-wide">${K('Сертифицировано', 'Сертификатталған')}</div>
+                <div class="text-sm sm:text-base font-bold text-slate-800 leading-snug">${K('Учебно-симуляционный центр', 'Оқу-симуляциялық орталығы')}<br>${CERT_ORG}</div>
+                <div class="text-xs text-slate-500 mt-0.5">${K('Инструмент осмотра при алкогольном абстинентном синдроме и делирии', 'Алкогольді абстинентті синдром және делирий кезіндегі қарау құралы')}</div>
+              </div>`;
+        }
+
+        // ═══════════════════════════════════════════════════════════
+        // СПРАВОЧНИКИ ОПЦИЙ
+        // ═══════════════════════════════════════════════════════════
+        const OPTIONS = {
+            abstinenceTimeline: [
+                "многодневный запой, отмена алкоголя 12–48 часов назад",
+                "отмена алкоголя 48–96 часов назад (пик риска делирия!)",
+                "кратковременный алкогольный эксцесс (1–2 дня), отмена < 24 часов",
+                "продолжающаяся алкогольная интоксикация с элементами абстиненции"
+            ],
+            somaticScreen: [
+                "зрачки D=S, фотореакция живая, очаговых и менингеальных знаков нет, ЭКГ без острой ишемии",
+                "следы недавней травмы головы / ссадины (исключить субдуральную гематому!)",
+                "нарушение зрения / «туман» в глазах / ацидоз (подозрение на суррогаты / метанол)!",
+                "аритмия / ишемические изменения / удлинение QT на ЭКГ!"
+            ],
+            tremor: [
+                "тремор не определяется",
+                "лёгкий тремор пальцев вытянутых рук",
+                "выраженный крупноразмашистый тремор рук, языка, век",
+                "генерализованный тремор всего тела, атаксия, шаткость при ходьбе"
+            ],
+            vegetative: [
+                "вегетативных нарушений нет, кожа сухая, обычной окраски",
+                "умеренный гипергидроз, гиперемия лица, сухость во рту, жажда",
+                "профузный пот, выраженная тахикардия и артериальная гипертензия",
+                "тошнота, повторная рвота, тремор эпигастрия"
+            ],
+            seizures: [
+                "судорожных припадков в данном эпизоде не было",
+                "абстинентный судорожный припадок в анамнезе (за последние 24 часа)",
+                "повторные судорожные припадки / серия припадков (риск эпистатуса и делирия)!"
+            ],
+            orientation: [
+                "сознание ясное, ориентирован во всех сферах полностью",
+                "растерянность, лёгкая дезориентация в дате и времени суток",
+                "аллопсихическая дезориентация (не ориентирован в месте и времени, в личности ориентирован) — ДЕЛИРИЙ!",
+                "оглушение / сопор / глубокое нарушение сознания!"
+            ],
+            hallucinations: [
+                "галлюцинаций и бредовых идей не выявлено",
+                "гипнагогические обманы восприятия / зрительные иллюзии в темноте",
+                "истинные зрительные галлюцинации (мелкие животные, насекомые, «черти», нити, проволока)!",
+                "слуховые и тактильные галлюцинации (ощущение ползания насекомых, инородного тела во рту)!",
+                "острый чувственный бред преследования, страх расправы"
+            ],
+            behavior: [
+                "спокоен, адекватен, критичен к злоупотреблению алкоголем",
+                "стойкая бессонница (не спит 2 и более суток), внутреннее напряжение, тревога",
+                "психомоторное возбуждение, суетливость, «профессиональный» / мусситирующий бред",
+                "выраженная агрессия, попытки бегства, угроза себе и окружающим!"
+            ],
+            redFlags: [
+                "острых соматических осложнений не выявлено",
+                "признаки алкогольного делирия (дезориентация + истинные галлюцинации)!",
+                "гипертермия ≥ 38.0 °C на фоне возбуждения (тяжёлый / фебрильный делирий)!",
+                "признаки энцефалопатии Гайе — Вернике (нистагм, офтальмоплегия, грубая атаксия)!",
+                "рвота «кофейной гущей» / мелена (подозрение на ЖКК / синдром Меллори — Вейсса)!",
+                "опоясывающая боль в эпигастрии, неукротимая рвота (острый панкреатит)!",
+                "ригидность затылочных мышц / очаговый неврологический дефицит (ЧМТ / ОНМК / менингит)!"
+            ]
+        };
+
+        let state = {};
+
+        function initDefaultState() {
+            state = {
+                abstinenceTimeline: OPTIONS.abstinenceTimeline[0],
+                somaticScreen: [OPTIONS.somaticScreen[0]],
+                tremor: OPTIONS.tremor[2],
+                vegetative: [OPTIONS.vegetative[1], OPTIONS.vegetative[2]],
+                seizures: OPTIONS.seizures[0],
+                orientation: OPTIONS.orientation[0],
+                hallucinations: [OPTIONS.hallucinations[0]],
+                behavior: [OPTIONS.behavior[1]],
+                redFlags: [OPTIONS.redFlags[0]]
+            };
+        }
+
+        // ═══════════════════════════════════════════════════════════
+        // ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ РЕНДЕРИНГА ЧИПОВ
+        // ═══════════════════════════════════════════════════════════
+        function getChipClasses(isSelected, isWarning, isCritical) {
+            const base = "inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-medium border transition cursor-pointer select-none active:scale-95 ";
+            if (!isSelected) {
+                return base + "bg-white text-slate-600 border-slate-300 hover:bg-slate-50";
+            }
+            if (isWarning && isCritical) {
+                return base + "bg-red-100 text-red-900 border-red-400 shadow-sm";
+            }
+            if (isWarning) {
+                return base + "bg-amber-100 text-amber-900 border-amber-400 shadow-sm";
+            }
+            return base + "bg-medical-100 text-medical-800 border-medical-600 shadow-sm";
+        }
+
+        function checkIconSvg() {
+            return `<svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg>`;
+        }
+
+        function renderSingleChoice(containerId, stateKey, items, highlightNonFirst = true, isCriticalChecker = null) {
+            const container = document.getElementById(containerId);
+            container.innerHTML = '';
+
+            items.forEach((item, index) => {
+                const isSelected = state[stateKey] === item;
+                const isWarning = highlightNonFirst && index !== 0;
+                const isCritical = typeof isCriticalChecker === 'function' ? isCriticalChecker(item, index) : !!isCriticalChecker;
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = getChipClasses(isSelected, isWarning, isCritical);
+                btn.innerHTML = `${isSelected ? checkIconSvg() : ''}<span>${L(item)}</span>`;
+                btn.onclick = () => {
+                    state[stateKey] = item;
+                    renderSingleChoice(containerId, stateKey, items, highlightNonFirst, isCriticalChecker);
+                    updateAll();
+                };
+                container.appendChild(btn);
+            });
+        }
+
+        function renderMultiWithNormal(containerId, stateKey, items, isCriticalChecker = false) {
+            const container = document.getElementById(containerId);
+            container.innerHTML = '';
+            const normalOpt = items[0];
+
+            items.forEach((item, index) => {
+                const isSelected = state[stateKey].includes(item);
+                const isCritical = typeof isCriticalChecker === 'function' ? isCriticalChecker(item, index) : !!isCriticalChecker;
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = getChipClasses(isSelected, index !== 0, isCritical);
+                btn.innerHTML = `${isSelected ? checkIconSvg() : ''}<span>${L(item)}</span>`;
+                btn.onclick = () => {
+                    if (item === normalOpt) {
+                        state[stateKey] = [normalOpt];
+                    } else {
+                        state[stateKey] = state[stateKey].filter(i => i !== normalOpt);
+                        if (isSelected) {
+                            state[stateKey] = state[stateKey].filter(i => i !== item);
+                            if (state[stateKey].length === 0) state[stateKey] = [normalOpt];
+                        } else {
+                            state[stateKey].push(item);
+                        }
+                    }
+                    renderMultiWithNormal(containerId, stateKey, items, isCriticalChecker);
+                    updateAll();
+                };
+                container.appendChild(btn);
+            });
+        }
+
+        function renderAllChips() {
+            renderSingleChoice('group-abstinenceTimeline', 'abstinenceTimeline', OPTIONS.abstinenceTimeline, false);
+            renderMultiWithNormal('group-somaticScreen', 'somaticScreen', OPTIONS.somaticScreen, (item, idx) => idx >= 2);
+            renderSingleChoice('group-tremor', 'tremor', OPTIONS.tremor, true, (item, idx) => idx === 3);
+            renderMultiWithNormal('group-vegetative', 'vegetative', OPTIONS.vegetative, false);
+            renderSingleChoice('group-seizures', 'seizures', OPTIONS.seizures, true, (item, idx) => idx === 2);
+            renderSingleChoice('group-orientation', 'orientation', OPTIONS.orientation, true, (item, idx) => idx >= 2);
+            renderMultiWithNormal('group-hallucinations', 'hallucinations', OPTIONS.hallucinations, (item, idx) => idx >= 2);
+            renderMultiWithNormal('group-behavior', 'behavior', OPTIONS.behavior, (item, idx) => idx === 3);
+            renderMultiWithNormal('group-redFlags', 'redFlags', OPTIONS.redFlags, true);
+        }
+
+        // ═══════════════════════════════════════════════════════════
+        // ПРОВЕРКА ВИТАЛЬНЫХ ПОКАЗАТЕЛЕЙ
+        // ═══════════════════════════════════════════════════════════
+        function checkBloodPressure(bpStr) {
+            const badge = document.getElementById('bp-badge');
+            const m = bpStr.match(/(\d{2,3})\s*[\/\\-]\s*(\d{2,3})/);
+            if (!m) {
+                badge.textContent = '';
+                return { valid: false, sbp: null, dbp: null, isHypo: false, isHigh: false };
+            }
+            const sbp = parseInt(m[1], 10);
+            const dbp = parseInt(m[2], 10);
+            if (sbp < 90) {
+                badge.textContent = L('Гипотензия!');
+                badge.className = 'text-[11px] font-bold text-red-600';
+                return { valid: true, sbp, dbp, isHypo: true, isHigh: false };
+            } else if (sbp >= 170 || dbp >= 105) {
+                badge.textContent = L('Высокое АД');
+                badge.className = 'text-[11px] font-bold text-amber-600';
+                return { valid: true, sbp, dbp, isHypo: false, isHigh: true };
+            } else {
+                badge.textContent = L('Допустимо');
+                badge.className = 'text-[11px] font-semibold text-emerald-600';
+                return { valid: true, sbp, dbp, isHypo: false, isHigh: false };
+            }
+        }
+
+        function checkHeartRate(hrStr) {
+            const badge = document.getElementById('hr-badge');
+            const num = parseInt(hrStr, 10);
+            if (isNaN(num) || num <= 0) {
+                badge.textContent = '';
+                return { valid: false, val: null, isSevereTachy: false, isTachy: false };
+            }
+            if (num >= 130) {
+                badge.textContent = L('Выраж. тахикардия!');
+                badge.className = 'text-[11px] font-bold text-red-600';
+                return { valid: true, val: num, isSevereTachy: true, isTachy: true };
+            } else if (num > 100) {
+                badge.textContent = L('Тахикардия');
+                badge.className = 'text-[11px] font-bold text-amber-600';
+                return { valid: true, val: num, isSevereTachy: false, isTachy: true };
+            } else {
+                badge.textContent = L('Норма');
+                badge.className = 'text-[11px] font-semibold text-emerald-600';
+                return { valid: true, val: num, isSevereTachy: false, isTachy: false };
+            }
+        }
+
+        function checkSpo2(spo2Str) {
+            const badge = document.getElementById('spo2-badge');
+            const num = parseInt(spo2Str, 10);
+            if (isNaN(num) || num <= 0) {
+                badge.textContent = '';
+                return { valid: false, val: null, isHypoxia: false };
+            }
+            if (num < 93) {
+                badge.textContent = L('Гипоксемия!');
+                badge.className = 'text-[11px] font-bold text-red-600';
+                return { valid: true, val: num, isHypoxia: true };
+            } else {
+                badge.textContent = L('Норма');
+                badge.className = 'text-[11px] font-semibold text-emerald-600';
+                return { valid: true, val: num, isHypoxia: false };
+            }
+        }
+
+        function checkGlucose(gluStr) {
+            const badge = document.getElementById('glucose-badge');
+            const val = parseFloat(gluStr.replace(',', '.'));
+            if (isNaN(val) || val <= 0) {
+                badge.textContent = '';
+                return { valid: false, val: null, isHypo: false, isHyper: false };
+            }
+            if (val < 3.3) {
+                badge.textContent = L('Гипогликемия!');
+                badge.className = 'text-[11px] font-bold text-red-600';
+                return { valid: true, val, isHypo: true, isHyper: false };
+            } else if (val > 11.0) {
+                badge.textContent = L('Гипергликемия');
+                badge.className = 'text-[11px] font-bold text-amber-600';
+                return { valid: true, val, isHypo: false, isHyper: true };
+            } else {
+                badge.textContent = L('Норма');
+                badge.className = 'text-[11px] font-semibold text-emerald-600';
+                return { valid: true, val, isHypo: false, isHyper: false };
+            }
+        }
+
+        function checkTemperature(tempStr) {
+            const badge = document.getElementById('temp-badge');
+            const val = parseFloat(tempStr.replace(',', '.'));
+            if (isNaN(val) || val <= 0) {
+                badge.textContent = '';
+                return { valid: false, val: null, isHighFever: false, isSubfebrile: false };
+            }
+            if (val >= 38.0) {
+                badge.textContent = L('Гипертермия!');
+                badge.className = 'text-[11px] font-bold text-red-600';
+                return { valid: true, val, isHighFever: true, isSubfebrile: false };
+            } else if (val >= 37.3) {
+                badge.textContent = L('Субфебрилитет');
+                badge.className = 'text-[11px] font-bold text-amber-600';
+                return { valid: true, val, isHighFever: false, isSubfebrile: true };
+            } else {
+                badge.textContent = L('Норма');
+                badge.className = 'text-[11px] font-semibold text-emerald-600';
+                return { valid: true, val, isHighFever: false, isSubfebrile: false };
+            }
+        }
+
+        // ═══════════════════════════════════════════════════════════
+        // ОЦЕНКА ДЕЛИРИЯ И СВЕТОФОР ТЯЖЕСТИ
+        // ═══════════════════════════════════════════════════════════
+        function evaluateTrafficLight(ctx) {
+            const redReasons = [];
+            const yellowReasons = [];
+
+            const hasDelirium =
+                state.orientation === OPTIONS.orientation[2] ||
+                state.orientation === OPTIONS.orientation[3] ||
+                state.hallucinations.includes(OPTIONS.hallucinations[2]) ||
+                state.hallucinations.includes(OPTIONS.hallucinations[3]) ||
+                state.behavior.includes(OPTIONS.behavior[2]) ||
+                state.redFlags.includes(OPTIONS.redFlags[1]);
+
+            const hasPreDelirium =
+                !hasDelirium && (
+                    state.orientation === OPTIONS.orientation[1] ||
+                    state.hallucinations.includes(OPTIONS.hallucinations[1]) ||
+                    state.hallucinations.includes(OPTIONS.hallucinations[4]) ||
+                    state.behavior.includes(OPTIONS.behavior[1])
+                );
+
+            const delBadge = document.getElementById('delirium-badge');
+            if (hasDelirium) {
+                delBadge.textContent = L('АЛКОГОЛЬНЫЙ ДЕЛИРИЙ');
+                delBadge.className = 'text-[11px] font-bold uppercase px-2.5 py-1 rounded-full bg-red-600 text-white shrink-0';
+            } else if (hasPreDelirium) {
+                delBadge.textContent = L('ПРЕДДЕЛИРИЙ / РИСК');
+                delBadge.className = 'text-[11px] font-bold uppercase px-2.5 py-1 rounded-full bg-amber-500 text-amber-950 shrink-0';
+            } else {
+                delBadge.textContent = L('Без делирия');
+                delBadge.className = 'text-[11px] font-bold uppercase px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300 shrink-0';
+            }
+
+            // Красные критерии
+            if (hasDelirium) {
+                redReasons.push(K('Клиническая картина алкогольного делирия (аллопсихическая дезориентация, галлюциноз, психомоторное возбуждение)', 'Алкогольді делирийдің клиникалық көрінісі (аллопсихикалық бағдарсыздық, галлюциноз, психомоторлық қозу)'));
+            }
+            if (state.seizures === OPTIONS.seizures[1] || state.seizures === OPTIONS.seizures[2]) {
+                redReasons.push(L(state.seizures));
+            }
+            if (state.behavior.includes(OPTIONS.behavior[3])) {
+                redReasons.push(L(OPTIONS.behavior[3]));
+            }
+            if (state.redFlags[0] !== OPTIONS.redFlags[0]) {
+                redReasons.push(`${K('Осложнения / «красные флаги»', 'Асқынулар / «қызыл жалаушалар»')}: ${LJ(state.redFlags)}`);
+            }
+            if (state.somaticScreen.includes(OPTIONS.somaticScreen[2]) || state.somaticScreen.includes(OPTIONS.somaticScreen[3])) {
+                redReasons.push(LJ(state.somaticScreen.filter(i => i !== OPTIONS.somaticScreen[0])));
+            }
+            if (ctx.glu.isHypo) {
+                redReasons.push(K(`Алкогольная гипогликемия (${ctx.glu.val} ммоль/л < 3.3) — высокий риск гипогликемической комы и судорог!`, `Алкогольді гипогликемия (${ctx.glu.val} ммоль/л < 3.3) — гипогликемиялық кома мен тырысудың жоғары қаупі!`));
+            }
+            if (ctx.temp.isHighFever) {
+                redReasons.push(K(`Гипертермия (${ctx.temp.val} °C ≥ 38.0) — прогностически неблагоприятный признак тяжёлого делирия!`, `Гипертермия (${ctx.temp.val} °C ≥ 38.0) — ауыр делирийдің болжамдық қолайсыз белгісі!`));
+            }
+            if (ctx.hr.isSevereTachy) {
+                redReasons.push(K(`Выраженная тахикардия (ЧСС ${ctx.hr.val} уд/мин ≥ 130)`, `Айқын тахикардия (ЖСЖ ${ctx.hr.val} рет/мин ≥ 130)`));
+            }
+            if (ctx.bp.isHypo) {
+                redReasons.push(K(`Гипотензия (АД ${ctx.bp.sbp}/${ctx.bp.dbp} мм рт. ст.)`, `Гипотензия (АҚ ${ctx.bp.sbp}/${ctx.bp.dbp} мм с.б.)`));
+            }
+            if (ctx.spo2.isHypoxia) {
+                redReasons.push(K(`Гипоксемия (SpO₂ ${ctx.spo2.val}% < 93%)`, `Гипоксемия (SpO₂ ${ctx.spo2.val}% < 93%)`));
+            }
+
+            // Жёлтые критерии
+            if (hasPreDelirium) {
+                yellowReasons.push(K('Признаки предделирия (стойкая бессонница, гипнагогические обманы, растерянность)', 'Делирий алды белгілері (тұрақты ұйқысыздық, гипнагогиялық алдаулар, абдырау)'));
+            }
+            if (state.tremor === OPTIONS.tremor[2] || state.tremor === OPTIONS.tremor[3]) {
+                yellowReasons.push(L(state.tremor));
+            }
+            if (state.vegetative.includes(OPTIONS.vegetative[2]) || state.vegetative.includes(OPTIONS.vegetative[3])) {
+                yellowReasons.push(LJ(state.vegetative.filter(i => i !== OPTIONS.vegetative[0])));
+            }
+            if (state.somaticScreen.includes(OPTIONS.somaticScreen[1])) {
+                yellowReasons.push(L(OPTIONS.somaticScreen[1]));
+            }
+
+            const card = document.getElementById('traffic-light-card');
+            const badge = document.getElementById('tl-badge');
+            const title = document.getElementById('tl-title');
+            const reasonsBox = document.getElementById('tl-reasons');
+            const lRed = document.getElementById('light-red');
+            const lYellow = document.getElementById('light-yellow');
+            const lGreen = document.getElementById('light-green');
+
+            lRed.className = "w-4 h-4 rounded-full bg-red-950 transition-all duration-300";
+            lYellow.className = "w-4 h-4 rounded-full bg-amber-950 transition-all duration-300";
+            lGreen.className = "w-4 h-4 rounded-full bg-emerald-950 transition-all duration-300";
+
+            if (redReasons.length > 0) {
+                lRed.className = "w-4 h-4 rounded-full bg-red-500 shadow-[0_0_12px_#ef4444] transition-all duration-300";
+                card.className = "rounded-2xl p-5 border-2 shadow-sm transition-colors duration-300 bg-red-50 border-red-500";
+                badge.className = "inline-block text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-red-600 text-white mb-1";
+                badge.textContent = L("КРАСНЫЙ УРОВЕНЬ — АЛКОГОЛЬНЫЙ ДЕЛИРИЙ / СУДОРОГИ / ТЯЖЁЛЫЕ ОСЛОЖНЕНИЯ");
+                title.className = "text-base sm:text-lg font-extrabold text-red-950";
+                title.textContent = L("Угрожающее жизни состояние — показана экстренная госпитализация в ОРИТ / токсикологию / наркологический стационар!");
+                reasonsBox.innerHTML = redReasons.map(r => `<div class="font-medium text-red-900">• ${r}</div>`).join('');
+                return 'RED';
+            } else if (yellowReasons.length > 0) {
+                lYellow.className = "w-4 h-4 rounded-full bg-amber-400 shadow-[0_0_12px_#fbbf24] transition-all duration-300";
+                card.className = "rounded-2xl p-5 border-2 shadow-sm transition-colors duration-300 bg-amber-50 border-amber-400";
+                badge.className = "inline-block text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-amber-500 text-amber-950 mb-1";
+                badge.textContent = L("ЖЕЛТЫЙ УРОВЕНЬ — АБСТИНЕНТНЫЙ СИНДРОМ СРЕДНЕЙ ТЯЖЕСТИ / ПРЕДДЕЛИРИЙ");
+                title.className = "text-base sm:text-lg font-extrabold text-amber-950";
+                title.textContent = L("Выраженные вегетативные и неврологические нарушения — показана дезинтоксикация / госпитализация в наркологию");
+                reasonsBox.innerHTML = yellowReasons.map(r => `<div class="font-medium text-amber-900">• ${r}</div>`).join('');
+                return 'YELLOW';
+            } else {
+                lGreen.className = "w-4 h-4 rounded-full bg-emerald-400 shadow-[0_0_10px_#34d399] transition-all duration-300";
+                card.className = "rounded-2xl p-5 border-2 shadow-sm transition-colors duration-300 bg-emerald-50 border-emerald-500";
+                badge.className = "inline-block text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-600 text-white mb-1";
+                badge.textContent = L("ЗЕЛЕНЫЙ УРОВЕНЬ — АБСТИНЕНТНЫЙ СИНДРОМ ЛЁГКОЙ СТЕПЕНИ");
+                title.className = "text-base sm:text-lg font-extrabold text-emerald-950";
+                title.textContent = L("Витальных нарушений, судорог и делирия нет. Симптоматическая помощь и наблюдение в наркологическом кабинете / ПМСП");
+                reasonsBox.innerHTML = `<div class="text-emerald-900">• ${K('Сознание ясное, ориентировка полная, выраженного тремора, галлюциноза и судорожной готовности не выявлено.', 'Есі анық, бағдарлануы толық, айқын тремор, галлюциноз және тырысуға дайындық анықталмады.')}</div>`;
+                return 'GREEN';
+            }
+        }
+
+        // ═══════════════════════════════════════════════════════════
+        // ФОРМИРОВАНИЕ МОНОЛИТНОГО СТАТУСА И ТАКТИКИ
+        // ═══════════════════════════════════════════════════════════
+        function buildMonolithicStatus() {
+            const bpRaw = document.getElementById('bp').value.trim() || '____/____';
+            const hrRaw = document.getElementById('hr').value.trim() || '____';
+            const spo2Raw = document.getElementById('spo2').value.trim() || '____';
+            const gluRaw = document.getElementById('glucose').value.trim() || '____';
+            const tempRaw = document.getElementById('temp').value.trim() || '____';
+
+            const vitalsStr = K(
+                `Анамнез и витальные показатели: ${L(state.abstinenceTimeline)}. АД ${bpRaw} мм рт. ст., ЧСС ${hrRaw} уд/мин, SpO₂ ${spo2Raw}%, глюкоза крови ${gluRaw} ммоль/л, температура тела ${tempRaw} °C. Соматико-неврологический скрининг: ${LJ(state.somaticScreen)}.`,
+                `Анамнез және өмірлік көрсеткіштер: ${L(state.abstinenceTimeline)}. АҚ ${bpRaw} мм с.б., ЖСЖ ${hrRaw} рет/мин, SpO₂ ${spo2Raw}%, қан глюкозасы ${gluRaw} ммоль/л, дене қызуы ${tempRaw} °C. Соматикалық-неврологиялық скрининг: ${LJ(state.somaticScreen)}.`
+            );
+
+            const neuroStr = K(
+                `Неврологический и вегетативный статус: ${L(state.tremor)}; вегетативные проявления — ${LJ(state.vegetative)}; судорожная готовность — ${L(state.seizures)}.`,
+                `Неврологиялық және вегетативті статус: ${L(state.tremor)}; вегетативті көріністер — ${LJ(state.vegetative)}; тырысуға дайындық — ${L(state.seizures)}.`
+            );
+
+            const psychStr = K(
+                `Психический статус: ${L(state.orientation)}. Восприятие и мышление: ${LJ(state.hallucinations)}. Поведение и аффект: ${LJ(state.behavior)}. Осложнения: ${LJ(state.redFlags)}.`,
+                `Психикалық статус: ${L(state.orientation)}. Қабылдауы және ойлауы: ${LJ(state.hallucinations)}. Мінез-құлқы және аффект: ${LJ(state.behavior)}. Асқынулар: ${LJ(state.redFlags)}.`
+            );
+
+            const header = K('ОБЪЕКТИВНЫЙ, НЕВРОЛОГИЧЕСКИЙ И ПСИХИЧЕСКИЙ СТАТУС (АЛКОГОЛЬНЫЙ АБСТИНЕНТНЫЙ СИНДРОМ / ДЕЛИРИЙ):', 'ОБЪЕКТИВТІ, НЕВРОЛОГИЯЛЫҚ ЖӘНЕ ПСИХИКАЛЫҚ СТАТУС (АЛКОГОЛЬДІ АБСТИНЕНТТІ СИНДРОМ / ДЕЛИРИЙ):');
+            document.getElementById('report-preview').textContent = `${header} ${vitalsStr} ${neuroStr} ${psychStr}`;
+        }
+
+        function buildTactics(ctx, severityLevel) {
+            const lines = [];
+
+            lines.push(K(
+                '1. Профилактика энцефалопатии Вернике и коррекция гликемии (ПРИОРИТЕТ 1): тиамин (витамин B1) 100–200 мг в/м или в/в ОБЯЗАТЕЛЬНО ДО введения растворов глюкозы! При гипогликемии (< 3.3 ммоль/л) — после тиамина ввести 40% раствор глюкозы 20–40 мл в/в струйно.',
+                '1. Вернике энцефалопатиясының алдын алу және гликемияны түзету (1-БАСЫМДЫҚ): тиамин (В1 дәрумені) 100–200 мг б/і немесе к/і глюкоза ерітінділерін енгізбес БҰРЫН МІНДЕТТІ ТҮРДЕ! Гипогликемия кезінде (< 3.3 ммоль/л) — тиаминнен кейін 40% глюкоза ерітіндісін 20–40 мл к/і сорғалатып енгізу.'
+            ));
+
+            if (severityLevel === 'RED') {
+                lines.push(K(
+                    '2. Купирование возбуждения, делирия и судорог: венозный доступ; диазепам 10–20 мг в/в медленно (или в/м) под контролем дыхания, SpO₂ и АД. Инфузионная терапия кристаллоидами (NaCl 0.9% 400–800 мл в/в капельно), оксигенотерапия при SpO₂ < 94%.',
+                    '2. Қозуды, делирийді және тырысуды басу: веналық қолжетімділік; тыныс алу, SpO₂ және АҚ бақылауымен диазепам 10–20 мг к/і баяу (немесе б/і). Кристаллоидтармен инфузиялық терапия (NaCl 0.9% 400–800 мл к/і тамшылатып), SpO₂ < 94% кезінде оксигенотерапия.'
+                ));
+                const hasSom = state.redFlags.includes(OPTIONS.redFlags[4]) || state.redFlags.includes(OPTIONS.redFlags[5]) || state.redFlags.includes(OPTIONS.redFlags[6]) || state.somaticScreen.includes(OPTIONS.somaticScreen[2]) || state.somaticScreen.includes(OPTIONS.somaticScreen[3]);
+                const dest = hasSom
+                    ? K('в многопрофильный стационар (ОРИТ / токсикология / хирургия / неврология) с учётом тяжёлой соматической патологии', 'ауыр соматикалық патологияны ескере отырып көпбейінді стационарға (ЖТБ / токсикология / хирургия / неврология)')
+                    : K('в отделение реанимации и интенсивной терапии (ОРИТ) наркологического / токсикологического стационара', 'наркологиялық / токсикологиялық стационардың реанимация және қарқынды терапия бөлімшесіне (ЖТБ)');
+                lines.push(K(
+                    `3. Маршрутизация (ПРИОРИТЕТ 1 — ЭКСТРЕННАЯ ГОСПИТАЛИЗАЦИЯ): при выраженной агрессии/опасности — привлечение сотрудников полиции; экстренная доставка ${dest}.`,
+                    `3. Бағыттау (1-БАСЫМДЫҚ — ШҰҒЫЛ ЖАТҚЫЗУ): айқын агрессия/қауіп кезінде — полиция қызметкерлерін тарту; ${dest} шұғыл жеткізу.`
+                ));
+            } else if (severityLevel === 'YELLOW') {
+                lines.push(K(
+                    '2. Купирование вегетативных нарушений и профилактика делирия: тиамин 100 мг в/м, диазепам 10 мг в/м или в/в медленно; при тахикардии и АГ на фоне абстиненции — контроль ЭКГ, при необходимости гипотензивная/симптоматическая терапия.',
+                    '2. Вегетативті бұзылыстарды басу және делирийдің алдын алу: тиамин 100 мг б/і, диазепам 10 мг б/і немесе к/і баяу; абстиненция аясындағы тахикардия және АГ кезінде — ЭКГ бақылауы, қажет болса гипотензивті/симптоматикалық терапия.'
+                ));
+                lines.push(K(
+                    '3. Маршрутизация: показана доставка в наркологический стационар (отделение детоксикации) для купирования абстинентного синдрома и предупреждения развития алкогольного делирия.',
+                    '3. Бағыттау: абстинентті синдромды басу және алкогольді делирийдің дамуын болдырмау үшін наркологиялық стационарға (детоксикация бөлімшесіне) жеткізу көрсетілген.'
+                ));
+            } else {
+                lines.push(K(
+                    '2. Симптоматическая помощь: тиамин 100 мг в/м, пероральная регидратация, контроль АД, ЧСС и глюкозы крови.',
+                    '2. Симптоматикалық көмек: тиамин 100 мг б/і, пероральды регидратация, АҚ, ЖСЖ және қан глюкозасын бақылау.'
+                ));
+                lines.push(K(
+                    '3. Маршрутизация: экстренная госпитализация не требуется. Рекомендовано обращение к врачу-наркологу по месту жительства и полный отказ от алкоголя.',
+                    '3. Бағыттау: шұғыл жатқызу қажет емес. Тұрғылықты жері бойынша дәрігер-наркологқа жүгіну және алкогольден толық бас тарту ұсынылады.'
+                ));
+            }
+
+            document.getElementById('tactics-preview').textContent = lines.join('\n');
+        }
+
+        // ═══════════════════════════════════════════════════════════
+        // ОБЩЕЕ ОБНОВЛЕНИЕ И СЛУЖЕБНЫЕ ФУНКЦИИ
+        // ═══════════════════════════════════════════════════════════
+        function updateAll() {
+            const bp = checkBloodPressure(document.getElementById('bp').value.trim());
+            const hr = checkHeartRate(document.getElementById('hr').value.trim());
+            const spo2 = checkSpo2(document.getElementById('spo2').value.trim());
+            const glu = checkGlucose(document.getElementById('glucose').value.trim());
+            const temp = checkTemperature(document.getElementById('temp').value.trim());
+
+            const ctx = { bp, hr, spo2, glu, temp };
+            const severityLevel = evaluateTrafficLight(ctx);
+
+            buildMonolithicStatus();
+            buildTactics(ctx, severityLevel);
+        }
+
+        function copyText(elementId, successMsg) {
+            const text = document.getElementById(elementId).textContent;
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showToast(successMsg);
+            } catch (err) {
+                showToast("Не удалось скопировать текст");
+            }
+            document.body.removeChild(textarea);
+        }
+
+        function resetForm() {
+            document.getElementById('bp').value = '';
+            document.getElementById('hr').value = '';
+            document.getElementById('spo2').value = '';
+            document.getElementById('glucose').value = '';
+            document.getElementById('temp').value = '';
+
+            initDefaultState();
+            renderAllChips();
+            updateAll();
+            showToast("Форма сброшена к норме");
+        }
+
+        let toastTimeout;
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-message').textContent = L(message);
+            toast.classList.remove('opacity-0');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('opacity-0');
+            }, 2500);
+        }
+
+        // Инициализация
+        translateStatic();
+        renderCert();
+        initDefaultState();
+        renderAllChips();
+        updateAll();
+    </script>
+<script>
+        window.addEventListener("message", event => {
+            if (event.data?.type !== "smp-reset-template") return;
+            if (typeof resetForm === "function") resetForm();
+            else if (typeof askResetForm === "function") askResetForm();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,1100 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Осмотр при гипогликемии и диабетическом кетоацидозе + Светофор</title>
+    <!-- Подключение Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Шрифт Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        medical: {
+                            50: '#f0f7fa',
+                            100: '#d9ecf4',
+                            600: '#006684',
+                            700: '#005068',
+                            800: '#003c4e',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+<style>html.smp-embedded body > header { display: none !important; }</style>
+<script>if (new URLSearchParams(location.search).has("embed")) document.documentElement.classList.add("smp-embedded");</script>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased pb-28">
+
+    <!-- Верхняя панель навигации -->
+    <header class="bg-medical-600 text-white sticky top-0 z-20 shadow-md">
+        <div class="max-w-3xl mx-auto px-4 py-3.5 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <svg class="w-6 h-6 text-sky-200 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                </svg>
+                <div class="min-w-0">
+                    <h1 class="text-base sm:text-lg font-bold tracking-tight leading-tight truncate">Гипогликемия / Диабетический кетоацидоз + Светофор</h1>
+                    <p class="text-[11px] text-sky-100/85 hidden sm:block truncate">Глюкометрия, оценка сознания, признаки кетоацидоза, дегидратации и тактика СМП</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+                <div class="flex rounded-lg overflow-hidden border border-white/40" role="group" aria-label="Язык / Тіл">
+                    <button type="button" id="btn-lang-ru" onclick="setLang('ru')">RU</button>
+                    <button type="button" id="btn-lang-kz" onclick="setLang('kz')">ҚАЗ</button>
+                </div>
+                <button type="button" onclick="resetForm()" title="Сбросить к норме" class="flex items-center gap-1.5 bg-medical-700 hover:bg-medical-800 active:scale-95 transition px-3 py-1.5 rounded-lg text-sm font-medium shrink-0">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                    </svg>
+                    <span>Сброс</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Основной контейнер формы -->
+    <main class="max-w-3xl mx-auto px-4 pt-5 space-y-5">
+
+        <!-- БЛОК 1: Гликемия, анамнез сахарного диабета и витальные показатели -->
+        <section class="bg-white rounded-2xl p-5 shadow-sm border-2 border-medical-600/30 space-y-4">
+            <div class="flex items-center justify-between gap-2">
+                <div>
+                    <h2 class="text-base sm:text-lg font-bold text-medical-600">1. Гликемия, тип диабета и витальные показатели</h2>
+                    <p class="text-xs text-slate-500">Обязательная экспресс-глюкометрия до введения инсулина или декстрозы</p>
+                </div>
+                <span id="glycemic-profile-badge" class="text-[11px] font-bold uppercase px-2.5 py-1 rounded-full bg-amber-100 text-amber-900 border border-amber-300 shrink-0">Гипогликемия</span>
+            </div>
+
+            <!-- Сетка витальных показателей -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
+                <div class="col-span-2 sm:col-span-2 bg-medical-50/70 p-2.5 rounded-xl border border-medical-600/25">
+                    <div class="flex items-center justify-between gap-1 mb-1">
+                        <label for="glucose" class="block text-xs font-bold text-medical-800">Глюкоза крови (ммоль/л) *</label>
+                        <span id="glucose-badge" class="text-[11px] font-bold text-right"></span>
+                    </div>
+                    <input type="text" inputmode="decimal" id="glucose" placeholder="2.4 или HI" oninput="updateAll()"
+                        class="w-full rounded-xl border border-medical-600/40 bg-white px-3 py-2 text-sm font-semibold focus:border-medical-600 focus:ring-2 focus:ring-medical-600/20 outline-none transition">
+                </div>
+                <div class="col-span-2 sm:col-span-2 bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+                    <div class="flex items-center justify-between gap-1 mb-1">
+                        <label for="glucoseAfter" class="block text-xs font-medium text-slate-600">Глюкоза в динамике (после помощи)</label>
+                        <span id="glucose-after-badge" class="text-[11px] font-semibold text-right"></span>
+                    </div>
+                    <input type="text" inputmode="decimal" id="glucoseAfter" placeholder="5.6" oninput="updateAll()"
+                        class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:border-medical-600 focus:ring-2 focus:ring-medical-600/20 outline-none transition">
+                </div>
+                <div>
+                    <div class="flex items-center justify-between gap-1 mb-1">
+                        <label for="bp" class="block text-xs font-medium text-slate-500">АД (мм рт. ст.)</label>
+                        <span id="bp-badge" class="text-[11px] font-semibold text-right"></span>
+                    </div>
+                    <input type="text" id="bp" placeholder="115/70" oninput="updateAll()"
+                        class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:border-medical-600 focus:ring-2 focus:ring-medical-600/20 outline-none transition">
+                </div>
+                <div>
+                    <div class="flex items-center justify-between gap-1 mb-1">
+                        <label for="hr" class="block text-xs font-medium text-slate-500">ЧСС (уд/мин)</label>
+                        <span id="hr-badge" class="text-[11px] font-semibold text-right"></span>
+                    </div>
+                    <input type="number" inputmode="numeric" id="hr" placeholder="104" oninput="updateAll()"
+                        class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:border-medical-600 focus:ring-2 focus:ring-medical-600/20 outline-none transition">
+                </div>
+                <div>
+                    <div class="flex items-center justify-between gap-1 mb-1">
+                        <label for="rr" class="block text-xs font-medium text-slate-500">ЧД (в мин)</label>
+                        <span id="rr-badge" class="text-[11px] font-semibold text-right"></span>
+                    </div>
+                    <input type="number" inputmode="numeric" id="rr" placeholder="18" oninput="updateAll()"
+                        class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:border-medical-600 focus:ring-2 focus:ring-medical-600/20 outline-none transition">
+                </div>
+                <div>
+                    <div class="flex items-center justify-between gap-1 mb-1">
+                        <label for="spo2" class="block text-xs font-medium text-slate-500">SpO₂ (%)</label>
+                        <span id="spo2-badge" class="text-[11px] font-semibold text-right"></span>
+                    </div>
+                    <input type="number" inputmode="numeric" id="spo2" placeholder="98" oninput="updateAll()"
+                        class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:border-medical-600 focus:ring-2 focus:ring-medical-600/20 outline-none transition">
+                </div>
+            </div>
+
+            <hr class="border-slate-100">
+
+            <div>
+                <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Диабетический анамнез и терапия:</p>
+                <div class="flex flex-wrap gap-2" id="group-dmHistory"></div>
+            </div>
+
+            <div>
+                <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Вероятная причина декомпенсации:</p>
+                <div class="flex flex-wrap gap-2" id="group-trigger"></div>
+            </div>
+        </section>
+
+        <!-- БЛОК 2: Неврологический статус и уровень сознания -->
+        <section class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 space-y-4">
+            <div class="flex items-center justify-between gap-2">
+                <h2 class="text-base sm:text-lg font-bold text-medical-600">2. Уровень сознания и нейрогликопенический / неврологический статус</h2>
+                <span class="text-xs text-slate-400 font-medium shrink-0">ШКГ и рефлексы</span>
+            </div>
+
+            <div>
+                <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Уровень сознания (ШКГ) и ориентировка:</p>
+                <div class="flex flex-wrap gap-2" id="group-consciousness"></div>
+            </div>
+
+            <hr class="border-slate-100">
+
+            <div>
+                <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Неврологические и нейрогликопенические проявления:</p>
+                <div class="flex flex-wrap gap-2" id="group-neuroSigns"></div>
+            </div>
+        </section>
+
+        <!-- БЛОК 3: Адренергические проявления vs Признаки кетоацидоза и дегидратации -->
+        <section class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 space-y-4">
+            <div class="flex items-center justify-between gap-2">
+                <h2 class="text-base sm:text-lg font-bold text-medical-600">3. Вегетативный статус, гидратация и признаки кетоацидоза (ДКА)</h2>
+                <span class="text-xs text-slate-400 font-medium shrink-0">Дифдиагностика</span>
+            </div>
+
+            <!-- 3.1 Кожные покровы и гидратация -->
+            <div>
+                <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Кожные покровы, влажность и тургор тканей:</p>
+                <div class="flex flex-wrap gap-2" id="group-skinHydration"></div>
+            </div>
+
+            <hr class="border-slate-100">
+
+            <!-- 3.2 Дыхание и запах выдыхаемого воздуха -->
+            <div>
+                <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Характер дыхания и запах выдыхаемого воздуха:</p>
+                <div class="flex flex-wrap gap-2" id="group-respirationKetones"></div>
+            </div>
+
+            <hr class="border-slate-100">
+
+            <!-- 3.3 Диспепсия и абдоминальный синдром (псевдоперитонит при ДКА) -->
+            <div>
+                <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Жажда, диурез и гастроинтестинальные симптомы:</p>
+                <div class="flex flex-wrap gap-2" id="group-giSymptoms"></div>
+            </div>
+        </section>
+
+        <!-- БЛОК 4: ЭКГ-скрининг и «Красные флаги» -->
+        <section class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 space-y-4">
+            <div class="flex items-start justify-between gap-3">
+                <div>
+                    <h2 class="text-base sm:text-lg font-bold text-medical-600">4. ЭКГ-скрининг (дискалиемия / ишемия) и «Красные флаги»</h2>
+                    <p class="text-xs text-slate-500">Исключение гиперосмолярного состояния, отёка мозга, ОКС, гипокалиемии</p>
+                </div>
+                <span class="text-xs text-red-500 font-bold text-right shrink-0">RED FLAGS</span>
+            </div>
+
+            <div>
+                <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Данные ЭКГ в 12 отведениях:</p>
+                <div class="flex flex-wrap gap-2" id="group-ecg"></div>
+            </div>
+
+            <hr class="border-slate-100">
+
+            <div>
+                <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Осложнения и критические состояния:</p>
+                <div class="flex flex-wrap gap-2" id="group-redFlags"></div>
+            </div>
+        </section>
+
+        <!-- БЛОК 5: СВЕТОФОР ТЯЖЕСТИ И МАРШРУТИЗАЦИИ -->
+        <section id="traffic-light-card" class="rounded-2xl p-5 border-2 shadow-sm transition-colors duration-300 bg-amber-50 border-amber-400">
+            <div class="flex items-start justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <div class="flex flex-col gap-1.5 bg-slate-900 p-2 rounded-xl shrink-0 shadow-inner">
+                        <span id="light-red" class="w-4 h-4 rounded-full bg-red-950 transition-all duration-300"></span>
+                        <span id="light-yellow" class="w-4 h-4 rounded-full bg-amber-400 shadow-[0_0_12px_#fbbf24] transition-all duration-300"></span>
+                        <span id="light-green" class="w-4 h-4 rounded-full bg-emerald-950 transition-all duration-300"></span>
+                    </div>
+                    <div>
+                        <span id="tl-badge" class="inline-block text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-amber-500 text-amber-950 mb-1">
+                            ЖЕЛТЫЙ УРОВЕНЬ — ЛЁГКАЯ/УМЕРЕННАЯ ГИПОГЛИКЕМИЯ ИЛИ ГИПЕРГЛИКЕМИЯ БЕЗ КЕТОАЦИДОЗА
+                        </span>
+                        <h3 id="tl-title" class="text-base sm:text-lg font-extrabold text-amber-950">
+                            Требуется коррекция гликемии на месте с контролем уровня глюкозы и решением вопроса о госпитализации
+                        </h3>
+                    </div>
+                </div>
+            </div>
+            <div id="tl-reasons" class="mt-3 text-sm text-slate-700 space-y-1"></div>
+        </section>
+
+        <!-- БЛОК 6: МОНОЛИТНЫЙ СТАТУС ДЛЯ МЕДИЦИНСКОЙ КАРТЫ -->
+        <section class="bg-medical-50 rounded-2xl p-5 border border-medical-600/25 shadow-sm">
+            <div class="flex items-center justify-between gap-2 mb-2.5">
+                <h3 class="text-sm font-bold text-medical-700">Монолитный статус для медицинской карты (Status praesens):</h3>
+                <button type="button" onclick="copyText('report-preview', 'Статус при нарушении гликемии скопирован в карту!')" class="text-xs font-semibold text-medical-700 bg-white hover:bg-medical-100 px-3 py-1.5 rounded-lg border border-medical-600/30 transition flex items-center gap-1.5 shrink-0">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2"></path>
+                    </svg>
+                    <span>Копировать статус</span>
+                </button>
+            </div>
+            <div id="report-preview" class="font-sans text-sm text-slate-800 leading-relaxed bg-white p-4 rounded-xl border border-slate-200/80 select-all"></div>
+        </section>
+
+        <!-- БЛОК 7: ТАКТИКА БРИГАДЫ СМП -->
+        <section class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm space-y-3">
+            <div class="flex items-center justify-between gap-2">
+                <div>
+                    <h3 class="text-base font-bold text-medical-600">Тактика бригады СМП, коррекция гликемии и регидратация</h3>
+                    <p class="text-xs text-slate-500">Формируется автоматически по уровню глюкозы, сознанию и признакам ДКА</p>
+                </div>
+                <button type="button" onclick="copyText('tactics-preview', 'Тактика бригады СМП скопирована!')" class="shrink-0 text-xs font-semibold text-medical-700 bg-medical-50 hover:bg-medical-100 px-3 py-1.5 rounded-lg border border-medical-600/30 transition flex items-center gap-1.5">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2"></path>
+                    </svg>
+                    <span>Копировать тактику</span>
+                </button>
+            </div>
+            <div id="tactics-preview" class="text-sm text-slate-800 leading-relaxed bg-slate-50 p-4 rounded-xl border border-slate-200 whitespace-pre-line select-all"></div>
+        </section>
+
+        <!-- СЕРТИФИКАЦИОННЫЙ ЗНАК -->
+        <section id="cert-badge" class="flex items-center gap-4 bg-white rounded-2xl p-4 border border-medical-600/25 shadow-sm"></section>
+
+    </main>
+
+    <!-- Фиксированная нижняя панель -->
+    <div class="fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur-md border-t border-slate-200 p-3.5 z-20 shadow-lg">
+        <div class="max-w-3xl mx-auto">
+            <button type="button" onclick="copyText('report-preview', 'Статус при нарушении гликемии скопирован в карту!')" class="w-full bg-medical-600 hover:bg-medical-700 active:scale-[0.99] text-white font-semibold py-3.5 px-6 rounded-xl shadow-md flex items-center justify-center gap-2 transition text-base">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"></path>
+                </svg>
+                <span>Скопировать статус в карту</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Всплывающее уведомление (Toast) -->
+    <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-sm font-medium px-4 py-2.5 rounded-xl shadow-xl opacity-0 pointer-events-none transition-opacity duration-200 z-50 flex items-center gap-2">
+        <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path>
+        </svg>
+        <span id="toast-message">Скопировано в буфер обмена</span>
+    </div>
+
+    <script>
+        // ═══════════════════════════════════════════════════════════
+        // ЯЗЫК ИНТЕРФЕЙСА (RU / ҚАЗ)
+        // ═══════════════════════════════════════════════════════════
+        const KZ = {
+            'Осмотр при гипогликемии и диабетическом кетоацидозе + Светофор': 'Гипогликемия және диабеттік кетоацидоз кезіндегі қарау + Бағдаршам',
+            'Гипогликемия / Диабетический кетоацидоз + Светофор': 'Гипогликемия / Диабеттік кетоацидоз + Бағдаршам',
+            'Глюкометрия, оценка сознания, признаки кетоацидоза, дегидратации и тактика СМП': 'Глюкометрия, есті бағалау, кетоацидоз, дегидратация белгілері және ЖМЖ тактикасы',
+            'RU': 'RU',
+            'ҚАЗ': 'ҚАЗ',
+            'Сброс': 'Тазарту',
+            'Сбросить к норме': 'Қалыпқа қайтару',
+
+            '1. Гликемия, тип диабета и витальные показатели': '1. Гликемия, қант диабетінің түрі және өмірлік көрсеткіштер',
+            'Обязательная экспресс-глюкометрия до введения инсулина или декстрозы': 'Инсулин немесе декстроза енгізбес бұрын міндетті экспресс-глюкометрия',
+            'Гипогликемия': 'Гипогликемия',
+            'Диабетический кетоацидоз (ДКА)': 'Диабеттік кетоацидоз (ДКА)',
+            'Гипергликемия': 'Гипергликемия',
+            'Нормогликемия': 'Нормогликемия',
+            'Глюкоза крови (ммоль/л) *': 'Қан глюкозасы (ммоль/л) *',
+            '2.4 или HI': '2.4 немесе HI',
+            'Глюкоза в динамике (после помощи)': 'Динамикадағы глюкоза (көмектен кейін)',
+            'АД (мм рт. ст.)': 'АҚ (мм с.б.)',
+            'ЧСС (уд/мин)': 'ЖСЖ (рет/мин)',
+            'ЧД (в мин)': 'ТАЖ (мин ішінде)',
+            'SpO₂ (%)': 'SpO₂ (%)',
+            'Диабетический анамнез и терапия:': 'Диабеттік анамнез және ем:',
+            'Вероятная причина декомпенсации:': 'Декомпенсацияның ықтимал себебі:',
+
+            '2. Уровень сознания и нейрогликопенический / неврологический статус': '2. Ес деңгейі және нейрогликопениялық / неврологиялық статус',
+            'ШКГ и рефлексы': 'ГКШ және рефлекстер',
+            'Уровень сознания (ШКГ) и ориентировка:': 'Ес деңгейі (ГКШ) және бағдарлану:',
+            'Неврологические и нейрогликопенические проявления:': 'Неврологиялық және нейрогликопениялық көріністер:',
+
+            '3. Вегетативный статус, гидратация и признаки кетоацидоза (ДКА)': '3. Вегетативті статус, гидратация және кетоацидоз белгілері (ДКА)',
+            'Дифдиагностика': 'Дифдиагностика',
+            'Кожные покровы, влажность и тургор тканей:': 'Тері жабындары, ылғалдылығы және тіндер тургоры:',
+            'Характер дыхания и запах выдыхаемого воздуха:': 'Тыныс алу сипаты және дем шығарған ауаның иісі:',
+            'Жажда, диурез и гастроинтестинальные симптомы:': 'Шөлдеу, диурез және гастроинтестинальды симптомдар:',
+
+            '4. ЭКГ-скрининг (дискалиемия / ишемия) и «Красные флаги»': '4. ЭКГ-скрининг (дискалиемия / ишемия) және «Қызыл жалаушалар»',
+            'Исключение гиперосмолярного состояния, отёка мозга, ОКС, гипокалиемии': 'Гиперосмолярлық жағдайды, ми ісінуін, ЖКС, гипокалиемияны жоққа шығару',
+            'Данные ЭКГ в 12 отведениях:': '12 әкетудегі ЭКГ деректері:',
+            'Осложнения и критические состояния:': 'Асқынулар және критикалық жағдайлар:',
+            'RED FLAGS': 'RED FLAGS',
+
+            'Монолитный статус для медицинской карты (Status praesens):': 'Медициналық картаға арналған біртұтас статус (Status praesens):',
+            'Копировать статус': 'Статусты көшіру',
+            'Тактика бригады СМП, коррекция гликемии и регидратация': 'ЖМЖ бригадасының тактикасы, гликемияны түзету және регидратация',
+            'Формируется автоматически по уровню глюкозы, сознанию и признакам ДКА': 'Глюкоза деңгейі, ес және ДКА белгілері бойынша автоматты құрылады',
+            'Копировать тактику': 'Тактиканы көшіру',
+            'Скопировать статус в карту': 'Статусты картаға көшіру',
+            'Скопировано в буфер обмена': 'Алмасу буферіне көшірілді',
+
+            // Опции Блока 1
+            'сахарный диабет 1 типа (инсулинотерапия)': '1 типті қант диабеті (инсулинотерапия)',
+            'сахарный диабет 2 типа на инсулинотерапии': 'инсулинотерапиядағы 2 типті қант диабеті',
+            'сахарный диабет 2 типа на пероральных сахароснижающих (сульфонилмочевина / метформин / иНГЛТ-2)': 'пероральды қант төмендететін препараттардағы 2 типті қант диабеті (сульфонилмочевина / метформин / иНГЛТ-2)',
+            'впервые выявленное нарушение гликемии / диабет не установлен': 'алғаш анықталған гликемия бұзылысы / диабет анықталмаған',
+
+            'пропуск приёма пищи / избыточная доза инсулина или физической нагрузки': 'тамақ ішуді өткізіп алу / инсулиннің немесе физикалық жүктеменің артық дозасы',
+            'пропуск введения инсулина / прекращение сахароснижающей терапии': 'инсулин енгізуді өткізіп алу / қант төмендететін емді тоқтату',
+            'интеркуррентная инфекция / лихорадка / острый стресс': 'интеркуррентті инфекция / қызба / жедел стресс',
+            'приём алкоголя на фоне сахароснижающей терапии': 'қант төмендететін ем аясында алкоголь қабылдау',
+            'причина декомпенсации не уточнена': 'декомпенсация себебі нақтыланбаған',
+
+            // Опции Блока 2
+            'сознание ясное (ШКГ 15 баллов), ориентирован полностью': 'есі анық (ГКШ 15 балл), толық бағдарланған',
+            'оглушение / сонливость / заторможенность (ШКГ 13–14 баллов)': 'есеңгіреу / ұйқышылдық / тежелу (ГКШ 13–14 балл)',
+            'дезориентация, психомоторное возбуждение, агрессия (нейрогликопения)': 'бағдарсыздық, психомоторлық қозу, агрессия (нейрогликопения)',
+            'сопор (ШКГ 9–12 баллов) — реакция только на боль / окрик!': 'сопор (ГКШ 9–12 балл) — тек ауырсынуға / айқайға реакция!',
+            'кома (ШКГ ≤ 8 баллов) — отсутствие реакции на внешние раздражители!': 'кома (ГКШ ≤ 8 балл) — сыртқы тітіркендіргіштерге реакцияның болмауы!',
+
+            'очаговой неврологической симптоматики и судорог нет': 'ошақтық неврологиялық симптоматика және тырысу жоқ',
+            'внутренняя дрожь, тремор рук, слабость, чувство голода, головокружение': 'ішкі діріл, қол треморы, әлсіздік, аштық сезімі, бас айналу',
+            'диплопия / нечёткость зрения / дизартрия': 'диплопия / көрудің бұлыңғырлануы / дизартрия',
+            'генерализованные / фокальные судороги!': 'жайылған / фокальды тырысулар!',
+            'транзиторный гемипарез / афазия / симптом Бабинского (исключить ОНМК!)': 'транзиторлы гемипарез / афазия / Бабинский симптомы (ЖМҚБ жоққа шығару!)',
+
+            // Опции Блока 3
+            'кожные покровы обычной окраски и влажности, тургор сохранён': 'тері жабындары қалыпты түсті және ылғалдылықта, тургоры сақталған',
+            'кожа бледная, влажная, обильный холодный липкий пот (адренергическая реакция)': 'терісі бозғылт, ылғалды, мол суық жабысқақ тер (адренергиялық реакция)',
+            'кожа и слизистые сухие, язык обложен коричневым налётом, тургор снижен (дегидратация)': 'терісі мен шырышты қабаттары құрғақ, тілі қоңыр жабынмен жабылған, тургоры төмендеген (дегидратация)',
+            'выраженная сухость кожи, запавшие глазные яблоки, акроцианоз, мраморность (тяжёлая дегидратация / гиповолемия)!': 'терінің айқын құрғауы, көз алмаларының шүңіреюі, акроцианоз, мәрмәрлік (ауыр дегидратация / гиповолемия)!',
+
+            'дыхание везикулярное, ритмичное, посторонних запахов изо рта нет': 'тынысы везикулярлы, ырғақты, аузынан бөгде иіс жоқ',
+            'отчётливый запах ацетона (прелых яблок) в выдыхаемом воздухе!': 'дем шығарған ауада ацетонның (шіріген алманың) айқын иісі!',
+            'шумное глубокое учащённое дыхание Куссмауля!': 'шулы терең жиілеген Куссмауль тынысы!',
+
+            'диспепсии и жажды нет, диурез обычный': 'диспепсия және шөлдеу жоқ, диурез қалыпты',
+            'выраженная жажда (полидипсия), полиурия в предшествующие дни': 'алдыңғы күндері айқын шөлдеу (полидипсия), полиурия',
+            'тошнота, многократная рвота, невозможность пероральной регидратации': 'жүрек айну, көп реттік құсу, пероральды регидратацияның мүмкін еместігі',
+            'боли в животе, напряжение мышц брюшной стенки (диабетический псевдоперитонит)!': 'іштің ауыруы, құрсақ қабырғасы бұлшықеттерінің ширығуы (диабеттік псевдоперитонит)!',
+
+            // Опции Блока 4
+            'ЭКГ без острой ишемии и признаков электролитных нарушений': 'ЭКГ-да жедел ишемия және электролиттік бұзылыстар белгілері жоқ',
+            'синусовая тахикардия': 'синустық тахикардия',
+            'признаки гипокалиемии (депрессия ST, уплощение/инверсия T, волна U) / удлинение QT!': 'гипокалиемия белгілері (ST депрессиясы, T тегістелуі/инверсиясы, U толқыны) / QT ұзаруы!',
+            'ишемические изменения / элевация или депрессия ST (исключить ОКС как триггер)!': 'ишемиялық өзгерістер / ST элевациясы немесе депрессиясы (триггер ретінде ЖКС жоққа шығару)!',
+
+            'критических осложнений не выявлено': 'критикалық асқынулар анықталмады',
+            'тяжёлая гипогликемия с потерей сознания / судорогами (необходима помощь третьих лиц)!': 'есін жоғалтумен / тырысумен жүретін ауыр гипогликемия (үшінші тұлғалардың көмегі қажет)!',
+            'гипогликемия на фоне приёма препаратов сульфонилмочевины / пролонгированного инсулина (риск рецидива)!': 'сульфонилмочевина препараттарын / ұзартылған инсулин қабылдау аясындағы гипогликемия (қайталану қаупі)!',
+            'подозрение на гиперосмолярное гипергликемическое состояние (глюкоза > 33 ммоль/л / HI без кетоацидоза)!': 'гиперосмолярлық гипергликемиялық жағдайға күдік (глюкоза > 33 ммоль/л / кетоацидозсыз HI)!',
+            'подозрение на отёк головного мозга (нарастание неврологического дефицита, брадикардия, гипертензия)!': 'ми ісінуіне күдік (неврологиялық тапшылықтың өршуі, брадикардия, гипертензия)!',
+
+            // Бейджи глюкозы и витальных
+            'Критическая гипогликемия!': 'Критикалық гипогликемия!',
+            'Гипогликемия (<3.9)': 'Гипогликемия (<3.9)',
+            'Норма': 'Қалыпты',
+            'Умеренная гипергликемия': 'Орташа гипергликемия',
+            'Выраженная гипергликемия!': 'Айқын гипергликемия!',
+            'Гипергликемия > 33 (HI)!': 'Гипергликемия > 33 (HI)!',
+            'Гипотензия / Шок!': 'Гипотензия / Шок!',
+            'Высокое АД': 'Жоғары АҚ',
+            'Допустимо': 'Рұқсат етілген',
+            'Тахикардия': 'Тахикардия',
+            'Брадикардия': 'Брадикардия',
+            'Тахипноэ / Куссмауль!': 'Тахипноэ / Куссмауль!',
+            'Гипоксемия!': 'Гипоксемия!',
+
+            // Светофор
+            'КРАСНЫЙ УРОВЕНЬ — ТЯЖЁЛАЯ ГИПОГЛИКЕМИЯ / ДИАБЕТИЧЕСКИЙ КЕТОАЦИДОЗ / ГИПЕРОСМОЛЯРНОЕ СОСТОЯНИЕ': 'ҚЫЗЫЛ ДЕҢГЕЙ — АУЫР ГИПОГЛИКЕМИЯ / ДИАБЕТТІК КЕТОАЦИДОЗ / ГИПЕРОСМОЛЯРЛЫҚ ЖАҒДАЙ',
+            'Жизнеугрожающее метаболическое состояние — экстренная терапия на месте и госпитализация (ОРИТ / эндокринология)!': 'Өмірге қауіп төндіретін метаболикалық жағдай — орнында шұғыл терапия және жатқызу (ЖТБ / эндокринология)!',
+            'ЖЕЛТЫЙ УРОВЕНЬ — КУПИРОВАННАЯ ГИПОГЛИКЕМИЯ ИЛИ ДЕКОМПЕНСАЦИЯ СД БЕЗ КЕТОАЦИДОЗА': 'САРЫ ДЕҢГЕЙ — БАСЫЛҒАН ГИПОГЛИКЕМИЯ НЕМЕСЕ КЕТОАЦИДОЗСЫЗ ҚД ДЕКОМПЕНСАЦИЯСЫ',
+            'Требуется контроль гликемии в динамике, исключение рецидива гипогликемии или консультация эндокринолога': 'Динамикада гликемияны бақылау, гипогликемияның қайталануын болдырмау немесе эндокринологтың кеңесі қажет',
+            'ЗЕЛЕНЫЙ УРОВЕНЬ — ГЛИКЕМИЯ СТАБИЛИЗИРОВАНА, ПРИЗНАКОВ КЕТОАЦИДОЗА НЕТ': 'ЖАСЫЛ ДЕҢГЕЙ — ГЛИКЕМИЯ ТҰРАҚТАНДЫРЫЛДЫ, КЕТОАЦИДОЗ БЕЛГІЛЕРІ ЖОҚ',
+            'Сознание ясное, витальные показатели стабильны. Рекомендации по самоконтролю и наблюдение в ПМСП': 'Есі анық, өмірлік көрсеткіштер тұрақты. Өзін-өзі бақылау бойынша ұсыныстар және МСАК-та бақылау',
+
+            'Форма сброшена к норме': 'Пішін қалыпқа қайтарылды',
+            'Не удалось скопировать текст': 'Мәтінді көшіру мүмкін болмады',
+            'Статус при нарушении гликемии скопирован в карту!': 'Гликемия бұзылысы кезіндегі статус картаға көшірілді!',
+            'Тактика бригады СМП скопирована!': 'ЖМЖ бригадасының тактикасы көшірілді!'
+        };
+
+        let lang = 'ru';
+        try { if (localStorage.getItem('smp_missing_cards_lang') === 'kz') lang = 'kz'; } catch (e) {}
+
+        const L = s => (lang === 'kz' && s != null && KZ[s] !== undefined) ? KZ[s] : s;
+        const LJ = (arr, sep = ', ') => arr.map(L).join(sep);
+        const K = (ru, kz) => lang === 'kz' ? kz : ru;
+
+        const KZ_DYNAMIC_IDS = [
+            'cert-badge', 'report-preview', 'tactics-preview', 'tl-reasons',
+            'tl-badge', 'tl-title', 'glucose-badge', 'glucose-after-badge',
+            'bp-badge', 'hr-badge', 'rr-badge', 'spo2-badge',
+            'glycemic-profile-badge', 'toast-message'
+        ];
+
+        function translateStatic() {
+            document.documentElement.lang = lang === 'kz' ? 'kk' : 'ru';
+            if (!document.__ruTitle) document.__ruTitle = document.title;
+            document.title = lang === 'kz' ? (KZ[document.__ruTitle] || document.__ruTitle) : document.__ruTitle;
+
+            const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
+                acceptNode: n => {
+                    const p = n.parentElement;
+                    if (!p || p.closest('script,style') || p.closest('[id^="group-"]')) return NodeFilter.FILTER_REJECT;
+                    if (KZ_DYNAMIC_IDS.some(id => p.closest('#' + id))) return NodeFilter.FILTER_REJECT;
+                    return n.nodeValue.trim() ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
+                }
+            });
+            let n;
+            while ((n = walker.nextNode())) {
+                if (n.__ru === undefined) n.__ru = n.nodeValue;
+                const t = n.__ru.trim().replace(/\s+/g, ' ');
+                n.nodeValue = lang === 'kz' && KZ[t] !== undefined ? n.__ru.replace(n.__ru.trim(), KZ[t]) : n.__ru;
+            }
+
+            document.querySelectorAll('[placeholder],[title]').forEach(el => {
+                ['placeholder', 'title'].forEach(attr => {
+                    if (!el.hasAttribute(attr)) return;
+                    const key = 'ru_' + attr;
+                    if (el.dataset[key] === undefined) el.dataset[key] = el.getAttribute(attr);
+                    const ru = el.dataset[key];
+                    el.setAttribute(attr, lang === 'kz' && KZ[ru] !== undefined ? KZ[ru] : ru);
+                });
+            });
+
+            const btnClass = active => 'px-2.5 py-1.5 text-xs font-bold transition ' + (active ? 'bg-white text-medical-700' : 'text-white/85 hover:bg-white/10');
+            document.getElementById('btn-lang-ru').className = btnClass(lang === 'ru');
+            document.getElementById('btn-lang-kz').className = btnClass(lang === 'kz');
+        }
+
+        function setLang(l) {
+            lang = l;
+            try { localStorage.setItem('smp_missing_cards_lang', l); } catch (e) {}
+            translateStatic();
+            renderCert();
+            renderAllChips();
+            updateAll();
+        }
+
+        window.addEventListener("message", event => {
+            if (event.data?.type === "smp-set-language" && event.data.lang) {
+                setLang(event.data.lang);
+            }
+        });
+
+        // ═══════════════════════════════════════════════════════════
+        // СЕРТИФИКАЦИОННЫЙ ЗНАК (КГП «ОССМП» УЗКО)
+        // ═══════════════════════════════════════════════════════════
+        const CERT_ORG = 'КГП «ОССМП» УЗКО';
+        function renderCert() {
+            const c = '#006684', c2 = '#005068', bg = '#f0f7fa';
+            const ring = K('УЧЕБНО-СИМУЛЯЦИОННЫЙ ЦЕНТР', 'ОҚУ-СИМУЛЯЦИЯЛЫҚ ОРТАЛЫҒЫ');
+            const uid = 'cs' + Math.random().toString(36).slice(2, 7);
+            const svg = `<svg width="84" height="84" viewBox="0 0 120 120" role="img" style="flex-shrink:0">
+              <defs>
+                <path id="${uid}t" d="M19.9,80.43 A45,45 0 1,1 100.1,80.43" />
+                <path id="${uid}b" d="M19.32,86.41 A48.5,48.5 0 0,0 100.68,86.41" />
+              </defs>
+              <circle cx="60" cy="60" r="58" fill="${bg}" stroke="${c}" stroke-width="2.5"/>
+              <circle cx="60" cy="60" r="37" fill="none" stroke="${c}" stroke-width="1.2"/>
+              <circle cx="60" cy="60" r="54" fill="none" stroke="${c}" stroke-width="0.8" stroke-dasharray="2 2.2"/>
+              <text font-family="Inter, Arial, sans-serif" font-size="${lang === 'kz' ? 8 : 7.6}" font-weight="700" fill="${c2}" letter-spacing="0.5">
+                <textPath href="#${uid}t" startOffset="50%" text-anchor="middle">${ring}</textPath>
+              </text>
+              <text font-family="Inter, Arial, sans-serif" font-size="8.6" font-weight="800" fill="${c2}" letter-spacing="0.6">
+                <textPath href="#${uid}b" startOffset="50%" text-anchor="middle">${CERT_ORG}</textPath>
+              </text>
+              <path d="M53 40 h14 v13 h13 v14 h-13 v13 h-14 v-13 h-13 v-14 h13 z" fill="${c}" opacity="0.92"/>
+              <path d="M51 60 l6 6 l12 -13" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+              <text x="60" y="91" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="7.5" font-weight="800" fill="${c2}" letter-spacing="0.8">${K('ТЕРАПИЯ', 'ТЕРАПИЯ')}</text>
+            </svg>`;
+
+            document.getElementById('cert-badge').innerHTML = `${svg}
+              <div class="min-w-0">
+                <div class="text-[11px] font-semibold text-medical-600 tracking-wide">${K('Сертифицировано', 'Сертификатталған')}</div>
+                <div class="text-sm sm:text-base font-bold text-slate-800 leading-snug">${K('Учебно-симуляционный центр', 'Оқу-симуляциялық орталығы')}<br>${CERT_ORG}</div>
+                <div class="text-xs text-slate-500 mt-0.5">${K('Инструмент осмотра при гипогликемии и диабетическом кетоацидозе', 'Гипогликемия және диабеттік кетоацидоз кезіндегі қарау құралы')}</div>
+              </div>`;
+        }
+
+        // ═══════════════════════════════════════════════════════════
+        // СПРАВОЧНИКИ ОПЦИЙ
+        // ═══════════════════════════════════════════════════════════
+        const OPTIONS = {
+            dmHistory: [
+                "сахарный диабет 1 типа (инсулинотерапия)",
+                "сахарный диабет 2 типа на инсулинотерапии",
+                "сахарный диабет 2 типа на пероральных сахароснижающих (сульфонилмочевина / метформин / иНГЛТ-2)",
+                "впервые выявленное нарушение гликемии / диабет не установлен"
+            ],
+            trigger: [
+                "пропуск приёма пищи / избыточная доза инсулина или физической нагрузки",
+                "пропуск введения инсулина / прекращение сахароснижающей терапии",
+                "интеркуррентная инфекция / лихорадка / острый стресс",
+                "приём алкоголя на фоне сахароснижающей терапии",
+                "причина декомпенсации не уточнена"
+            ],
+            consciousness: [
+                "сознание ясное (ШКГ 15 баллов), ориентирован полностью",
+                "оглушение / сонливость / заторможенность (ШКГ 13–14 баллов)",
+                "дезориентация, психомоторное возбуждение, агрессия (нейрогликопения)",
+                "сопор (ШКГ 9–12 баллов) — реакция только на боль / окрик!",
+                "кома (ШКГ ≤ 8 баллов) — отсутствие реакции на внешние раздражители!"
+            ],
+            neuroSigns: [
+                "очаговой неврологической симптоматики и судорог нет",
+                "внутренняя дрожь, тремор рук, слабость, чувство голода, головокружение",
+                "диплопия / нечёткость зрения / дизартрия",
+                "генерализованные / фокальные судороги!",
+                "транзиторный гемипарез / афазия / симптом Бабинского (исключить ОНМК!)"
+            ],
+            skinHydration: [
+                "кожные покровы обычной окраски и влажности, тургор сохранён",
+                "кожа бледная, влажная, обильный холодный липкий пот (адренергическая реакция)",
+                "кожа и слизистые сухие, язык обложен коричневым налётом, тургор снижен (дегидратация)",
+                "выраженная сухость кожи, запавшие глазные яблоки, акроцианоз, мраморность (тяжёлая дегидратация / гиповолемия)!"
+            ],
+            respirationKetones: [
+                "дыхание везикулярное, ритмичное, посторонних запахов изо рта нет",
+                "отчётливый запах ацетона (прелых яблок) в выдыхаемом воздухе!",
+                "шумное глубокое учащённое дыхание Куссмауля!"
+            ],
+            giSymptoms: [
+                "диспепсии и жажды нет, диурез обычный",
+                "выраженная жажда (полидипсия), полиурия в предшествующие дни",
+                "тошнота, многократная рвота, невозможность пероральной регидратации",
+                "боли в животе, напряжение мышц брюшной стенки (диабетический псевдоперитонит)!"
+            ],
+            ecg: [
+                "ЭКГ без острой ишемии и признаков электролитных нарушений",
+                "синусовая тахикардия",
+                "признаки гипокалиемии (депрессия ST, уплощение/инверсия T, волна U) / удлинение QT!",
+                "ишемические изменения / элевация или депрессия ST (исключить ОКС как триггер)!"
+            ],
+            redFlags: [
+                "критических осложнений не выявлено",
+                "тяжёлая гипогликемия с потерей сознания / судорогами (необходима помощь третьих лиц)!",
+                "гипогликемия на фоне приёма препаратов сульфонилмочевины / пролонгированного инсулина (риск рецидива)!",
+                "подозрение на гиперосмолярное гипергликемическое состояние (глюкоза > 33 ммоль/л / HI без кетоацидоза)!",
+                "подозрение на отёк головного мозга (нарастание неврологического дефицита, брадикардия, гипертензия)!"
+            ]
+        };
+
+        let state = {};
+
+        function initDefaultState() {
+            state = {
+                dmHistory: OPTIONS.dmHistory[0],
+                trigger: OPTIONS.trigger[0],
+                consciousness: OPTIONS.consciousness[0],
+                neuroSigns: [OPTIONS.neuroSigns[1]],
+                skinHydration: OPTIONS.skinHydration[1],
+                respirationKetones: [OPTIONS.respirationKetones[0]],
+                giSymptoms: [OPTIONS.giSymptoms[0]],
+                ecg: OPTIONS.ecg[0],
+                redFlags: [OPTIONS.redFlags[0]]
+            };
+        }
+
+        // ═══════════════════════════════════════════════════════════
+        // ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ РЕНДЕРИНГА ЧИПОВ
+        // ═══════════════════════════════════════════════════════════
+        function getChipClasses(isSelected, isWarning, isCritical) {
+            const base = "inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-medium border transition cursor-pointer select-none active:scale-95 ";
+            if (!isSelected) {
+                return base + "bg-white text-slate-600 border-slate-300 hover:bg-slate-50";
+            }
+            if (isWarning && isCritical) {
+                return base + "bg-red-100 text-red-900 border-red-400 shadow-sm";
+            }
+            if (isWarning) {
+                return base + "bg-amber-100 text-amber-900 border-amber-400 shadow-sm";
+            }
+            return base + "bg-medical-100 text-medical-800 border-medical-600 shadow-sm";
+        }
+
+        function checkIconSvg() {
+            return `<svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg>`;
+        }
+
+        function renderSingleChoice(containerId, stateKey, items, highlightNonFirst = true, isCriticalChecker = null) {
+            const container = document.getElementById(containerId);
+            container.innerHTML = '';
+
+            items.forEach((item, index) => {
+                const isSelected = state[stateKey] === item;
+                const isWarning = highlightNonFirst && index !== 0;
+                const isCritical = typeof isCriticalChecker === 'function' ? isCriticalChecker(item, index) : !!isCriticalChecker;
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = getChipClasses(isSelected, isWarning, isCritical);
+                btn.innerHTML = `${isSelected ? checkIconSvg() : ''}<span>${L(item)}</span>`;
+                btn.onclick = () => {
+                    state[stateKey] = item;
+                    renderSingleChoice(containerId, stateKey, items, highlightNonFirst, isCriticalChecker);
+                    updateAll();
+                };
+                container.appendChild(btn);
+            });
+        }
+
+        function renderMultiWithNormal(containerId, stateKey, items, isCriticalChecker = false) {
+            const container = document.getElementById(containerId);
+            container.innerHTML = '';
+            const normalOpt = items[0];
+
+            items.forEach((item, index) => {
+                const isSelected = state[stateKey].includes(item);
+                const isCritical = typeof isCriticalChecker === 'function' ? isCriticalChecker(item, index) : !!isCriticalChecker;
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = getChipClasses(isSelected, index !== 0, isCritical);
+                btn.innerHTML = `${isSelected ? checkIconSvg() : ''}<span>${L(item)}</span>`;
+                btn.onclick = () => {
+                    if (item === normalOpt) {
+                        state[stateKey] = [normalOpt];
+                    } else {
+                        state[stateKey] = state[stateKey].filter(i => i !== normalOpt);
+                        if (isSelected) {
+                            state[stateKey] = state[stateKey].filter(i => i !== item);
+                            if (state[stateKey].length === 0) state[stateKey] = [normalOpt];
+                        } else {
+                            state[stateKey].push(item);
+                        }
+                    }
+                    renderMultiWithNormal(containerId, stateKey, items, isCriticalChecker);
+                    updateAll();
+                };
+                container.appendChild(btn);
+            });
+        }
+
+        function renderAllChips() {
+            renderSingleChoice('group-dmHistory', 'dmHistory', OPTIONS.dmHistory, false);
+            renderSingleChoice('group-trigger', 'trigger', OPTIONS.trigger, false);
+            renderSingleChoice('group-consciousness', 'consciousness', OPTIONS.consciousness, true, (item, idx) => idx >= 3);
+            renderMultiWithNormal('group-neuroSigns', 'neuroSigns', OPTIONS.neuroSigns, (item, idx) => idx >= 3);
+            renderSingleChoice('group-skinHydration', 'skinHydration', OPTIONS.skinHydration, true, (item, idx) => idx === 3);
+            renderMultiWithNormal('group-respirationKetones', 'respirationKetones', OPTIONS.respirationKetones, true);
+            renderMultiWithNormal('group-giSymptoms', 'giSymptoms', OPTIONS.giSymptoms, (item, idx) => idx === 3);
+            renderSingleChoice('group-ecg', 'ecg', OPTIONS.ecg, true, (item, idx) => idx >= 2);
+            renderMultiWithNormal('group-redFlags', 'redFlags', OPTIONS.redFlags, true);
+        }
+
+        // ═══════════════════════════════════════════════════════════
+        // ПРОВЕРКА ГЛЮКОЗЫ И ВИТАЛЬНЫХ ПОКАЗАТЕЛЕЙ
+        // ═══════════════════════════════════════════════════════════
+        function parseGlucoseInput(rawStr, badgeEl) {
+            const cleaned = rawStr.trim().toUpperCase().replace(',', '.');
+            if (!cleaned) {
+                badgeEl.textContent = '';
+                return { valid: false, isHI: false, val: null, isCritHypo: false, isHypo: false, isModHyper: false, isHighHyper: false, isExtremeHyper: false };
+            }
+            if (cleaned === 'HI' || cleaned === 'HIGH' || cleaned === '>33' || cleaned === '>33.3') {
+                badgeEl.textContent = L('Гипергликемия > 33 (HI)!');
+                badgeEl.className = 'text-[11px] font-bold text-red-600';
+                return { valid: true, isHI: true, val: 33.4, isCritHypo: false, isHypo: false, isModHyper: false, isHighHyper: true, isExtremeHyper: true };
+            }
+            const val = parseFloat(cleaned);
+            if (isNaN(val) || val <= 0) {
+                badgeEl.textContent = '';
+                return { valid: false, isHI: false, val: null, isCritHypo: false, isHypo: false, isModHyper: false, isHighHyper: false, isExtremeHyper: false };
+            }
+            if (val < 3.0) {
+                badgeEl.textContent = L('Критическая гипогликемия!');
+                badgeEl.className = 'text-[11px] font-bold text-red-600';
+                return { valid: true, isHI: false, val, isCritHypo: true, isHypo: true, isModHyper: false, isHighHyper: false, isExtremeHyper: false };
+            } else if (val < 3.9) {
+                badgeEl.textContent = L('Гипогликемия (<3.9)');
+                badgeEl.className = 'text-[11px] font-bold text-amber-600';
+                return { valid: true, isHI: false, val, isCritHypo: false, isHypo: true, isModHyper: false, isHighHyper: false, isExtremeHyper: false };
+            } else if (val > 30.0) {
+                badgeEl.textContent = L('Гипергликемия > 33 (HI)!');
+                badgeEl.className = 'text-[11px] font-bold text-red-600';
+                return { valid: true, isHI: false, val, isCritHypo: false, isHypo: false, isModHyper: false, isHighHyper: true, isExtremeHyper: true };
+            } else if (val >= 14.0) {
+                badgeEl.textContent = L('Выраженная гипергликемия!');
+                badgeEl.className = 'text-[11px] font-bold text-red-600';
+                return { valid: true, isHI: false, val, isCritHypo: false, isHypo: false, isModHyper: false, isHighHyper: true, isExtremeHyper: false };
+            } else if (val > 11.0) {
+                badgeEl.textContent = L('Умеренная гипергликемия');
+                badgeEl.className = 'text-[11px] font-bold text-amber-600';
+                return { valid: true, isHI: false, val, isCritHypo: false, isHypo: false, isModHyper: true, isHighHyper: false, isExtremeHyper: false };
+            } else {
+                badgeEl.textContent = L('Норма');
+                badgeEl.className = 'text-[11px] font-semibold text-emerald-600';
+                return { valid: true, isHI: false, val, isCritHypo: false, isHypo: false, isModHyper: false, isHighHyper: false, isExtremeHyper: false };
+            }
+        }
+
+        function checkBloodPressure(bpStr) {
+            const badge = document.getElementById('bp-badge');
+            const m = bpStr.match(/(\d{2,3})\s*[\/\\-]\s*(\d{2,3})/);
+            if (!m) {
+                badge.textContent = '';
+                return { valid: false, sbp: null, dbp: null, isHypo: false, isHigh: false };
+            }
+            const sbp = parseInt(m[1], 10);
+            const dbp = parseInt(m[2], 10);
+            if (sbp < 90) {
+                badge.textContent = L('Гипотензия / Шок!');
+                badge.className = 'text-[11px] font-bold text-red-600';
+                return { valid: true, sbp, dbp, isHypo: true, isHigh: false };
+            } else if (sbp >= 170 || dbp >= 105) {
+                badge.textContent = L('Высокое АД');
+                badge.className = 'text-[11px] font-bold text-amber-600';
+                return { valid: true, sbp, dbp, isHypo: false, isHigh: true };
+            } else {
+                badge.textContent = L('Допустимо');
+                badge.className = 'text-[11px] font-semibold text-emerald-600';
+                return { valid: true, sbp, dbp, isHypo: false, isHigh: false };
+            }
+        }
+
+        function checkHeartRate(hrStr) {
+            const badge = document.getElementById('hr-badge');
+            const num = parseInt(hrStr, 10);
+            if (isNaN(num) || num <= 0) {
+                badge.textContent = '';
+                return { valid: false, val: null, isTachy: false, isBrady: false };
+            }
+            if (num > 115) {
+                badge.textContent = L('Тахикардия');
+                badge.className = 'text-[11px] font-bold text-amber-600';
+                return { valid: true, val: num, isTachy: true, isBrady: false };
+            } else if (num < 55) {
+                badge.textContent = L('Брадикардия');
+                badge.className = 'text-[11px] font-bold text-red-600';
+                return { valid: true, val: num, isTachy: false, isBrady: true };
+            } else {
+                badge.textContent = L('Норма');
+                badge.className = 'text-[11px] font-semibold text-emerald-600';
+                return { valid: true, val: num, isTachy: false, isBrady: false };
+            }
+        }
+
+        function checkRespiratoryRate(rrStr) {
+            const badge = document.getElementById('rr-badge');
+            const num = parseInt(rrStr, 10);
+            if (isNaN(num) || num <= 0) {
+                badge.textContent = '';
+                return { valid: false, val: null, isTachypnea: false };
+            }
+            if (num >= 24) {
+                badge.textContent = L('Тахипноэ / Куссмауль!');
+                badge.className = 'text-[11px] font-bold text-red-600';
+                return { valid: true, val: num, isTachypnea: true };
+            } else {
+                badge.textContent = L('Норма');
+                badge.className = 'text-[11px] font-semibold text-emerald-600';
+                return { valid: true, val: num, isTachypnea: false };
+            }
+        }
+
+        function checkSpo2(spo2Str) {
+            const badge = document.getElementById('spo2-badge');
+            const num = parseInt(spo2Str, 10);
+            if (isNaN(num) || num <= 0) {
+                badge.textContent = '';
+                return { valid: false, val: null, isHypoxia: false };
+            }
+            if (num < 93) {
+                badge.textContent = L('Гипоксемия!');
+                badge.className = 'text-[11px] font-bold text-red-600';
+                return { valid: true, val: num, isHypoxia: true };
+            } else {
+                badge.textContent = L('Норма');
+                badge.className = 'text-[11px] font-semibold text-emerald-600';
+                return { valid: true, val: num, isHypoxia: false };
+            }
+        }
+
+        // ═══════════════════════════════════════════════════════════
+        // ОПРЕДЕЛЕНИЕ ПРОФИЛЯ (ГИПОГЛИКЕМИЯ VS ДКА) И СВЕТОФОР
+        // ═══════════════════════════════════════════════════════════
+        function evaluateTrafficLight(ctx) {
+            const redReasons = [];
+            const yellowReasons = [];
+
+            const hasKetones = state.respirationKetones[0] !== OPTIONS.respirationKetones[0];
+            const isHypoState = ctx.glu.isHypo || state.skinHydration === OPTIONS.skinHydration[1] || state.redFlags.includes(OPTIONS.redFlags[1]) || state.redFlags.includes(OPTIONS.redFlags[2]);
+            const isDkaState = hasKetones || (ctx.glu.isHighHyper && (state.skinHydration === OPTIONS.skinHydration[2] || state.skinHydration === OPTIONS.skinHydration[3] || state.giSymptoms.includes(OPTIONS.giSymptoms[2]) || state.giSymptoms.includes(OPTIONS.giSymptoms[3])));
+
+            const profBadge = document.getElementById('glycemic-profile-badge');
+            if (isDkaState) {
+                profBadge.textContent = L('Диабетический кетоацидоз (ДКА)');
+                profBadge.className = 'text-[11px] font-bold uppercase px-2.5 py-1 rounded-full bg-red-600 text-white shrink-0';
+            } else if (isHypoState) {
+                profBadge.textContent = L('Гипогликемия');
+                profBadge.className = 'text-[11px] font-bold uppercase px-2.5 py-1 rounded-full bg-amber-500 text-amber-950 shrink-0';
+            } else if (ctx.glu.isModHyper || ctx.glu.isHighHyper) {
+                profBadge.textContent = L('Гипергликемия');
+                profBadge.className = 'text-[11px] font-bold uppercase px-2.5 py-1 rounded-full bg-amber-100 text-amber-900 border border-amber-300 shrink-0';
+            } else {
+                profBadge.textContent = L('Нормогликемия');
+                profBadge.className = 'text-[11px] font-bold uppercase px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300 shrink-0';
+            }
+
+            // Красные критерии
+            if (ctx.glu.isCritHypo && !ctx.gluAfter.valid) {
+                redReasons.push(K(`Критическая гипогликемия (${ctx.glu.val} ммоль/л < 3.0)`, `Критикалық гипогликемия (${ctx.glu.val} ммоль/л < 3.0)`));
+            }
+            if (state.consciousness === OPTIONS.consciousness[3] || state.consciousness === OPTIONS.consciousness[4]) {
+                redReasons.push(L(state.consciousness));
+            }
+            if (state.neuroSigns.includes(OPTIONS.neuroSigns[3]) || state.neuroSigns.includes(OPTIONS.neuroSigns[4])) {
+                redReasons.push(LJ(state.neuroSigns.filter(i => i === OPTIONS.neuroSigns[3] || i === OPTIONS.neuroSigns[4])));
+            }
+            if (hasKetones) {
+                redReasons.push(`${K('Признаки диабетического кетоацидоза', 'Диабеттік кетоацидоз белгілері')}: ${LJ(state.respirationKetones)}`);
+            }
+            if (ctx.glu.isExtremeHyper) {
+                redReasons.push(K('Критическая гипергликемия (> 30 ммоль/л / HI) — высокий риск гиперосмолярного состояния / ДКА!', 'Критикалық гипергликемия (> 30 ммоль/л / HI) — гиперосмолярлық жағдай / ДКА жоғары қаупі!'));
+            }
+            if (state.skinHydration === OPTIONS.skinHydration[3]) {
+                redReasons.push(L(state.skinHydration));
+            }
+            if (state.giSymptoms.includes(OPTIONS.giSymptoms[3])) {
+                redReasons.push(L(state.giSymptoms[3]));
+            }
+            if (state.ecg === OPTIONS.ecg[2] || state.ecg === OPTIONS.ecg[3]) {
+                redReasons.push(L(state.ecg));
+            }
+            if (state.redFlags[0] !== OPTIONS.redFlags[0]) {
+                redReasons.push(`${K('Осложнения / «красные флаги»', 'Асқынулар / «қызыл жалаушалар»')}: ${LJ(state.redFlags)}`);
+            }
+            if (ctx.bp.isHypo) {
+                redReasons.push(K(`Гипотензия / гиповолемический шок (АД ${ctx.bp.sbp}/${ctx.bp.dbp} мм рт. ст.)`, `Гипотензия / гиповолемиялық шок (АҚ ${ctx.bp.sbp}/${ctx.bp.dbp} мм с.б.)`));
+            }
+            if (ctx.rr.isTachypnea) {
+                redReasons.push(K(`Выраженное тахипноэ / дыхание Куссмауля (ЧД ${ctx.rr.val} в мин ≥ 24)`, `Айқын тахипноэ / Куссмауль тынысы (ТАЖ ${ctx.rr.val} мин ішінде ≥ 24)`));
+            }
+
+            // Жёлтые критерии
+            if (ctx.glu.isHypo && !ctx.glu.isCritHypo) {
+                yellowReasons.push(K(`Гипогликемия (${ctx.glu.val} ммоль/л < 3.9)`, `Гипогликемия (${ctx.glu.val} ммоль/л < 3.9)`));
+            }
+            if (ctx.glu.isModHyper || (ctx.glu.isHighHyper && !ctx.glu.isExtremeHyper && !hasKetones)) {
+                yellowReasons.push(K(`Гипергликемия (${ctx.glu.val} ммоль/л) без явного кетоацидоза`, `Айқын кетоацидозсыз гипергликемия (${ctx.glu.val} ммоль/л)`));
+            }
+            if (state.consciousness === OPTIONS.consciousness[1] || state.consciousness === OPTIONS.consciousness[2]) {
+                yellowReasons.push(L(state.consciousness));
+            }
+            if (state.skinHydration === OPTIONS.skinHydration[2] || state.giSymptoms.includes(OPTIONS.giSymptoms[2])) {
+                yellowReasons.push(K('Признаки дегидратации / тошнота и рвота (невозможность перорального восполнения)', 'Дегидратация белгілері / жүрек айну және құсу (пероральды толтырудың мүмкін еместігі)'));
+            }
+
+            const card = document.getElementById('traffic-light-card');
+            const badge = document.getElementById('tl-badge');
+            const title = document.getElementById('tl-title');
+            const reasonsBox = document.getElementById('tl-reasons');
+            const lRed = document.getElementById('light-red');
+            const lYellow = document.getElementById('light-yellow');
+            const lGreen = document.getElementById('light-green');
+
+            lRed.className = "w-4 h-4 rounded-full bg-red-950 transition-all duration-300";
+            lYellow.className = "w-4 h-4 rounded-full bg-amber-950 transition-all duration-300";
+            lGreen.className = "w-4 h-4 rounded-full bg-emerald-950 transition-all duration-300";
+
+            if (redReasons.length > 0) {
+                lRed.className = "w-4 h-4 rounded-full bg-red-500 shadow-[0_0_12px_#ef4444] transition-all duration-300";
+                card.className = "rounded-2xl p-5 border-2 shadow-sm transition-colors duration-300 bg-red-50 border-red-500";
+                badge.className = "inline-block text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-red-600 text-white mb-1";
+                badge.textContent = L("КРАСНЫЙ УРОВЕНЬ — ТЯЖЁЛАЯ ГИПОГЛИКЕМИЯ / ДИАБЕТИЧЕСКИЙ КЕТОАЦИДОЗ / ГИПЕРОСМОЛЯРНОЕ СОСТОЯНИЕ");
+                title.className = "text-base sm:text-lg font-extrabold text-red-950";
+                title.textContent = L("Жизнеугрожающее метаболическое состояние — экстренная терапия на месте и госпитализация (ОРИТ / эндокринология)!");
+                reasonsBox.innerHTML = redReasons.map(r => `<div class="font-medium text-red-900">• ${r}</div>`).join('');
+                return 'RED';
+            } else if (yellowReasons.length > 0) {
+                lYellow.className = "w-4 h-4 rounded-full bg-amber-400 shadow-[0_0_12px_#fbbf24] transition-all duration-300";
+                card.className = "rounded-2xl p-5 border-2 shadow-sm transition-colors duration-300 bg-amber-50 border-amber-400";
+                badge.className = "inline-block text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-amber-500 text-amber-950 mb-1";
+                badge.textContent = L("ЖЕЛТЫЙ УРОВЕНЬ — ЛЁГКАЯ/УМЕРЕННАЯ ГИПОГЛИКЕМИЯ ИЛИ ГИПЕРГЛИКЕМИЯ БЕЗ КЕТОАЦИДОЗА");
+                title.className = "text-base sm:text-lg font-extrabold text-amber-950";
+                title.textContent = L("Требуется коррекция гликемии на месте с контролем уровня глюкозы и решением вопроса о госпитализации");
+                reasonsBox.innerHTML = yellowReasons.map(r => `<div class="font-medium text-amber-900">• ${r}</div>`).join('');
+                return 'YELLOW';
+            } else {
+                lGreen.className = "w-4 h-4 rounded-full bg-emerald-400 shadow-[0_0_10px_#34d399] transition-all duration-300";
+                card.className = "rounded-2xl p-5 border-2 shadow-sm transition-colors duration-300 bg-emerald-50 border-emerald-500";
+                badge.className = "inline-block text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-600 text-white mb-1";
+                badge.textContent = L("ЗЕЛЕНЫЙ УРОВЕНЬ — ГЛИКЕМИЯ СТАБИЛИЗИРОВАНА, ПРИЗНАКОВ КЕТОАЦИДОЗА НЕТ");
+                title.className = "text-base sm:text-lg font-extrabold text-emerald-950";
+                title.textContent = L("Сознание ясное, витальные показатели стабильны. Рекомендации по самоконтролю и наблюдение в ПМСП");
+                reasonsBox.innerHTML = `<div class="text-emerald-900">• ${K('Уровень глюкозы крови в целевом диапазоне, признаков кетоацидоза, дегидратации и неврологического дефицита не выявлено.', 'Қан глюкозасының деңгейі мақсатты диапазонда, кетоацидоз, дегидратация және неврологиялық тапшылық белгілері анықталмады.')}</div>`;
+                return 'GREEN';
+            }
+        }
+
+        // ═══════════════════════════════════════════════════════════
+        // ФОРМИРОВАНИЕ МОНОЛИТНОГО СТАТУСА И ТАКТИКИ
+        // ═══════════════════════════════════════════════════════════
+        function buildMonolithicStatus() {
+            const gluRaw = document.getElementById('glucose').value.trim() || '____';
+            const gluAfterRaw = document.getElementById('glucoseAfter').value.trim();
+            const bpRaw = document.getElementById('bp').value.trim() || '____/____';
+            const hrRaw = document.getElementById('hr').value.trim() || '____';
+            const rrRaw = document.getElementById('rr').value.trim() || '____';
+            const spo2Raw = document.getElementById('spo2').value.trim() || '____';
+
+            const afterText = gluAfterRaw
+                ? K(` (после оказания помощи — ${gluAfterRaw} ммоль/л)`, ` (көмек көрсетілгеннен кейін — ${gluAfterRaw} ммоль/л)`)
+                : '';
+
+            const vitalsStr = K(
+                `Анамнез и гликемия: ${L(state.dmHistory)}; вероятный триггер — ${L(state.trigger)}. Глюкоза крови при первичном измерении — ${gluRaw} ммоль/л${afterText}. АД ${bpRaw} мм рт. ст., ЧСС ${hrRaw} уд/мин, ЧД ${rrRaw} в мин, SpO₂ ${spo2Raw}%.`,
+                `Анамнез және гликемия: ${L(state.dmHistory)}; ықтимал триггер — ${L(state.trigger)}. Алғашқы өлшеу кезіндегі қан глюкозасы — ${gluRaw} ммоль/л${afterText}. АҚ ${bpRaw} мм с.б., ЖСЖ ${hrRaw} рет/мин, ТАЖ ${rrRaw} мин ішінде, SpO₂ ${spo2Raw}%.`
+            );
+
+            const neuroStr = K(
+                `Неврологический статус: ${L(state.consciousness)}; ${LJ(state.neuroSigns)}.`,
+                `Неврологиялық статус: ${L(state.consciousness)}; ${LJ(state.neuroSigns)}.`
+            );
+
+            const somaticStr = K(
+                `Соматический и метаболический статус: ${L(state.skinHydration)}. Дыхание и кетоз: ${LJ(state.respirationKetones)}. ЖКТ и диурез: ${LJ(state.giSymptoms)}. ЭКГ: ${L(state.ecg)}. Осложнения: ${LJ(state.redFlags)}.`,
+                `Соматикалық және метаболикалық статус: ${L(state.skinHydration)}. Тыныс алу және кетоз: ${LJ(state.respirationKetones)}. АІЖ және диурез: ${LJ(state.giSymptoms)}. ЭКГ: ${L(state.ecg)}. Асқынулар: ${LJ(state.redFlags)}.`
+            );
+
+            const header = K('ОБЪЕКТИВНЫЙ И НЕВРОЛОГИЧЕСКИЙ СТАТУС (НАРУШЕНИЕ ГЛИКЕМИИ / ДКА):', 'ОБЪЕКТИВТІ ЖӘНЕ НЕВРОЛОГИЯЛЫҚ СТАТУС (ГЛИКЕМИЯ БҰЗЫЛЫСЫ / ДКА):');
+            document.getElementById('report-preview').textContent = `${header} ${vitalsStr} ${neuroStr} ${somaticStr}`;
+        }
+
+        function buildTactics(ctx, severityLevel) {
+            const lines = [];
+            const isHypo = ctx.glu.isHypo || state.skinHydration === OPTIONS.skinHydration[1];
+
+            if (isHypo) {
+                const impairedConsciousness = state.consciousness !== OPTIONS.consciousness[0];
+                if (impairedConsciousness || ctx.glu.isCritHypo) {
+                    lines.push(K(
+                        '1. Купирование тяжёлой гипогликемии (ПРИОРИТЕТ 1): обеспечить венозный доступ; ввести 40% раствор глюкозы (декстрозы) 20–40 мл в/в струйно медленно (при отсутствии венозного доступа — глюкагон 1 мг в/м или п/к). НЕ вливать жидкости в рот при нарушенном сознании (риск аспирации)!',
+                        '1. Ауыр гипогликемияны басу (1-БАСЫМДЫҚ): веналық қолжетімділікті қамтамасыз ету; 40% глюкоза (декстроза) ерітіндісін 20–40 мл к/і сорғалатып баяу енгізу (веналық қолжетімділік болмаса — глюкагон 1 мг б/і немесе т/а). Есі бұзылған кезде ауызға сұйықтық құймау (аспирация қаупі)!'
+                    ));
+                } else {
+                    lines.push(K(
+                        '1. Купирование гипогликемии (сознание ясное): дать 15–20 г быстроусвояемых углеводов внутрь (3–4 куска сахара, растворённых в воде, или 150–200 мл сладкого фруктового сока), затем после нормализации гликемии — 15–20 г медленноусвояемых углеводов (хлеб, каша).',
+                        '1. Гипогликемияны басу (есі анық): ішке 15–20 г тез сіңетін көмірсулар беру (суда ерітілген 3–4 кесек қант немесе 150–200 мл тәтті жеміс шырыны), содан кейін гликемия қалыпқа келген соң — 15–20 г баяу сіңетін көмірсулар (нан, ботқа).'
+                    ));
+                }
+                lines.push(K(
+                    '2. Контроль гликемии через 10–15 минут: целевой уровень глюкозы ≥ 4.0–5.5 ммоль/л. При сохранении гипогликемии — повторное введение 40% глюкозы 20 мл в/в и переход на инфузию 5–10% раствора глюкозы.',
+                    '2. 10–15 минуттан кейін гликемияны бақылау: глюкозаның мақсатты деңгейі ≥ 4.0–5.5 ммоль/л. Гипогликемия сақталса — 40% глюкозаны 20 мл к/і қайта енгізу және 5–10% глюкоза ерітіндісінің инфузиясына көшу.'
+                ));
+            } else {
+                lines.push(K(
+                    '1. Регидратационная терапия (ПРИОРИТЕТ 1 при ДКА / гипергликемии): венозный доступ, мониторинг ЭКГ (контроль зубца T/QT для оценки калия!), SpO₂ и АД. Начать инфузию 0.9% раствора NaCl 500–1000 мл в/в капельно за первый час (осторожно при сердечной/почечной недостаточности и у детей — 10–20 мл/кг/ч).',
+                    '1. Регидратациялық терапия (ДКА / гипергликемия кезінде 1-БАСЫМДЫҚ): веналық қолжетімділік, ЭКГ мониторингі (калийді бағалау үшін T тісшесін/QT бақылау!), SpO₂ және АҚ. Алғашқы сағатта 0.9% NaCl ерітіндісін 500–1000 мл к/і тамшылатып инфузияны бастау (жүрек/бүйрек жеткіліксіздігі кезінде және балаларда абайлап — 10–20 мл/кг/сағ).'
+                ));
+                lines.push(K(
+                    '2. Инсулинотерапия на догоспитальном этапе: при отсутствии возможности лабораторного контроля калия и КЩС болюсное введение инсулина на этапе СМП не рекомендуется (высокий риск фатальной гипокалиемии и отёка мозга!).',
+                    '2. Госпитальға дейінгі кезеңдегі инсулинотерапия: калий мен ҚСЖ зертханалық бақылау мүмкіндігі болмаған кезде ЖМЖ кезеңінде инсулинді болюсті енгізу ұсынылмайды (фатальды гипокалиемия мен ми ісінуінің жоғары қаупі!).'
+                ));
+            }
+
+            if (severityLevel === 'RED') {
+                const needIcu = state.consciousness === OPTIONS.consciousness[3] || state.consciousness === OPTIONS.consciousness[4] || ctx.bp.isHypo || state.redFlags.includes(OPTIONS.redFlags[4]);
+                const dest = needIcu
+                    ? K('в отделение реанимации и интенсивной терапии (ОРИТ)', 'реанимация және қарқынды терапия бөлімшесіне (ЖТБ)')
+                    : K('в приёмное отделение / эндокринологический или терапевтический стационар', 'қабылдау бөліміне / эндокринологиялық немесе терапиялық стационарға');
+                lines.push(K(
+                    `3. Маршрутизация (ПРИОРИТЕТ 1 — ЭКСТРЕННАЯ ГОСПИТАЛИЗАЦИЯ): показана экстренная доставка ${dest} с продолжением инфузионной терапии и мониторинга витальных функций.`,
+                    `3. Бағыттау (1-БАСЫМДЫҚ — ШҰҒЫЛ ЖАТҚЫЗУ): инфузиялық терапияны және өмірлік функциялар мониторингін жалғастыра отырып, ${dest} шұғыл жеткізу көрсетілген.`
+                ));
+            } else if (severityLevel === 'YELLOW') {
+                lines.push(K(
+                    '3. Маршрутизация: при гипогликемии на фоне препаратов сульфонилмочевины или пролонгированного инсулина — госпитализация в стационар (высокий риск затяжного рецидива!). При купированной лёгкой гипогликемии без факторов риска — наблюдение, приём углеводов и передача актива в ПМСП.',
+                    '3. Бағыттау: сульфонилмочевина препараттары немесе ұзартылған инсулин аясындағы гипогликемия кезінде — стационарға жатқызу (ұзаққа созылатын қайталанудың жоғары қаупі!). Қауіп факторлары жоқ жеңіл гипогликемия басылғанда — бақылау, көмірсулар қабылдау және МСАК-қа актив беру.'
+                ));
+            } else {
+                lines.push(K(
+                    '3. Маршрутизация: экстренная госпитализация не требуется. Рекомендовано плановое обращение к эндокринологу / терапевту ПМСП для коррекции сахароснижающей терапии и дневника самоконтроля гликемии.',
+                    '3. Бағыттау: шұғыл жатқызу қажет емес. Қант төмендететін емді түзету және гликемияны өзін-өзі бақылау күнделігі үшін МСАК эндокринологына / терапевтіне жоспарлы жүгіну ұсынылады.'
+                ));
+            }
+
+            document.getElementById('tactics-preview').textContent = lines.join('\n');
+        }
+
+        // ═══════════════════════════════════════════════════════════
+        // ОБЩЕЕ ОБНОВЛЕНИЕ И СЛУЖЕБНЫЕ ФУНКЦИИ
+        // ═══════════════════════════════════════════════════════════
+        function updateAll() {
+            const glu = parseGlucoseInput(document.getElementById('glucose').value, document.getElementById('glucose-badge'));
+            const gluAfter = parseGlucoseInput(document.getElementById('glucoseAfter').value, document.getElementById('glucose-after-badge'));
+            const bp = checkBloodPressure(document.getElementById('bp').value.trim());
+            const hr = checkHeartRate(document.getElementById('hr').value.trim());
+            const rr = checkRespiratoryRate(document.getElementById('rr').value.trim());
+            const spo2 = checkSpo2(document.getElementById('spo2').value.trim());
+
+            const ctx = { glu, gluAfter, bp, hr, rr, spo2 };
+            const severityLevel = evaluateTrafficLight(ctx);
+
+            buildMonolithicStatus();
+            buildTactics(ctx, severityLevel);
+        }
+
+        function copyText(elementId, successMsg) {
+            const text = document.getElementById(elementId).textContent;
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showToast(successMsg);
+            } catch (err) {
+                showToast("Не удалось скопировать текст");
+            }
+            document.body.removeChild(textarea);
+        }
+
+        function resetForm() {
+            document.getElementById('glucose').value = '';
+            document.getElementById('glucoseAfter').value = '';
+            document.getElementById('bp').value = '';
+            document.getElementById('hr').value = '';
+            document.getElementById('rr').value = '';
+            document.getElementById('spo2').value = '';
+
+            initDefaultState();
+            renderAllChips();
+            updateAll();
+            showToast("Форма сброшена к норме");
+        }
+
+        let toastTimeout;
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-message').textContent = L(message);
+            toast.classList.remove('opacity-0');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('opacity-0');
+            }, 2500);
+        }
+
+        // Инициализация
+        translateStatic();
+        renderCert();
+        initDefaultState();
+        renderAllChips();
+        updateAll();
+    </script>
+<script>
+        window.addEventListener("message", event => {
+            if (event.data?.type !== "smp-reset-template") return;
+            if (typeof resetForm === "function") resetForm();
+            else if (typeof askResetForm === "function") askResetForm();
+        });
+    </script>
+</body>
+</html>

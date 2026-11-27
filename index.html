@@ -52,6 +52,12 @@
                     <button type="button" id="btn-lang-ru" onclick="setLang('ru')">RU</button>
                     <button type="button" id="btn-lang-kz" onclick="setLang('kz')">ҚАЗ</button>
                 </div>
+                <button type="button" id="btn-template-reset" onclick="resetCurrentTemplate()" title="Сбросить все поля" class="hidden items-center gap-1.5 bg-medical-700 hover:bg-medical-800 active:scale-95 transition px-3 py-1.5 rounded-lg text-sm font-medium shrink-0">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                    </svg>
+                    <span class="hidden sm:inline">Сброс</span>
+                </button>
             </div>
         </div>
     </header>
@@ -217,14 +223,38 @@
                 descKz: 'ЖРВИ, ЖІИ, менингококк инфекциясы, экзантемалар, қызба',
                 nosologies: [
                     {
-                        id: 'acute_infection',
-                        icd: 'A09 / J06 / A39',
-                        titleRu: 'Лихорадочный синдром / ОКИ / Менингеальный синдром',
-                        titleKz: 'Қызба синдромы / ЖІИ / Менингеальды синдром',
-                        subRu: 'Эпиданамнез, оценка сыпи (геморрагическая), менингеальные знаки, степень дегидратации',
-                        subKz: 'Эпиданамнез, бөртпені бағалау (геморрагиялық), менингеальды белгілер, дегидратация дәрежесі',
-                        ready: false
-                    }
+                        id: 'meningitis',
+                        icd: 'A39 / G00–G03',
+                        titleRu: 'Менингит / Менингококковая инфекция / Менингеальный синдром',
+                        titleKz: 'Менингит / Менингококк инфекциясы / Менингеальды синдром',
+                        subRu: 'Менингеальные знаки (Кернига, Брудзинского), скрининг геморрагической сыпи и ИТШ, Status localis',
+                        subKz: 'Менингеальды белгілер (Керниг, Брудзинский), геморрагиялық бөртпе мен ИТШ скринингі, Status localis',
+                        file: 'meningitis_smp.html',
+                        langKey: 'meningitis_smp_lang',
+                        ready: true
+                    },
+                    {
+                        id: 'arvi',
+                        icd: 'J00–J06 / J10–J11',
+                        titleRu: 'ОРВИ / Грипп / Острый назофарингит',
+                        titleKz: 'ЖРВИ / Тұмау / Жедел назофарингит',
+                        subRu: 'Осмотр ротоглотки и ВДП, скрининг пневмонии и стеноза гортани, расчёт антипиретиков, Status localis',
+                        subKz: 'Ауыз-жұтқыншақ пен ЖТАЖ қарау, пневмония мен көмей стенозы скринингі, антипиретиктер есебі, Status localis',
+                        file: 'arvi_smp.html',
+                        langKey: 'arvi_smp_lang',
+                        ready: true
+                    },
+                    {
+                        id: 'tonsillitis',
+                        icd: 'J03 / J36 / A36',
+                        titleRu: 'Острый тонзиллит (Ангина) / Паратонзиллярный абсцесс',
+                        titleKz: 'Жедел тонзиллит (Баспа) / Паратонзиллярлы абсцесс',
+                        subRu: 'Фарингоскопия (лакунарная, фолликулярная, катаральная), скрининг абсцесса и дифтерии, Status localis',
+                        subKz: 'Фарингоскопия (лакунарлы, фолликулярлы, катаральды), абсцесс пен дифтерия скринингі, Status localis',
+                        file: 'tonsillitis_smp.html',
+                        langKey: 'tonsillitis_smp_lang',
+                        ready: true
+                    },
                 ]
             },
             {
@@ -263,9 +293,22 @@
                         icd: 'I47–I49',
                         titleRu: 'Пароксизмальные нарушения ритма и проводимости',
                         titleKz: 'Ырғақ пен өткізгіштіктің пароксизмальды бұзылыстары',
-                        subRu: 'Фибрилляция предсердий, СВТ, ЖТ, АВ-блокады, оценка стабильности гемодинамики',
-                        subKz: 'Жүрекшелер фибрилляциясы, ҚЖТ, ҚТ, АВ-блокадалар, гемодинамика тұрақтылығын бағалау',
-                        ready: false
+                        subRu: 'Фибрилляция предсердий, СВТ, ЖТ, АВ-блокады, оценка стабильности гемодинамики и Status localis',
+                        subKz: 'Жүрекшелер фибрилляциясы, ҚЖТ, ҚТ, АВ-блокадалар, гемодинамика тұрақтылығын бағалау және Status localis',
+                        file: 'arrhythmia_smp.html',
+                        langKey: 'arrhythmia_smp_lang',
+                        ready: true
+                    },
+                    {
+                        id: 'bradycardia',
+                        icd: 'I44–I45 / I49.5',
+                        titleRu: 'Брадиаритмии и блокады проводимости (СССУ, АВ-блокады II–III ст.)',
+                        titleKz: 'Брадиаритмиялар және өткізгіштік блокадалары (СТӘС, II–III дәр. АВ-блокадалар)',
+                        subRu: 'Приступы МЭС, риск асистолии, тактика атропина и чрескожной ЭКС, Status localis',
+                        subKz: 'МЭС ұстамалары, асистолия қаупі, атропин және тері арқылы ЭКС тактикасы, Status localis',
+                        file: 'bradycardia_smp.html',
+                        langKey: 'bradycardia_smp_lang',
+                        ready: true
                     }
                 ]
             },
@@ -291,12 +334,36 @@
                     },
                     {
                         id: 'seizures',
-                        icd: 'G40 / R56',
+                        icd: 'G40 / G41 / R56',
                         titleRu: 'Судорожный синдром / Эпилептический статус',
                         titleKz: 'Тырысу синдромы / Эпилепсиялық статус',
-                        subRu: 'Характер приступа, постиктальный период, ШКГ, исключение гипогликемии',
-                        subKz: 'Ұстама сипаты, постикталды кезең, ГКШ, гипогликемияны жоққа шығару',
-                        ready: false
+                        subRu: 'Глюкометрия, ШКГ, характер приступа, расчёт доз диазепама/мидазолама и Status localis',
+                        subKz: 'Глюкометрия, ГКШ, ұстама сипаты, диазепам/мидазолам дозасын есептеу және Status localis',
+                        file: 'seizures_smp.html',
+                        langKey: 'seizures_smp_lang',
+                        ready: true
+                    },
+                    {
+                        id: 'osteochondrosis',
+                        icd: 'M42 / M51 / M54',
+                        titleRu: 'Остеохондроз позвоночника / Дорсопатия / Корешковый синдром',
+                        titleKz: 'Омыртқа остеохондрозы / Дорсопатия / Түбіршектік синдром',
+                        subRu: 'Оценка боли по ВАШ, вертебральный статус, симптомы натяжения периферических нервов (Ласега, Вассермана, Нери) и «красные флаги»',
+                        subKz: 'ВАШ бойынша ауырсыну, вертебралды статус, шеткері жүйкелердің созылу симптомдары (Ласег, Вассерман, Нери) және «қызыл жалаушалар»',
+                        file: 'osteochondrosis_smp.html',
+                        langKey: 'osteochondrosis_smp_lang',
+                        ready: true
+                    },
+                    {
+                        id: 'intercostal_neuralgia',
+                        icd: 'G58.0 / M54.6',
+                        titleRu: 'Межрёберная невралгия / Торакалгия',
+                        titleKz: 'Қабырғааралық невралгия / Торакалгия',
+                        subRu: 'Пальпация точек Балле — Валле, оценка боли по ВАШ, осмотр кожи (Herpes zoster), контроль ЭКГ и исключение ОКС/ТЭЛА',
+                        subKz: 'Балле — Валле нүктелерін пальпациялау, ВАШ бойынша ауырсыну, теріні қарау (Herpes zoster), ЭКГ бақылауы және ЖКС/ӨАТЭ жоққа шығару',
+                        file: 'intercostal_neuralgia_smp.html',
+                        langKey: 'intercostal_neuralgia_smp_lang',
+                        ready: true
                     }
                 ]
             },
@@ -314,9 +381,11 @@
                         icd: 'F20–F29 / F10',
                         titleRu: 'Острое психотическое состояние / Психомоторное возбуждение',
                         titleKz: 'Жедел психоздық жағдай / Психомоторлық қозу',
-                        subRu: 'Оценка опасности для себя и окружающих, продуктивная симптоматика, соматический скрининг',
-                        subKz: 'Өзіне және айналасындағыларға қауіптілігін бағалау, өнімді симптоматика, соматикалық скрининг',
-                        ready: false
+                        subRu: 'Status psychicus, шкала возбуждения RASS, оценка опасности для себя/окружающих и соматический скрининг',
+                        subKz: 'Status psychicus, RASS қозу шкаласы, өзіне/айналасындағыларға қауіптілікті бағалау және соматикалық скрининг',
+                        file: 'smp_card_psychosis.html',
+                        langKey: 'smp_missing_cards_lang',
+                        ready: true
                     },
                     {
                         id: 'withdrawal',
@@ -325,7 +394,9 @@
                         titleKz: 'Алкогольді абстинентті синдром / Делирий',
                         subRu: 'Оценка дезориентации, галлюциноза, вегетативных нарушений и судорожной готовности',
                         subKz: 'Бағдарсыздықты, галлюцинозды, вегетативті бұзылыстарды және тырысуға дайындықты бағалау',
-                        ready: false
+                        file: 'smp_card_withdrawal.html',
+                        langKey: 'smp_missing_cards_lang',
+                        ready: true
                     }
                 ]
             },
@@ -345,7 +416,9 @@
                         titleKz: 'Клиникалық өлім (ЖӨР) / Белгісіз генезді кома',
                         subRu: 'Протокол расширенной СЛР, ритмы дефибрилляции, дифференциальный поиск причин комы',
                         subKz: 'Кеңейтілген ЖӨР хаттамасы, дефибрилляция ырғақтары, кома себептерін дифференциалды іздеу',
-                        ready: false
+                        file: 'smp_card_cpr_coma.html',
+                        langKey: 'smp_missing_cards_lang',
+                        ready: true
                     }
                 ]
             },
@@ -376,7 +449,9 @@
                         titleKz: 'Гипогликемия / Диабеттік кетоацидоз',
                         subRu: 'Глюкометрия, уровень сознания, коррекция гликемии и инфузионная тактика',
                         subKz: 'Глюкометрия, ес деңгейі, гликемияны түзету және инфузиялық тактика',
-                        ready: false
+                        file: 'smp_card_hypoglycemia.html',
+                        langKey: 'smp_missing_cards_lang',
+                        ready: true
                     }
                 ]
             },
@@ -396,7 +471,9 @@
                         titleKz: 'Жедел экзогенді улану (дәрі-дәрмектік / тұрмыстық / CO)',
                         subRu: 'Токсический анамнез, экспозиция, токсидром, антидотная терапия и детоксикация',
                         subKz: 'Токсикалық анамнез, экспозиция, токсидром, антидоттық ем және детоксикация',
-                        ready: false
+                        file: 'smp_card_acute_poisoning.html',
+                        langKey: 'smp_missing_cards_lang',
+                        ready: true
                     }
                 ]
             },
@@ -426,7 +503,9 @@
                         titleKz: 'Қосарланған жарақат / БМЖ / Омыртқа-жұлын жарақаты (cABCDE)',
                         subRu: 'Остановка кровотечения, ШКГ, зрачки, иммобилизация, локальный статус раны/перелома',
                         subKz: 'Қан кетуді тоқтату, ГКШ, қарашықтар, иммобилизация, жара/сынықтың жергілікті статусы',
-                        ready: false
+                        file: 'smp_card_polytrauma.html',
+                        langKey: 'smp_missing_cards_lang',
+                        ready: true
                     },
                     {
                         id: 'burns',
@@ -435,7 +514,9 @@
                         titleKz: 'Термиялық және химиялық күйіктер / Күйік шогы',
                         subRu: 'Площадь ожога («правило девяток» / ладони), глубина поражения, ингаляционная травма',
                         subKz: 'Күйік ауданы («тоғыздық» / алақан ережесі), зақымдану тереңдігі, ингаляциялық жарақат',
-                        ready: false
+                        file: 'smp_card_burns.html',
+                        langKey: 'smp_missing_cards_lang',
+                        ready: true
                     }
                 ]
             },
@@ -455,7 +536,9 @@
                         titleKz: 'Онкологиядағы созылмалы ауырсыну синдромы / Паллиативтік шақыру',
                         subRu: 'Оценка боли по ВАШ/ЦРШ, базисная анальгезия, купирование прорыва боли',
                         subKz: 'ВАШ/ЦРШ бойынша ауырсынуды бағалау, базисті анальгезия, ауырсыну серпілісін басу',
-                        ready: false
+                        file: 'smp_card_onco_pain.html',
+                        langKey: 'smp_missing_cards_lang',
+                        ready: true
                     }
                 ]
             },
@@ -475,7 +558,9 @@
                         titleKz: 'Мұрыннан қан кету (эпистаксис) / Көмейдің жедел стенозы',
                         subRu: 'Передняя/задняя локализация кровотечения, контроль АД, передняя тампонада, оценка стридора',
                         subKz: 'Қан кетудің алдыңғы/артқы орналасуы, ҚҚ бақылау, алдыңғы тампонада, стридорды бағалау',
-                        ready: false
+                        file: 'smp_card_epistaxis.html',
+                        langKey: 'smp_missing_cards_lang',
+                        ready: true
                     }
                 ]
             },
@@ -495,7 +580,9 @@
                         titleKz: 'Жабық бұрышты глаукоманың жедел ұстамасы / Көз жарақаты мен күйігі',
                         subRu: 'Острота зрения, состояние роговицы и зрачка, промывание при ожоге, бинокулярная повязка',
                         subKz: 'Көру өткірлігі, мүйізгек қабық пен қарашық жағдайы, күйік кезінде жуу, бинокулярлы таңғыш',
-                        ready: false
+                        file: 'smp_card_eye_emergency.html',
+                        langKey: 'smp_missing_cards_lang',
+                        ready: true
                     }
                 ]
             },
@@ -515,7 +602,9 @@
                         titleKz: 'Бүйрек шаншуы / Зәрдің жедел іркілуі',
                         subRu: 'Иррадиация боли, симптом Пастернацкого, характер диуреза, исключение острой хирургии',
                         subKz: 'Ауырсыну иррадиациясы, Пастернацкий симптомы, диурез сипаты, жедел хирургияны жоққа шығару',
-                        ready: false
+                        file: 'smp_card_renal_colic.html',
+                        langKey: 'smp_missing_cards_lang',
+                        ready: true
                     }
                 ]
             },
@@ -568,7 +657,9 @@
                         titleKz: 'ЖБА жарақаттары / Одонтогенді флегмоналар / Тіс ұяшығынан қан кету',
                         subRu: 'Оценка проходимости ВДП, прикус, тризм, инфильтрат дна полости рта, гемостаз',
                         subKz: 'ЖТАЖ өткізгіштігін бағалау, тістеу, тризм, ауыз қуысы түбінің инфильтраты, гемостаз',
-                        ready: false
+                        file: 'smp_card_mfs_trauma_infection.html',
+                        langKey: 'smp_missing_cards_lang',
+                        ready: true
                     }
                 ]
             }
@@ -601,7 +692,11 @@
                 document.getElementById('header-title').textContent = K(currentNosology.titleRu, currentNosology.titleKz);
                 document.getElementById('header-subtitle').textContent = K(currentNosology.subRu, currentNosology.subKz);
                 const frame = document.getElementById('template-frame');
-                frame.src = currentNosology.file;
+                if (currentNosology.file.startsWith('smp_card_')) {
+                    frame.contentWindow.postMessage({ type: 'smp-set-language', lang: l }, '*');
+                } else {
+                    frame.src = currentNosology.file + '?embed=1&card=' + encodeURIComponent(currentNosology.id);
+                }
             } else {
                 renderCatalog();
             }
@@ -667,6 +762,8 @@
             document.getElementById('btn-back').classList.add('hidden');
             document.getElementById('btn-back').classList.remove('flex');
             document.getElementById('header-icon').classList.remove('hidden');
+            document.getElementById('btn-template-reset').classList.add('hidden');
+            document.getElementById('btn-template-reset').classList.remove('flex');
 
             document.getElementById('header-title').textContent = K('Карта вызова СМП', 'ЖМЖ шақыру картасы');
             document.getElementById('header-subtitle').textContent = K('Выберите специальность или воспользуйтесь поиском', 'Мамандықты таңдаңыз немесе іздеуді пайдаланыңыз');
@@ -692,6 +789,8 @@
             document.getElementById('btn-back').classList.remove('hidden');
             document.getElementById('btn-back').classList.add('flex');
             document.getElementById('header-icon').classList.add('hidden');
+            document.getElementById('btn-template-reset').classList.add('hidden');
+            document.getElementById('btn-template-reset').classList.remove('flex');
 
             document.getElementById('header-title').textContent = `${spec.icon} ${K(spec.titleRu, spec.titleKz)}`;
             document.getElementById('header-subtitle').textContent = K('Выберите нозологию для открытия чек-листа', 'Чек-парақты ашу үшін нозологияны таңдаңыз');
@@ -725,17 +824,26 @@
             document.getElementById('btn-back').classList.remove('hidden');
             document.getElementById('btn-back').classList.add('flex');
             document.getElementById('header-icon').classList.add('hidden');
+            document.getElementById('btn-template-reset').classList.remove('hidden');
+            document.getElementById('btn-template-reset').classList.add('flex');
 
             document.getElementById('header-title').textContent = K(nos.titleRu, nos.titleKz);
             document.getElementById('header-subtitle').textContent = `${K(spec.titleRu, spec.titleKz)} · ${nos.icd}`;
 
             const frame = document.getElementById('template-frame');
-            frame.src = nos.file;
+            frame.src = nos.file + '?embed=1&card=' + encodeURIComponent(nos.id);
             window.scrollTo({ top: 0, behavior: 'smooth' });
 
             if (!skipHistory && window.history && window.history.pushState) {
                 window.history.pushState({ view: 'nosology', specId, nosId }, '');
             }
+        }
+
+        function resetCurrentTemplate() {
+            const frame = document.getElementById('template-frame');
+            try {
+                if (frame.contentWindow) frame.contentWindow.postMessage({ type: 'smp-reset-template' }, '*');
+            } catch (e) {}
         }
 
         function goBack() {
