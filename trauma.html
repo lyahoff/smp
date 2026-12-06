@@ -68,16 +68,20 @@
                     </svg>
                 </div>
                 <div class="min-w-0">
-                    <h1 class="text-base sm:text-lg font-bold tracking-tight leading-tight truncate">Карта вызова СМП — ДТП, пожар, ЧС</h1>
-                    <p class="text-[11px] text-sky-100/85 hidden sm:block">Оперативное заполнение карты вызова с учётом каждого пострадавшего</p>
+                    <h1 id="hdr-title" class="text-base sm:text-lg font-bold tracking-tight leading-tight truncate">Карта вызова СМП — ДТП, пожар, ЧС</h1>
+                    <p id="hdr-sub" class="text-[11px] text-sky-100/85 hidden sm:block">Оперативное заполнение карты вызова с учётом каждого пострадавшего</p>
                 </div>
             </div>
             <div class="flex items-center gap-2 shrink-0">
-                <button type="button" onclick="askResetForm()" title="Сбросить все поля" class="flex items-center gap-1.5 bg-medical-700 hover:bg-medical-800 active:scale-95 transition px-3 py-1.5 rounded-lg text-sm font-medium shrink-0">
+                <div class="flex rounded-lg overflow-hidden border border-white/40" role="group" aria-label="Язык / Тіл">
+                    <button type="button" id="btn-lang-ru" onclick="setLang('ru')">RU</button>
+                    <button type="button" id="btn-lang-kz" onclick="setLang('kz')">ҚАЗ</button>
+                </div>
+                <button type="button" id="btn-reset" onclick="askResetForm()" title="Сбросить все поля" class="flex items-center gap-1.5 bg-medical-700 hover:bg-medical-800 active:scale-95 transition px-3 py-1.5 rounded-lg text-sm font-medium shrink-0">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
                     </svg>
-                    <span>Сброс</span>
+                    <span id="btn-reset-text">Сброс</span>
                 </button>
             </div>
         </div>
@@ -89,7 +93,7 @@
         <!-- БЛОК 1: Выбор типа происшествия -->
         <section class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 space-y-3.5">
             <div class="flex items-center justify-between gap-2">
-                <h2 class="text-base sm:text-lg font-bold text-medical-600">1. Тип происшествия</h2>
+                <h2 id="s1-title" class="text-base sm:text-lg font-bold text-medical-600">1. Тип происшествия</h2>
                 <span id="incident-type-badge" class="text-xs font-bold text-medical-700 bg-medical-50 px-2.5 py-0.5 rounded-full border border-medical-600/20">Шаблон (ДТП)</span>
             </div>
 
@@ -98,7 +102,7 @@
 
             <!-- Дополнительное поле при выборе "Иное ЧС" -->
             <div id="custom-incident-box" class="hidden pt-1">
-                <label class="block text-xs font-medium text-slate-500 mb-1">Уточните вид ЧС для заголовка шаблона (необязательно)</label>
+                <label id="lbl-custom-incident" class="block text-xs font-medium text-slate-500 mb-1">Уточните вид ЧС для заголовка шаблона (необязательно)</label>
                 <input type="text" id="customIncidentTitle" placeholder="Например: Утопление, Поражение электротоком, Массовое отравление..." oninput="updateAll()"
                     class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:border-medical-600 focus:ring-2 focus:ring-medical-600/20 outline-none transition">
             </div>
@@ -106,13 +110,13 @@
 
         <!-- БЛОК 2: Общие сведения о происшествии -->
         <section class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 space-y-4">
-            <h2 class="text-base sm:text-lg font-bold text-medical-600">2. Общие сведения о происшествии</h2>
+            <h2 id="s2-title" class="text-base sm:text-lg font-bold text-medical-600">2. Общие сведения о происшествии</h2>
 
             <!-- Динамическое поле обстоятельств -->
             <div>
                 <div class="flex items-center justify-between mb-1">
                     <label id="incident-details-label" class="block text-xs font-semibold text-slate-600">Данные автомобиля:</label>
-                    <button type="button" onclick="clearIncidentDetails()" class="text-xs text-slate-400 hover:text-slate-600 transition">Очистить</button>
+                    <button type="button" id="btn-clear-details" onclick="clearIncidentDetails()" class="text-xs text-slate-400 hover:text-slate-600 transition">Очистить</button>
                 </div>
                 <textarea id="incidentDetails" rows="2" placeholder="Марка, модель, госномер, характер столкновения..." oninput="updateAll()"
                     class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:border-medical-600 focus:ring-2 focus:ring-medical-600/20 outline-none transition resize-y"></textarea>
@@ -126,18 +130,18 @@
             <!-- Счётчик количества пострадавших (от 1 до 30) -->
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
-                    <label for="casualtyCount" class="block text-sm font-bold text-slate-800">Количество пострадавших:</label>
-                    <p class="text-xs text-slate-500 mt-0.5">От 1 до 30. Карточки пострадавших создаются автоматически без потери данных</p>
+                    <label id="lbl-casualty-count" for="casualtyCount" class="block text-sm font-bold text-slate-800">Количество пострадавших:</label>
+                    <p id="hint-casualty-count" class="text-xs text-slate-500 mt-0.5">От 1 до 30. Карточки пострадавших создаются автоматически без потери данных</p>
                 </div>
 
                 <div class="flex items-center gap-2 self-start sm:self-auto">
-                    <button type="button" onclick="changeCasualtyCount(-1)" aria-label="Уменьшить количество"
+                    <button type="button" id="btn-count-dec" onclick="changeCasualtyCount(-1)" aria-label="Уменьшить количество"
                         class="w-11 h-11 rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-700 font-bold text-xl flex items-center justify-center border border-slate-300 transition select-none">
                         −
                     </button>
                     <input type="number" id="casualtyCount" min="1" max="30" inputmode="numeric" value="1" oninput="handleCountInput(this.value)" onblur="normalizeCountInput(this.value)"
                         class="w-16 h-11 text-center text-lg font-extrabold text-medical-800 bg-medical-50 border-2 border-medical-600 rounded-xl focus:outline-none focus:ring-2 focus:ring-medical-600/20">
-                    <button type="button" onclick="changeCasualtyCount(1)" aria-label="Увеличить количество"
+                    <button type="button" id="btn-count-inc" onclick="changeCasualtyCount(1)" aria-label="Увеличить количество"
                         class="w-11 h-11 rounded-xl bg-medical-600 hover:bg-medical-700 active:scale-95 text-white font-bold text-xl flex items-center justify-center shadow-sm transition select-none">
                         +
                     </button>
@@ -155,19 +159,19 @@
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 4.5v15m7.5-7.5h-15"></path>
                 </svg>
-                <span>Добавить пострадавшего</span>
+                <span id="btn-add-casualty-text">Добавить пострадавшего</span>
             </button>
         </div>
 
         <!-- БЛОК 4: Готовый монолитный текст шаблона для карты / рапорта -->
         <section class="bg-medical-50 rounded-2xl p-5 border border-medical-600/25 shadow-sm">
             <div class="flex items-center justify-between gap-2 mb-2.5">
-                <h3 class="text-sm font-bold text-medical-700">Готовый шаблон карты вызова:</h3>
+                <h3 id="s4-title" class="text-sm font-bold text-medical-700">Готовый шаблон карты вызова:</h3>
                 <button type="button" onclick="copyTemplate()" class="shrink-0 text-xs font-semibold text-medical-700 bg-white hover:bg-medical-100 px-3 py-1.5 rounded-lg border border-medical-600/30 transition flex items-center gap-1.5">
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2"></path>
                     </svg>
-                    <span>Скопировать шаблон</span>
+                    <span id="btn-copy-small-text">Скопировать шаблон</span>
                 </button>
             </div>
             <div id="report-preview" class="font-sans text-sm text-slate-800 leading-relaxed bg-white p-4 rounded-xl border border-slate-200/80 whitespace-pre-line select-all"></div>
@@ -185,7 +189,7 @@
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"></path>
                 </svg>
-                <span>Скопировать заполненный шаблон</span>
+                <span id="btn-copy-main-text">Скопировать заполненный шаблон</span>
             </button>
         </div>
     </div>
@@ -200,13 +204,13 @@
                     </svg>
                 </div>
                 <div>
-                    <h3 class="text-base font-bold text-slate-900">Сбросить карту вызова?</h3>
-                    <p class="text-xs text-slate-500">Все введённые поля будут очищены, а количество пострадавших вернётся к 1.</p>
+                    <h3 id="modal-reset-title" class="text-base font-bold text-slate-900">Сбросить карту вызова?</h3>
+                    <p id="modal-reset-desc" class="text-xs text-slate-500">Все введённые поля будут очищены, а количество пострадавших вернётся к 1.</p>
                 </div>
             </div>
             <div class="flex items-center justify-end gap-2">
-                <button type="button" onclick="closeResetModal()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-medium transition">Отмена</button>
-                <button type="button" onclick="confirmResetForm()" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-sm font-medium transition">Да, сбросить</button>
+                <button type="button" id="btn-modal-cancel" onclick="closeResetModal()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-medium transition">Отмена</button>
+                <button type="button" id="btn-modal-confirm" onclick="confirmResetForm()" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-sm font-medium transition">Да, сбросить</button>
             </div>
         </div>
     </div>
@@ -221,126 +225,163 @@
 
     <script>
         // ═══════════════════════════════════════════════════════════
+        // ЯЗЫК И ПЕРЕКЛЮЧЕНИЕ (RU / ҚАЗ)
+        // ═══════════════════════════════════════════════════════════
+        let lang = 'ru';
+        try {
+            const urlLang = new URLSearchParams(location.search).get('lang');
+            const portalLang = localStorage.getItem('smp_portal_lang');
+            const localLang = localStorage.getItem('trauma_smp_lang');
+            if (urlLang === 'kz' || urlLang === 'ru') {
+                lang = urlLang;
+            } else if (portalLang === 'kz' || (!portalLang && localLang === 'kz')) {
+                lang = 'kz';
+            }
+        } catch (e) {}
+
+        const K = (ru, kz) => lang === 'kz' ? kz : ru;
+
+        // ═══════════════════════════════════════════════════════════
         // СПРАВОЧНИК ТИПОВ ПРОИСШЕСТВИЙ (ДТП И ЧС)
         // ═══════════════════════════════════════════════════════════
         const INCIDENT_CONFIGS = [
             {
                 id: 'dtp',
-                tabTitle: 'ДТП',
-                reportTitle: 'ДТП',
-                detailsLabel: 'Данные автомобиля:',
-                detailsPlaceholder: 'Марка, модель, госномер, характер столкновения (лобовое, боковое, наезд на пешехода, опрокидывание)...',
+                tabTitleRu: 'ДТП',
+                tabTitleKz: 'ЖКО',
+                reportTitleRu: 'ДТП',
+                reportTitleKz: 'ЖКО',
+                detailsLabelRu: 'Данные автомобиля:',
+                detailsLabelKz: 'Автокөлік деректері:',
+                detailsPlaceholderRu: 'Марка, модель, госномер, характер столкновения (лобовое, боковое, наезд на пешехода, опрокидывание)...',
+                detailsPlaceholderKz: 'Маркасы, моделі, мемлекеттік нөмірі, соқтығысу сипаты (бетпе-бет, бүйірден, жаяу жүргіншіні қағу, аударылу)...',
                 chips: [
-                    'Лобовое столкновение',
-                    'Боковое столкновение',
-                    'Наезд на пешехода',
-                    'Опрокидывание ТС',
-                    'Наезд на препятствие',
-                    'Водитель',
-                    'Пассажир',
-                    'Пешеход'
+                    { ru: 'Лобовое столкновение', kz: 'Бетпе-бет соқтығысу' },
+                    { ru: 'Боковое столкновение', kz: 'Бүйірден соқтығысу' },
+                    { ru: 'Наезд на пешехода', kz: 'Жаяу жүргіншіні қағу' },
+                    { ru: 'Опрокидывание ТС', kz: 'Көлік құралының аударылуы' },
+                    { ru: 'Наезд на препятствие', kz: 'Кедергіге соғылу' },
+                    { ru: 'Водитель', kz: 'Жүргізуші' },
+                    { ru: 'Пассажир', kz: 'Жолаушы' },
+                    { ru: 'Пешеход', kz: 'Жаяу жүргінші' }
                 ],
                 diagnoses: [
-                    'ЗЧМТ, СГМ',
-                    'Ушиб грудной клетки',
-                    'Перелом костей таза',
-                    'Закрытый перелом бедра',
-                    'Перелом рёбер',
-                    'Тупая травма живота',
-                    'Политравма, травматический шок',
-                    'Ссадины и ушибы мягких тканей'
+                    { ru: 'ЗЧМТ, СГМ', kz: 'ЖБМЖ, ми шайқалуы' },
+                    { ru: 'Ушиб грудной клетки', kz: 'Кеуде қуысының соғылуы' },
+                    { ru: 'Перелом костей таза', kz: 'Жамбас сүйектерінің сынуы' },
+                    { ru: 'Закрытый перелом бедра', kz: 'Ортан жіліктің жабық сынуы' },
+                    { ru: 'Перелом рёбер', kz: 'Қабырғалардың сынуы' },
+                    { ru: 'Тупая травма живота', kz: 'Іштің доғал жарақаты' },
+                    { ru: 'Политравма, травматический шок', kz: 'Полижарақат, травматикалық шок' },
+                    { ru: 'Ссадины и ушибы мягких тканей', kz: 'Жұмсақ тіндердің сыдырылуы және соғылуы' }
                 ]
             },
             {
                 id: 'fire',
-                tabTitle: 'Пожар / Задымление',
-                reportTitle: 'Пожар / Задымление',
-                detailsLabel: 'Данные объекта возгорания / задымления:',
-                detailsPlaceholder: 'Тип объекта (квартира, частный дом, подъезд, автотранспорт), этаж, площадь возгорания, задымление...',
+                tabTitleRu: 'Пожар / Задымление',
+                tabTitleKz: 'Өрт / Түтіндеу',
+                reportTitleRu: 'Пожар / Задымление',
+                reportTitleKz: 'Өрт / Түтіндеу',
+                detailsLabelRu: 'Данные объекта возгорания / задымления:',
+                detailsLabelKz: 'Өрт / түтіндеу нысанының деректері:',
+                detailsPlaceholderRu: 'Тип объекта (квартира, частный дом, подъезд, автотранспорт), этаж, площадь возгорания, задымление...',
+                detailsPlaceholderKz: 'Нысан түрі (пәтер, жеке үй, кіреберіс, автокөлік), қабаты, жану ауданы, түтіндеу...',
                 chips: [
-                    'Квартира',
-                    'Частный дом',
-                    'Подъезд / подвал',
-                    'Производственное помещение',
-                    'Автотранспорт',
-                    'Открытое горение',
-                    'Сильное задымление',
-                    'Эвакуирован силами ДЧС'
+                    { ru: 'Квартира', kz: 'Пәтер' },
+                    { ru: 'Частный дом', kz: 'Жеке үй' },
+                    { ru: 'Подъезд / подвал', kz: 'Кіреберіс / жертөле' },
+                    { ru: 'Производственное помещение', kz: 'Өндірістік үй-жай' },
+                    { ru: 'Автотранспорт', kz: 'Автокөлік' },
+                    { ru: 'Открытое горение', kz: 'Ашық жану' },
+                    { ru: 'Сильное задымление', kz: 'Қатты түтіндеу' },
+                    { ru: 'Эвакуирован силами ДЧС', kz: 'ТЖД күштерімен эвакуацияланған' }
                 ],
                 diagnoses: [
-                    'Отравление продуктами горения',
-                    'Отравление угарным газом (CO)',
-                    'Термический ожог пламенем I–II ст.',
-                    'Термический ожог пламенем II–III ст. (...%)',
-                    'Ожог верхних дыхательных путей',
-                    'Ожоговый шок',
-                    'Острая реакция на стресс'
+                    { ru: 'Отравление продуктами горения', kz: 'Жану өнімдерімен улану' },
+                    { ru: 'Отравление угарным газом (CO)', kz: 'Иіс газымен (CO) улану' },
+                    { ru: 'Термический ожог пламенем I–II ст.', kz: 'Жалыннан I–II дәрежелі термиялық күйік' },
+                    { ru: 'Термический ожог пламенем II–III ст. (...%)', kz: 'Жалыннан II–III дәрежелі термиялық күйік (...%)' },
+                    { ru: 'Ожог верхних дыхательных путей', kz: 'Жоғарғы тыныс жолдарының күйігі' },
+                    { ru: 'Ожоговый шок', kz: 'Күйік шогы' },
+                    { ru: 'Острая реакция на стресс', kz: 'Стресске жедел реакция' }
                 ]
             },
             {
                 id: 'collapse',
-                tabTitle: 'Обрушение здания',
-                reportTitle: 'Обрушение здания',
-                detailsLabel: 'Данные объекта обрушения:',
-                detailsPlaceholder: 'Тип здания или конструкции, этаж/площадь обрушения, наличие завалов, извлечение спасателями...',
+                tabTitleRu: 'Обрушение здания',
+                tabTitleKz: 'Ғимараттың опырылуы',
+                reportTitleRu: 'Обрушение здания',
+                reportTitleKz: 'Ғимараттың опырылуы',
+                detailsLabelRu: 'Данные объекта обрушения:',
+                detailsLabelKz: 'Опырылу нысанының деректері:',
+                detailsPlaceholderRu: 'Тип здания или конструкции, этаж/площадь обрушения, наличие завалов, извлечение спасателями...',
+                detailsPlaceholderKz: 'Ғимарат немесе конструкция түрі, қабаты/опырылу ауданы, үйінділердің болуы, құтқарушылардың шығаруы...',
                 chips: [
-                    'Частичное обрушение перекрытий',
-                    'Полное обрушение конструкции',
-                    'Строительный объект',
-                    'Жилой дом',
-                    'Наличие завалов',
-                    'Извлечён спасателями из-под завала'
+                    { ru: 'Частичное обрушение перекрытий', kz: 'Жабындардың ішінара опырылуы' },
+                    { ru: 'Полное обрушение конструкции', kz: 'Конструкцияның толық опырылуы' },
+                    { ru: 'Строительный объект', kz: 'Құрылыс нысаны' },
+                    { ru: 'Жилой дом', kz: 'Тұрғын үй' },
+                    { ru: 'Наличие завалов', kz: 'Үйінділердің болуы' },
+                    { ru: 'Извлечён спасателями из-под завала', kz: 'Құтқарушылар үйінді астынан шығарды' }
                 ],
                 diagnoses: [
-                    'Синдром длительного сдавления (СДС)',
-                    'Политравма',
-                    'Множественные переломы костей',
-                    'ЗЧМТ, СГМ',
-                    'Травматический шок',
-                    'Ушибы и ссадины туловища и конечностей'
+                    { ru: 'Синдром длительного сдавления (СДС)', kz: 'Ұзақ жаншылу синдромы (ҰЖС)' },
+                    { ru: 'Политравма', kz: 'Полижарақат' },
+                    { ru: 'Множественные переломы костей', kz: 'Көптеген сүйек сынықтары' },
+                    { ru: 'ЗЧМТ, СГМ', kz: 'ЖБМЖ, ми шайқалуы' },
+                    { ru: 'Травматический шок', kz: 'Травматикалық шок' },
+                    { ru: 'Ушибы и ссадины туловища и конечностей', kz: 'Дене мен аяқ-қолдың соғылуы және сыдырылуы' }
                 ]
             },
             {
                 id: 'gas',
-                tabTitle: 'Взрыв / Утечка газа',
-                reportTitle: 'Взрыв / Утечка газа',
-                detailsLabel: 'Данные происшествия (взрыв / утечка):',
-                detailsPlaceholder: 'Вид газа/вещества, характер взрыва или утечки, разрушения остекления/конструкций...',
+                tabTitleRu: 'Взрыв / Утечка газа',
+                tabTitleKz: 'Жарылыс / Газ ағуы',
+                reportTitleRu: 'Взрыв / Утечка газа',
+                reportTitleKz: 'Жарылыс / Газ ағуы',
+                detailsLabelRu: 'Данные происшествия (взрыв / утечка):',
+                detailsLabelKz: 'Оқиға деректері (жарылыс / газ ағуы):',
+                detailsPlaceholderRu: 'Вид газа/вещества, характер взрыва или утечки, разрушения остекления/конструкций...',
+                detailsPlaceholderKz: 'Газ/зат түрі, жарылыс немесе газ ағу сипаты, әйнектердің/конструкциялардың қирауы...',
                 chips: [
-                    'Взрыв бытового газа',
-                    'Хлопок газовоздушной смеси',
-                    'Утечка природного газа',
-                    'Утечка токсичного газа',
-                    'Разрушение перегородок и остекления'
+                    { ru: 'Взрыв бытового газа', kz: 'Тұрмыстық газ жарылысы' },
+                    { ru: 'Хлопок газовоздушной смеси', kz: 'Газ-ауа қоспасының тарсылы' },
+                    { ru: 'Утечка природного газа', kz: 'Табиғи газдың ағуы' },
+                    { ru: 'Утечка токсичного газа', kz: 'Уытты газдың ағуы' },
+                    { ru: 'Разрушение перегородок и остекления', kz: 'Арақабырғалар мен әйнектердің қирауы' }
                 ],
                 diagnoses: [
-                    'Баротравма',
-                    'Термический ожог пламенем (...%)',
-                    'Отравление бытовым газом',
-                    'Множественные осколочные ранения',
-                    'ЗЧМТ, контузия',
-                    'Острая реакция на стресс'
+                    { ru: 'Баротравма', kz: 'Барожарақат' },
+                    { ru: 'Термический ожог пламенем (...%)', kz: 'Жалыннан термиялық күйік (...%)' },
+                    { ru: 'Отравление бытовым газом', kz: 'Тұрмыстық газбен улану' },
+                    { ru: 'Множественные осколочные ранения', kz: 'Көптеген жарықшақты жарақаттар' },
+                    { ru: 'ЗЧМТ, контузия', kz: 'ЖБМЖ, контузия' },
+                    { ru: 'Острая реакция на стресс', kz: 'Стресске жедел реакция' }
                 ]
             },
             {
                 id: 'other',
-                tabTitle: 'Иное ЧС',
-                reportTitle: 'ЧС',
-                detailsLabel: 'Данные происшествия / ЧС:',
-                detailsPlaceholder: 'Описание чрезвычайной ситуации, поражающего фактора и обстановки на месте...',
+                tabTitleRu: 'Иное ЧС',
+                tabTitleKz: 'Өзге ТЖ',
+                reportTitleRu: 'ЧС',
+                reportTitleKz: 'ТЖ',
+                detailsLabelRu: 'Данные происшествия / ЧС:',
+                detailsLabelKz: 'Оқиға / ТЖ деректері:',
+                detailsPlaceholderRu: 'Описание чрезвычайной ситуации, поражающего фактора и обстановки на месте...',
+                detailsPlaceholderKz: 'Төтенше жағдайдың, зақымдаушы фактордың және оқиға орнындағы жағдайдың сипаттамасы...',
                 chips: [
-                    'Массовое обращение',
-                    'Поражение электротоком',
-                    'Утопление',
-                    'Общее переохлаждение',
-                    'Химическое / пищевое отравление'
+                    { ru: 'Массовое обращение', kz: 'Жаппай жүгіну' },
+                    { ru: 'Поражение электротоком', kz: 'Электр тогымен зақымдану' },
+                    { ru: 'Утопление', kz: 'Суға бату' },
+                    { ru: 'Общее переохлаждение', kz: 'Жалпы үсу (гипотермия)' },
+                    { ru: 'Химическое / пищевое отравление', kz: 'Химиялық / тағамдық улану' }
                 ],
                 diagnoses: [
-                    'Острое отравление неизвестным веществом',
-                    'Электротравма',
-                    'Общее переохлаждение',
-                    'Состояние после утопления',
-                    'Острая реакция на стресс'
+                    { ru: 'Острое отравление неизвестным веществом', kz: 'Белгісіз затпен жедел улану' },
+                    { ru: 'Электротравма', kz: 'Электр жарақаты' },
+                    { ru: 'Общее переохлаждение', kz: 'Жалпы үсу (гипотермия)' },
+                    { ru: 'Состояние после утопления', kz: 'Суға батудан кейінгі жағдай' },
+                    { ru: 'Острая реакция на стресс', kz: 'Стресске жедел реакция' }
                 ]
             }
         ];
@@ -348,20 +389,23 @@
         // Варианты степени тяжести состояния
         const SEVERITY_OPTIONS = [
             {
-                value: 'тяжёлое',
-                label: 'тяжёлое',
+                id: 'severe',
+                ru: 'тяжёлое',
+                kz: 'ауыр',
                 activeClass: 'bg-red-100 text-red-900 border-red-500 shadow-sm',
                 inactiveClass: 'bg-white text-red-700 border-red-200 hover:bg-red-50'
             },
             {
-                value: 'средней тяжести',
-                label: 'средней тяжести',
+                id: 'moderate',
+                ru: 'средней тяжести',
+                kz: 'орташа ауырлықта',
                 activeClass: 'bg-amber-100 text-amber-900 border-amber-500 shadow-sm',
                 inactiveClass: 'bg-white text-amber-700 border-amber-200 hover:bg-amber-50'
             },
             {
-                value: 'лёгкое',
-                label: 'лёгкое',
+                id: 'mild',
+                ru: 'лёгкое',
+                kz: 'жеңіл',
                 activeClass: 'bg-emerald-100 text-emerald-900 border-emerald-500 shadow-sm',
                 inactiveClass: 'bg-white text-emerald-700 border-emerald-200 hover:bg-emerald-50'
             }
@@ -369,12 +413,12 @@
 
         // Быстрые варианты госпитализации
         const HOSPITAL_CHIPS = [
-            'ОМБ г. Темиртау',
-            'Областная клиническая больница',
-            'Центральная больница',
-            'Травмпункт',
-            'Отказ от госпитализации',
-            'Смерть до приезда СМП'
+            { ru: 'ОМБ г. Темиртау', kz: 'Теміртау қ. КБА' },
+            { ru: 'Областная клиническая больница', kz: 'Облыстық клиникалық аурухана' },
+            { ru: 'Центральная больница', kz: 'Орталық аурухана' },
+            { ru: 'Травмпункт', kz: 'Жарақат пункті' },
+            { ru: 'Отказ от госпитализации', kz: 'Госпитализациядан бас тарту' },
+            { ru: 'Смерть до приезда СМП', kz: 'ЖМЖ келгенге дейін қайтыс болу' }
         ];
 
         // ═══════════════════════════════════════════════════════════
@@ -405,13 +449,71 @@
             return INCIDENT_CONFIGS.find(c => c.id === state.incidentId) || INCIDENT_CONFIGS[0];
         }
 
+        function getSeverityLabel(sevId) {
+            const opt = SEVERITY_OPTIONS.find(o => o.id === sevId || o.ru === sevId || o.kz === sevId);
+            return opt ? K(opt.ru, opt.kz) : '';
+        }
+
         // ═══════════════════════════════════════════════════════════
-        // СЕРТИФИКАЦИОННЫЙ ЗНАК (перенесён 1-в-1 из шаблона)
+        // ПЕРЕКЛЮЧЕНИЕ ЯЗЫКА
+        // ═══════════════════════════════════════════════════════════
+        function setLang(l) {
+            lang = l === 'kz' ? 'kz' : 'ru';
+            try {
+                localStorage.setItem('trauma_smp_lang', lang);
+                localStorage.setItem('smp_portal_lang', lang);
+            } catch (e) {}
+
+            updateLangUI();
+            renderCert();
+            renderIncidentSelector();
+            applyIncidentConfig();
+            renderCasualties();
+            updateAll();
+        }
+
+        function updateLangUI() {
+            document.documentElement.lang = lang === 'kz' ? 'kk' : 'ru';
+            document.title = K('Карта вызова СМП — ДТП, пожар, ЧС', 'ЖМЖ шақыру картасы — ЖКО, өрт, ТЖ');
+
+            const cls = active => 'px-2.5 py-1.5 text-xs font-bold transition ' + (active ? 'bg-white text-medical-700' : 'text-white/85 hover:bg-white/10');
+            document.getElementById('btn-lang-ru').className = cls(lang === 'ru');
+            document.getElementById('btn-lang-kz').className = cls(lang === 'kz');
+
+            document.getElementById('hdr-title').textContent = K('Карта вызова СМП — ДТП, пожар, ЧС', 'ЖМЖ шақыру картасы — ЖКО, өрт, ТЖ');
+            document.getElementById('hdr-sub').textContent = K('Оперативное заполнение карты вызова с учётом каждого пострадавшего', 'Әрбір зардап шегушіні есепке ала отырып шақыру картасын жедел толтыру');
+            document.getElementById('btn-reset').title = K('Сбросить все поля', 'Барлық өрістерді тазарту');
+            document.getElementById('btn-reset-text').textContent = K('Сброс', 'Тазалау');
+
+            document.getElementById('s1-title').textContent = K('1. Тип происшествия', '1. Оқиға түрі');
+            document.getElementById('lbl-custom-incident').textContent = K('Уточните вид ЧС для заголовка шаблона (необязательно)', 'Үлгі тақырыбы үшін ТЖ түрін нақтылаңыз (міндетті емес)');
+            document.getElementById('customIncidentTitle').placeholder = K('Например: Утопление, Поражение электротоком, Массовое отравление...', 'Мысалы: Суға бату, Электр тогымен зақымдану, Жаппай улану...');
+
+            document.getElementById('s2-title').textContent = K('2. Общие сведения о происшествии', '2. Оқиға туралы жалпы мәліметтер');
+            document.getElementById('btn-clear-details').textContent = K('Очистить', 'Тазарту');
+            document.getElementById('lbl-casualty-count').textContent = K('Количество пострадавших:', 'Зардап шегушілер саны:');
+            document.getElementById('hint-casualty-count').textContent = K('От 1 до 30. Карточки пострадавших создаются автоматически без потери данных', '1-ден 30-ға дейін. Зардап шегушілердің карталары деректер жоғалмай автоматты түрде жасалады');
+            document.getElementById('btn-count-dec').setAttribute('aria-label', K('Уменьшить количество', 'Санын азайту'));
+            document.getElementById('btn-count-inc').setAttribute('aria-label', K('Увеличить количество', 'Санын көбейту'));
+
+            document.getElementById('btn-add-casualty-text').textContent = K('Добавить пострадавшего', 'Зардап шегушіні қосу');
+            document.getElementById('s4-title').textContent = K('Готовый шаблон карты вызова:', 'Шақыру картасының дайын үлгісі:');
+            document.getElementById('btn-copy-small-text').textContent = K('Скопировать шаблон', 'Үлгіні көшіру');
+            document.getElementById('btn-copy-main-text').textContent = K('Скопировать заполненный шаблон', 'Толтырылған үлгіні көшіру');
+
+            document.getElementById('modal-reset-title').textContent = K('Сбросить карту вызова?', 'Шақыру картасын тазалау керек пе?');
+            document.getElementById('modal-reset-desc').textContent = K('Все введённые поля будут очищены, а количество пострадавших вернётся к 1.', 'Енгізілген барлық өрістер тазартылады, ал зардап шегушілер саны 1-ге қайтарылады.');
+            document.getElementById('btn-modal-cancel').textContent = K('Отмена', 'Бас тарту');
+            document.getElementById('btn-modal-confirm').textContent = K('Да, сбросить', 'Иә, тазалау');
+        }
+
+        // ═══════════════════════════════════════════════════════════
+        // СЕРТИФИКАЦИОННЫЙ ЗНАК (КГП «ОССМП» УЗКО)
         // ═══════════════════════════════════════════════════════════
         const CERT_ORG = 'КГП «ОССМП» УЗКО';
         function certSealSvg(size) {
             const c = '#006684', c2 = '#005068', bg = '#f0f7fa';
-            const ring = 'УЧЕБНО-СИМУЛЯЦИОННЫЙ ЦЕНТР';
+            const ring = K('УЧЕБНО-СИМУЛЯЦИОННЫЙ ЦЕНТР', 'ОҚУ-СИМУЛЯЦИЯЛЫҚ ОРТАЛЫҒЫ');
             const uid = 'cs' + Math.random().toString(36).slice(2, 7);
             return `<svg width="${size}" height="${size}" viewBox="0 0 120 120" role="img" style="flex-shrink:0">
               <defs>
@@ -421,7 +523,7 @@
               <circle cx="60" cy="60" r="58" fill="${bg}" stroke="${c}" stroke-width="2.5"/>
               <circle cx="60" cy="60" r="37" fill="none" stroke="${c}" stroke-width="1.2"/>
               <circle cx="60" cy="60" r="54" fill="none" stroke="${c}" stroke-width="0.8" stroke-dasharray="2 2.2"/>
-              <text font-family="Inter, Arial, sans-serif" font-size="7.6" font-weight="700" fill="${c2}" letter-spacing="0.5">
+              <text font-family="Inter, Arial, sans-serif" font-size="${lang === 'kz' ? 8 : 7.6}" font-weight="700" fill="${c2}" letter-spacing="0.5">
                 <textPath href="#${uid}t" startOffset="50%" text-anchor="middle">${ring}</textPath>
               </text>
               <text font-family="Inter, Arial, sans-serif" font-size="8.6" font-weight="800" fill="${c2}" letter-spacing="0.6">
@@ -429,16 +531,16 @@
               </text>
               <path d="M53 40 h14 v13 h13 v14 h-13 v13 h-14 v-13 h-13 v-14 h13 z" fill="${c}" opacity="0.92"/>
               <path d="M51 60 l6 6 l12 -13" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-              <text x="60" y="91" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="7.5" font-weight="800" fill="${c2}" letter-spacing="0.8">СМП / ЧС</text>
+              <text x="60" y="91" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="7.5" font-weight="800" fill="${c2}" letter-spacing="0.8">${K('СМП / ЧС', 'ЖМЖ / ТЖ')}</text>
             </svg>`;
         }
 
         function renderCert() {
             document.getElementById('cert-badge').innerHTML = `${certSealSvg(80)}
               <div class="min-w-0">
-                <div class="text-[11px] font-semibold text-medical-600 tracking-wide">Сертифицировано</div>
-                <div class="text-sm sm:text-base font-bold text-slate-800 leading-snug">Учебно-симуляционный центр<br>${CERT_ORG}</div>
-                <div class="text-xs text-slate-500 mt-0.5">Шаблон карты вызова СМП (ДТП, пожар, ЧС)</div>
+                <div class="text-[11px] font-semibold text-medical-600 tracking-wide">${K('Сертифицировано', 'Сертификатталған')}</div>
+                <div class="text-sm sm:text-base font-bold text-slate-800 leading-snug">${K('Учебно-симуляционный центр', 'Оқу-симуляциялық орталығы')}<br>${CERT_ORG}</div>
+                <div class="text-xs text-slate-500 mt-0.5">${K('Шаблон карты вызова СМП (ДТП, пожар, ЧС)', 'ЖМЖ шақыру картасының үлгісі (ЖКО, өрт, ТЖ)')}</div>
               </div>`;
         }
 
@@ -457,7 +559,7 @@
                     (isSelected
                         ? "bg-medical-100 text-medical-800 border-medical-600 shadow-sm"
                         : "bg-white text-slate-600 border-slate-300 hover:bg-slate-50");
-                btn.innerHTML = `${isSelected ? checkIconSvg() : ''}<span>${cfg.tabTitle}</span>`;
+                btn.innerHTML = `${isSelected ? checkIconSvg() : ''}<span>${K(cfg.tabTitleRu, cfg.tabTitleKz)}</span>`;
                 btn.onclick = () => {
                     state.incidentId = cfg.id;
                     renderIncidentSelector();
@@ -476,15 +578,16 @@
 
             const headerTitle = (cfg.id === 'other' && state.customIncidentTitle.trim())
                 ? state.customIncidentTitle.trim()
-                : cfg.reportTitle;
-            document.getElementById('incident-type-badge').textContent = `Шаблон (${headerTitle})`;
+                : K(cfg.reportTitleRu, cfg.reportTitleKz);
+            document.getElementById('incident-type-badge').textContent = K(`Шаблон (${headerTitle})`, `Үлгі (${headerTitle})`);
 
-            document.getElementById('incident-details-label').textContent = cfg.detailsLabel;
-            document.getElementById('incidentDetails').placeholder = cfg.detailsPlaceholder;
+            document.getElementById('incident-details-label').textContent = K(cfg.detailsLabelRu, cfg.detailsLabelKz);
+            document.getElementById('incidentDetails').placeholder = K(cfg.detailsPlaceholderRu, cfg.detailsPlaceholderKz);
 
             const chipsContainer = document.getElementById('group-incidentChips');
             chipsContainer.innerHTML = '';
-            cfg.chips.forEach(chipText => {
+            cfg.chips.forEach(chipItem => {
+                const chipText = K(chipItem.ru, chipItem.kz);
                 const chip = document.createElement('button');
                 chip.type = 'button';
                 chip.className = "px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 hover:bg-medical-50 text-slate-700 hover:text-medical-700 border border-slate-200 transition active:scale-95";
@@ -563,33 +666,35 @@
 
                 // Шапка карточки: Пострадавший №X + номер карты бейдж + очистить / свернуть / удалить
                 const cardBadge = person.cardNumber.trim()
-                    ? `<span class="text-[11px] font-semibold text-medical-700 bg-medical-50 px-2 py-0.5 rounded-md border border-medical-600/20">Карта: ${escapeHtml(person.cardNumber.trim())}</span>`
+                    ? `<span class="text-[11px] font-semibold text-medical-700 bg-medical-50 px-2 py-0.5 rounded-md border border-medical-600/20">${K('Карта', 'Карта')}: ${escapeHtml(person.cardNumber.trim())}</span>`
                     : '';
                 const namePreview = person.collapsed && person.fullName.trim()
                     ? `<span class="text-xs text-slate-500 truncate max-w-[160px] sm:max-w-[240px]">— ${escapeHtml(person.fullName.trim())}</span>`
                     : '';
+
+                const toggleLabel = person.collapsed ? K('Развернуть', 'Ашу') : K('Свернуть', 'Жию');
 
                 const headerDiv = document.createElement('div');
                 headerDiv.className = `flex items-center justify-between gap-2 ${person.collapsed ? '' : 'pb-2.5 border-b border-slate-100'}`;
                 headerDiv.innerHTML = `
                     <div class="flex items-center gap-2 min-w-0 flex-wrap">
                         <span class="w-7 h-7 rounded-lg bg-medical-600 text-white text-xs font-extrabold flex items-center justify-center shadow-xs shrink-0">${idx + 1}</span>
-                        <h3 class="text-base sm:text-lg font-bold text-medical-600 shrink-0">Пострадавший №${idx + 1}</h3>
+                        <h3 class="text-base sm:text-lg font-bold text-medical-600 shrink-0">${K('Пострадавший', 'Зардап шегуші')} №${idx + 1}</h3>
                         ${cardBadge}
                         ${namePreview}
                     </div>
                     <div class="flex items-center gap-1 shrink-0">
-                        <button type="button" data-clear="${idx}" title="Очистить карточку" class="text-xs font-medium text-slate-400 hover:text-amber-600 px-2 py-1 rounded-lg hover:bg-amber-50 transition">
-                            Очистить
+                        <button type="button" data-clear="${idx}" title="${K('Очистить карточку', 'Картаны тазарту')}" class="text-xs font-medium text-slate-400 hover:text-amber-600 px-2 py-1 rounded-lg hover:bg-amber-50 transition">
+                            ${K('Очистить', 'Тазарту')}
                         </button>
-                        <button type="button" data-toggle="${idx}" title="${person.collapsed ? 'Развернуть' : 'Свернуть'}" class="text-xs font-medium text-slate-500 hover:text-medical-700 px-2 py-1 rounded-lg hover:bg-medical-50 transition flex items-center gap-1">
+                        <button type="button" data-toggle="${idx}" title="${toggleLabel}" class="text-xs font-medium text-slate-500 hover:text-medical-700 px-2 py-1 rounded-lg hover:bg-medical-50 transition flex items-center gap-1">
                             <svg class="w-4 h-4 transition-transform ${person.collapsed ? 'rotate-180' : ''}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7"></path>
                             </svg>
-                            <span class="hidden sm:inline">${person.collapsed ? 'Развернуть' : 'Свернуть'}</span>
+                            <span class="hidden sm:inline">${toggleLabel}</span>
                         </button>
                         ${count > 1 ? `
-                            <button type="button" data-remove="${idx}" title="Удалить пострадавшего" class="text-xs font-medium text-slate-400 hover:text-red-600 px-2 py-1 rounded-lg hover:bg-red-50 transition flex items-center gap-1">
+                            <button type="button" data-remove="${idx}" title="${K('Удалить пострадавшего', 'Зардап шегушіні жою')}" class="text-xs font-medium text-slate-400 hover:text-red-600 px-2 py-1 rounded-lg hover:bg-red-50 transition flex items-center gap-1">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
                             </button>
                         ` : ''}
@@ -608,25 +713,29 @@
                 const bodyDiv = document.createElement('div');
                 bodyDiv.className = "space-y-4";
 
+                const unkMaleVal = K('Неизвестный мужчина (на вид ~35–40 лет)', 'Белгісіз ер адам (түрі ~35–40 жаста)');
+                const unkFemaleVal = K('Неизвестная женщина (на вид ~30–35 лет)', 'Белгісіз әйел (түрі ~30–35 жаста)');
+                const unkChildVal = K('Ребёнок', 'Бала');
+
                 // 1. Номер карты вызова + Данные пострадавшего (ФИО, пол)
                 const rowOne = document.createElement('div');
                 rowOne.className = "grid grid-cols-1 sm:grid-cols-12 gap-3.5";
                 rowOne.innerHTML = `
                     <div class="sm:col-span-4">
-                        <label class="block text-xs font-semibold text-slate-600 mb-1">Номер карты вызова:</label>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">${K('Номер карты вызова:', 'Шақыру картасының нөмірі:')}</label>
                         <input type="text" data-input="cardNumber" value="${escapeHtml(person.cardNumber)}" placeholder="№ 1245/1"
                             class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-semibold text-medical-800 bg-medical-50/40 focus:bg-white focus:border-medical-600 focus:ring-2 focus:ring-medical-600/20 outline-none transition">
                     </div>
                     <div class="sm:col-span-8">
                         <div class="flex flex-wrap items-center justify-between gap-1.5 mb-1">
-                            <label class="block text-xs font-semibold text-slate-600">Данные пострадавшего (ФИО, пол):</label>
+                            <label class="block text-xs font-semibold text-slate-600">${K('Данные пострадавшего (ФИО, пол):', 'Зардап шегушінің деректері (ТАӘ, жынысы):')}</label>
                             <div class="flex flex-wrap gap-1">
-                                <button type="button" data-unknown="Неизвестный мужчина (на вид ~35–40 лет)" class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-slate-100 hover:bg-medical-50 text-slate-700 hover:text-medical-700 border border-slate-200 transition">Неизв. муж.</button>
-                                <button type="button" data-unknown="Неизвестная женщина (на вид ~30–35 лет)" class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-slate-100 hover:bg-medical-50 text-slate-700 hover:text-medical-700 border border-slate-200 transition">Неизв. жен.</button>
-                                <button type="button" data-unknown="Ребёнок" class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 transition">Ребёнок</button>
+                                <button type="button" data-unknown="${escapeHtml(unkMaleVal)}" class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-slate-100 hover:bg-medical-50 text-slate-700 hover:text-medical-700 border border-slate-200 transition">${K('Неизв. муж.', 'Белгісіз ер')}</button>
+                                <button type="button" data-unknown="${escapeHtml(unkFemaleVal)}" class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-slate-100 hover:bg-medical-50 text-slate-700 hover:text-medical-700 border border-slate-200 transition">${K('Неизв. жен.', 'Белгісіз әйел')}</button>
+                                <button type="button" data-unknown="${escapeHtml(unkChildVal)}" class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 transition">${K('Ребёнок', 'Бала')}</button>
                             </div>
                         </div>
-                        <input type="text" data-input="fullName" value="${escapeHtml(person.fullName)}" placeholder="Иванов Иван Иванович, муж."
+                        <input type="text" data-input="fullName" value="${escapeHtml(person.fullName)}" placeholder="${K('Иванов Иван Иванович, муж.', 'Ахметов Ерлан Серікұлы, ер')}"
                             class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:border-medical-600 focus:ring-2 focus:ring-medical-600/20 outline-none transition">
                     </div>
                 `;
@@ -637,13 +746,13 @@
                 rowTwo.className = "grid grid-cols-1 sm:grid-cols-12 gap-3.5";
                 rowTwo.innerHTML = `
                     <div class="sm:col-span-4">
-                        <label class="block text-xs font-semibold text-slate-600 mb-1">Дата рождения:</label>
-                        <input type="text" data-input="birthDate" value="${escapeHtml(person.birthDate)}" placeholder="15.05.1988 или ~35 лет"
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">${K('Дата рождения:', 'Туған күні:')}</label>
+                        <input type="text" data-input="birthDate" value="${escapeHtml(person.birthDate)}" placeholder="${K('15.05.1988 или ~35 лет', '15.05.1988 немесе ~35 жаста')}"
                             class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:border-medical-600 focus:ring-2 focus:ring-medical-600/20 outline-none transition">
                     </div>
                     <div class="sm:col-span-8">
-                        <label class="block text-xs font-semibold text-slate-600 mb-1">Домашний адрес:</label>
-                        <input type="text" data-input="address" value="${escapeHtml(person.address)}" placeholder="г. Темиртау, пр. Мира, д. 12, кв. 45"
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">${K('Домашний адрес:', 'Үй мекенжайы:')}</label>
+                        <input type="text" data-input="address" value="${escapeHtml(person.address)}" placeholder="${K('г. Темиртау, пр. Мира, д. 12, кв. 45', 'Теміртау қ., Мира даңғ., 12-үй, 45-пәтер')}"
                             class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:border-medical-600 focus:ring-2 focus:ring-medical-600/20 outline-none transition">
                     </div>
                 `;
@@ -651,19 +760,19 @@
 
                 // 3. Состояние (тяжёлое / средней тяжести / лёгкое)
                 const sevBlock = document.createElement('div');
-                sevBlock.innerHTML = `<label class="block text-xs font-semibold text-slate-600 mb-1.5">Состояние:</label>`;
+                sevBlock.innerHTML = `<label class="block text-xs font-semibold text-slate-600 mb-1.5">${K('Состояние:', 'Жағдайы:')}</label>`;
                 const sevGroup = document.createElement('div');
                 sevGroup.className = "flex flex-wrap gap-2";
 
                 SEVERITY_OPTIONS.forEach(opt => {
-                    const isSelected = person.severity === opt.value;
+                    const isSelected = person.severity === opt.id || person.severity === opt.ru || person.severity === opt.kz;
                     const btn = document.createElement('button');
                     btn.type = 'button';
                     btn.className = "inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-medium border transition cursor-pointer select-none active:scale-95 " +
                         (isSelected ? opt.activeClass : opt.inactiveClass);
-                    btn.innerHTML = `${isSelected ? checkIconSvg() : ''}<span>${opt.label}</span>`;
+                    btn.innerHTML = `${isSelected ? checkIconSvg() : ''}<span>${K(opt.ru, opt.kz)}</span>`;
                     btn.onclick = () => {
-                        state.casualties[idx].severity = isSelected ? '' : opt.value;
+                        state.casualties[idx].severity = isSelected ? '' : opt.id;
                         renderCasualties();
                         updateAll();
                     };
@@ -675,13 +784,14 @@
                 // 4. Диагноз + быстрые кликабельные подсказки-чипы
                 const diagBlock = document.createElement('div');
                 diagBlock.innerHTML = `
-                    <label class="block text-xs font-semibold text-slate-600 mb-1">Диагноз:</label>
-                    <textarea data-input="diagnosis" rows="2" placeholder="Предварительный клинический диагноз..."
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">${K('Диагноз:', 'Диагнозы:')}</label>
+                    <textarea data-input="diagnosis" rows="2" placeholder="${K('Предварительный клинический диагноз...', 'Алдын ала клиникалық диагноз...')}"
                         class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:border-medical-600 focus:ring-2 focus:ring-medical-600/20 outline-none transition resize-y">${escapeHtml(person.diagnosis)}</textarea>
                 `;
                 const diagChips = document.createElement('div');
                 diagChips.className = "mt-2 flex flex-wrap gap-1.5";
-                cfg.diagnoses.forEach(dText => {
+                cfg.diagnoses.forEach(dItem => {
+                    const dText = K(dItem.ru, dItem.kz);
                     const chip = document.createElement('button');
                     chip.type = 'button';
                     chip.className = "px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 hover:bg-medical-50 text-slate-700 hover:text-medical-700 border border-slate-200 transition active:scale-95";
@@ -705,13 +815,14 @@
                 // 5. Куда госпитализирован + быстрые чипы выбора
                 const hospBlock = document.createElement('div');
                 hospBlock.innerHTML = `
-                    <label class="block text-xs font-semibold text-slate-600 mb-1">Куда госпитализирован:</label>
-                    <input type="text" data-input="hospital" value="${escapeHtml(person.hospital)}" placeholder="Название стационара, отделение или отказ от госпитализации"
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">${K('Куда госпитализирован:', 'Қайда госпитализацияланды:')}</label>
+                    <input type="text" data-input="hospital" value="${escapeHtml(person.hospital)}" placeholder="${K('Название стационара, отделение или отказ от госпитализации', 'Стационар атауы, бөлімше немесе госпитализациядан бас тарту')}"
                         class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:border-medical-600 focus:ring-2 focus:ring-medical-600/20 outline-none transition">
                 `;
                 const hospChips = document.createElement('div');
                 hospChips.className = "mt-2 flex flex-wrap gap-1.5";
-                HOSPITAL_CHIPS.forEach(hText => {
+                HOSPITAL_CHIPS.forEach(hItem => {
+                    const hText = K(hItem.ru, hItem.kz);
                     const chip = document.createElement('button');
                     chip.type = 'button';
                     chip.className = "px-2.5 py-1 rounded-lg text-xs font-medium bg-medical-50/70 hover:bg-medical-100 text-medical-800 border border-medical-600/20 transition active:scale-95";
@@ -781,7 +892,7 @@
                     state.casualties[idx] = { ...createCasualty(), id: keepId };
                     renderCasualties();
                     updateAll();
-                    showToast(`Карточка пострадавшего №${idx + 1} очищена`);
+                    showToast(K(`Карточка пострадавшего №${idx + 1} очищена`, `Зардап шегуші №${idx + 1} картасы тазартылды`));
                 });
             }
         }
@@ -789,39 +900,37 @@
         // ═══════════════════════════════════════════════════════════
         // БЛОК 4: ФОРМИРОВАНИЕ ГОТОВОГО ТЕКСТА ШАБЛОНА В РЕАЛЬНОМ ВРЕМЕНИ
         // ═══════════════════════════════════════════════════════════
+        function appendCasualtyReportLines(lines, p) {
+            lines.push(`${K('Номер карты вызова', 'Шақыру картасының нөмірі')}: ${p.cardNumber.trim()}`);
+            lines.push(`${K('Данные пострадавшего', 'Зардап шегушінің деректері')}: ${p.fullName.trim()}`);
+            lines.push(`${K('Дата рождения', 'Туған күні')}: ${p.birthDate.trim()}`);
+            lines.push(`${K('Домашний адрес', 'Үй мекенжайы')}: ${p.address.trim()}`);
+            lines.push(`${K('Состояние', 'Жағдайы')}: ${getSeverityLabel(p.severity)}`);
+            lines.push(`${K('Диагноз', 'Диагнозы')}: ${p.diagnosis.trim()}`);
+            lines.push(`${K('Куда госпитализирован', 'Қайда госпитализацияланды')}: ${p.hospital.trim()}`);
+        }
+
         function updateAll() {
             const cfg = getCurrentIncident();
             const headerTitle = (cfg.id === 'other' && state.customIncidentTitle.trim())
                 ? state.customIncidentTitle.trim()
-                : cfg.reportTitle;
+                : K(cfg.reportTitleRu, cfg.reportTitleKz);
 
-            document.getElementById('incident-type-badge').textContent = `Шаблон (${headerTitle})`;
+            const badgeText = K(`Шаблон (${headerTitle})`, `Үлгі (${headerTitle})`);
+            document.getElementById('incident-type-badge').textContent = badgeText;
 
             const lines = [];
-            lines.push(`Шаблон (${headerTitle})`);
-            lines.push(`${cfg.detailsLabel} ${state.incidentDetails.trim()}`);
-            lines.push(`Количество пострадавших: ${state.casualties.length}`);
+            lines.push(badgeText);
+            lines.push(`${K(cfg.detailsLabelRu, cfg.detailsLabelKz)} ${state.incidentDetails.trim()}`);
+            lines.push(`${K('Количество пострадавших', 'Зардап шегушілер саны')}: ${state.casualties.length}`);
 
             if (state.casualties.length === 1) {
-                const p = state.casualties[0];
-                lines.push(`Номер карты вызова: ${p.cardNumber.trim()}`);
-                lines.push(`Данные пострадавшего: ${p.fullName.trim()}`);
-                lines.push(`Дата рождения: ${p.birthDate.trim()}`);
-                lines.push(`Домашний адрес: ${p.address.trim()}`);
-                lines.push(`Состояние: ${p.severity}`);
-                lines.push(`Диагноз: ${p.diagnosis.trim()}`);
-                lines.push(`Куда госпитализирован: ${p.hospital.trim()}`);
+                appendCasualtyReportLines(lines, state.casualties[0]);
             } else {
                 lines.push('');
                 state.casualties.forEach((p, idx) => {
-                    lines.push(`Пострадавший №${idx + 1}:`);
-                    lines.push(`Номер карты вызова: ${p.cardNumber.trim()}`);
-                    lines.push(`Данные пострадавшего: ${p.fullName.trim()}`);
-                    lines.push(`Дата рождения: ${p.birthDate.trim()}`);
-                    lines.push(`Домашний адрес: ${p.address.trim()}`);
-                    lines.push(`Состояние: ${p.severity}`);
-                    lines.push(`Диагноз: ${p.diagnosis.trim()}`);
-                    lines.push(`Куда госпитализирован: ${p.hospital.trim()}`);
+                    lines.push(`${K('Пострадавший', 'Зардап шегуші')} №${idx + 1}:`);
+                    appendCasualtyReportLines(lines, p);
                     if (idx < state.casualties.length - 1) {
                         lines.push('');
                     }
@@ -844,9 +953,9 @@
             textarea.select();
             try {
                 document.execCommand('copy');
-                showToast('Шаблон скопирован в буфер обмена');
+                showToast(K('Шаблон скопирован в буфер обмена', 'Үлгі алмасу буферіне көшірілді'));
             } catch (err) {
-                showToast('Не удалось скопировать шаблон');
+                showToast(K('Не удалось скопировать шаблон', 'Үлгіні көшіру мүмкін болмады'));
             }
             document.body.removeChild(textarea);
         }
@@ -875,7 +984,7 @@
             applyIncidentConfig();
             renderCasualties();
             updateAll();
-            showToast('Форма сброшена');
+            showToast(K('Форма сброшена', 'Пішін тазартылды'));
         }
 
         // ═══════════════════════════════════════════════════════════
@@ -911,14 +1020,14 @@
         });
 
         // Инициализация приложения
-        renderCert();
-        renderIncidentSelector();
-        applyIncidentConfig();
-        renderCasualties();
-        updateAll();
+        setLang(lang);
     </script>
 <script>
         window.addEventListener("message", event => {
+            if (event.data?.type === "smp-set-language" && event.data.lang) {
+                setLang(event.data.lang);
+                return;
+            }
             if (event.data?.type !== "smp-reset-template") return;
             if (typeof resetForm === "function") resetForm();
             else if (typeof askResetForm === "function") askResetForm();

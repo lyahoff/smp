@@ -39,8 +39,8 @@
             <div class="flex items-center gap-2.5 min-w-0">
                 <div class="w-8 h-8 rounded-xl bg-white/15 flex items-center justify-center shrink-0 text-lg">💉</div>
                 <div class="min-w-0">
-                    <h1 class="text-base sm:text-lg font-bold tracking-tight leading-tight truncate">Острое отравление опиоидами (опиатами)</h1>
-                    <p class="text-[11px] text-sky-100/85 truncate">Опиоидная триада, депрессия дыхания, титрование Налоксона, риск ренаркотизации и Status localis</p>
+                    <h1 data-kz="Опиоидтармен (опиаттармен) жедел улану" class="text-base sm:text-lg font-bold tracking-tight leading-tight truncate">Острое отравление опиоидами (опиатами)</h1>
+                    <p data-kz="Опиоидты триада, тыныстың тежелуі, Налоксон титрлеу, ренаркотизация қаупі және Status localis" class="text-[11px] text-sky-100/85 truncate">Опиоидная триада, депрессия дыхания, титрование Налоксона, риск ренаркотизации и Status localis</p>
                 </div>
             </div>
             <div class="flex items-center gap-2 shrink-0">
@@ -48,7 +48,7 @@
                     <button type="button" id="btn-lang-ru" onclick="setLang('ru')">RU</button>
                     <button type="button" id="btn-lang-kz" onclick="setLang('kz')">ҚАЗ</button>
                 </div>
-                <button type="button" onclick="resetForm()" class="bg-medical-700 hover:bg-medical-800 active:scale-95 transition px-3 py-1.5 rounded-lg text-sm font-medium shrink-0">Сброс</button>
+                <button type="button" data-kz="Тазалау" onclick="resetForm()" class="bg-medical-700 hover:bg-medical-800 active:scale-95 transition px-3 py-1.5 rounded-lg text-sm font-medium shrink-0">Сброс</button>
             </div>
         </div>
     </header>
@@ -58,25 +58,25 @@
         <!-- БЛОК 1: Вещество и анамнез -->
         <section class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 space-y-4">
             <div class="flex items-center justify-between gap-2">
-                <h2 class="text-base sm:text-lg font-bold text-medical-600">1. Токсический анамнез и путь введения</h2>
-                <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200">МКБ-10: T40.0–T40.4</span>
+                <h2 data-kz="1. Токсикалық анамнез және енгізу жолы" class="text-base sm:text-lg font-bold text-medical-600">1. Токсический анамнез и путь введения</h2>
+                <span data-kz="АХЖ-10: T40.0–T40.4" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200">МКБ-10: T40.0–T40.4</span>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 <div>
-                    <label class="block text-xs font-semibold text-slate-600 mb-1">Предполагаемый опиоид / путь введения:</label>
-                    <input type="text" id="substanceInfo" placeholder="героин / метадон / трамадол — в/в инъекция" oninput="updateAll()"
+                    <label data-kz="Болжамды опиоид / енгізу жолы:" class="block text-xs font-semibold text-slate-600 mb-1">Предполагаемый опиоид / путь введения:</label>
+                    <input type="text" id="substanceInfo" placeholder="героин / метадон / трамадол — в/в инъекция" data-kz-placeholder="героин / метадон / трамадол — к/і инъекция" oninput="updateAll()"
                         class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:border-medical-600 outline-none transition">
                 </div>
                 <div>
-                    <label class="block text-xs font-semibold text-slate-600 mb-1">Обстоятельства обнаружения:</label>
-                    <input type="text" id="circumstances" placeholder="обнаружен родственниками в ванной, рядом шприц" oninput="updateAll()"
+                    <label data-kz="Табылу мән-жайы:" class="block text-xs font-semibold text-slate-600 mb-1">Обстоятельства обнаружения:</label>
+                    <input type="text" id="circumstances" placeholder="обнаружен родственниками в ванной, рядом шприц" data-kz-placeholder="туыстары жуынатын бөлмеден тапқан, жанында шприц" oninput="updateAll()"
                         class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:border-medical-600 outline-none transition">
                 </div>
             </div>
 
             <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1.5">Анамнестические и физикальные маркеры инъекционной наркомании:</label>
+                <label data-kz="Инъекциялық нашақорлықтың анамнездік және физикалық маркерлері:" class="block text-xs font-semibold text-slate-600 mb-1.5">Анамнестические и физикальные маркеры инъекционной наркомании:</label>
                 <div class="flex flex-wrap gap-2" id="group-markers"></div>
             </div>
         </section>
@@ -84,13 +84,13 @@
         <!-- БЛОК 2: Витальные показатели и ОПИОИДНАЯ ТРИАДА -->
         <section class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 space-y-4">
             <div class="flex items-center justify-between gap-2">
-                <h2 class="text-base sm:text-lg font-bold text-medical-600">2. Витальные показатели и опиоидная триада</h2>
+                <h2 data-kz="2. Витальді көрсеткіштер және опиоидты триада" class="text-base sm:text-lg font-bold text-medical-600">2. Витальные показатели и опиоидная триада</h2>
                 <span id="triad-badge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-red-100 text-red-800">Опиоидная триада +</span>
             </div>
 
             <div class="grid grid-cols-2 sm:grid-cols-6 gap-3">
                 <div>
-                    <label class="block text-xs font-semibold text-slate-600 mb-1">ЧДД (в мин):</label>
+                    <label data-kz="ТАЖ (мин ішінде):" class="block text-xs font-semibold text-slate-600 mb-1">ЧДД (в мин):</label>
                     <input type="number" id="rr" inputmode="numeric" placeholder="7" oninput="updateAll()"
                         class="w-full rounded-xl border-2 border-red-400 bg-red-50/40 px-3 py-2.5 text-base font-extrabold text-red-900 focus:bg-white outline-none transition">
                 </div>
@@ -100,72 +100,72 @@
                         class="w-full rounded-xl border-2 border-red-400 bg-red-50/40 px-3 py-2.5 text-base font-extrabold text-red-900 focus:bg-white outline-none transition">
                 </div>
                 <div>
-                    <label class="block text-xs font-semibold text-slate-600 mb-1">ШКГ (баллы):</label>
+                    <label data-kz="ГКШ (балл):" class="block text-xs font-semibold text-slate-600 mb-1">ШКГ (баллы):</label>
                     <input type="number" id="gcs" min="3" max="15" inputmode="numeric" placeholder="6" oninput="updateAll()"
                         class="w-full rounded-xl border-2 border-medical-600/50 bg-medical-50/40 px-3 py-2.5 text-base font-extrabold text-medical-800 focus:bg-white outline-none transition">
                 </div>
                 <div>
-                    <label class="block text-xs font-semibold text-slate-600 mb-1">ЧСС (уд/мин):</label>
+                    <label data-kz="ЖСЖ (соққы/мин):" class="block text-xs font-semibold text-slate-600 mb-1">ЧСС (уд/мин):</label>
                     <input type="number" id="hr" inputmode="numeric" placeholder="56" oninput="updateAll()"
                         class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-semibold focus:border-medical-600 outline-none transition">
                 </div>
                 <div>
-                    <label class="block text-xs font-semibold text-slate-600 mb-1">АД (мм рт.ст.):</label>
+                    <label data-kz="ҚҚ (сын.бағ.мм):" class="block text-xs font-semibold text-slate-600 mb-1">АД (мм рт.ст.):</label>
                     <input type="text" id="bp" placeholder="90/55" oninput="updateAll()"
                         class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-semibold focus:border-medical-600 outline-none transition">
                 </div>
                 <div>
-                    <label class="block text-xs font-semibold text-slate-600 mb-1">Глюкоза:</label>
+                    <label data-kz="Глюкоза:" class="block text-xs font-semibold text-slate-600 mb-1">Глюкоза:</label>
                     <input type="number" id="glucose" step="0.1" inputmode="decimal" placeholder="5.1" oninput="updateAll()"
                         class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-semibold focus:border-medical-600 outline-none transition">
                 </div>
             </div>
 
             <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1.5">Компоненты опиоидного токсидрома:</label>
+                <label data-kz="Опиоидты токсидром компоненттері:" class="block text-xs font-semibold text-slate-600 mb-1.5">Компоненты опиоидного токсидрома:</label>
                 <div class="flex flex-wrap gap-2" id="group-triad"></div>
             </div>
         </section>
 
         <!-- БЛОК 3: Дыхательная система и осложнения -->
         <section class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 space-y-4">
-            <h2 class="text-base sm:text-lg font-bold text-medical-600">3. Дыхание, аускультация и сопутствующие осложнения</h2>
+            <h2 data-kz="3. Тыныс алу, аускультация және қосарлас асқынулар" class="text-base sm:text-lg font-bold text-medical-600">3. Дыхание, аускультация и сопутствующие осложнения</h2>
             <div class="flex flex-wrap gap-2" id="group-complications"></div>
         </section>
 
         <!-- БЛОК 4: Антидотная терапия Налоксоном и динамика -->
         <section class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 space-y-4">
-            <h2 class="text-base sm:text-lg font-bold text-medical-600">4. ИВЛ / оксигенотерапия, Налоксон и оценка ответа</h2>
+            <h2 data-kz="4. ӨЖЖ / оксигенотерапия, Налоксон және жауапты бағалау" class="text-base sm:text-lg font-bold text-medical-600">4. ИВЛ / оксигенотерапия, Налоксон и оценка ответа</h2>
 
-            <div class="bg-sky-50 border border-sky-200 rounded-xl p-3 text-xs text-sky-950 leading-relaxed">
+            <div id="naloxone-hint" class="bg-sky-50 border border-sky-200 rounded-xl p-3 text-xs text-sky-950 leading-relaxed">
                 <strong>💉 Схема титрования Налоксона:</strong> стартовая доза <b>0,4 мг (1 мл 0,04% р-ра)</b> в/в дробно (или в/м / интраназально при отсутствии вены). При отсутствии эффекта через 2–3 мин — повторно по 0,4–0,8 мг до восстановления адекватного спонтанного дыхания (ЧДД ≥ 12/мин, SpO₂ ≥ 94%), избегая резкого синдрома отмены!
             </div>
 
             <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1.5">Нажмите на манипуляции / препараты для добавления в карту:</label>
+                <label data-kz="Картаға қосу үшін манипуляцияларды / препараттарды басыңыз:" class="block text-xs font-semibold text-slate-600 mb-1.5">Нажмите на манипуляции / препараты для добавления в карту:</label>
                 <div class="flex flex-wrap gap-1.5 mb-2.5" id="group-therapy-chips"></div>
-                <textarea id="therapyInput" rows="3" placeholder="Санация ВДП, вспомогательная ИВЛ мешком Амбу с 100% O₂; Sol. Naloxoni 0,04% — 1,0 ml (0,4 мг) в/в..." oninput="updateAll()"
+                <textarea id="therapyInput" rows="3" placeholder="Санация ВДП, вспомогательная ИВЛ мешком Амбу с 100% O₂; Sol. Naloxoni 0,04% — 1,0 ml (0,4 мг) в/в..." data-kz-placeholder="ЖТАЖ санациясы, 100% O₂ Амбу қабымен көмекші ӨЖЖ; Sol. Naloxoni 0,04% — 1,0 ml (0,4 мг) к/і..." oninput="updateAll()"
                     class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:border-medical-600 outline-none transition resize-y"></textarea>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
-                    <label class="block text-xs font-semibold text-slate-600 mb-1">ЧДД после Налоксона (в мин):</label>
+                    <label data-kz="Налоксоннан кейінгі ТАЖ (мин ішінде):" class="block text-xs font-semibold text-slate-600 mb-1">ЧДД после Налоксона (в мин):</label>
                     <input type="number" id="rrAfter" inputmode="numeric" placeholder="16" oninput="updateAll()"
                         class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-bold text-emerald-800 bg-emerald-50/40 focus:bg-white outline-none transition">
                 </div>
                 <div>
-                    <label class="block text-xs font-semibold text-slate-600 mb-1">SpO₂ / ШКГ после помощи:</label>
-                    <input type="text" id="afterStatus" placeholder="SpO₂ 97%, ШКГ 14 баллов" oninput="updateAll()"
+                    <label data-kz="Көмектен кейінгі SpO₂ / ГКШ:" class="block text-xs font-semibold text-slate-600 mb-1">SpO₂ / ШКГ после помощи:</label>
+                    <input type="text" id="afterStatus" placeholder="SpO₂ 97%, ШКГ 14 баллов" data-kz-placeholder="SpO₂ 97%, ГКШ 14 балл" oninput="updateAll()"
                         class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold focus:border-medical-600 outline-none transition">
                 </div>
                 <div>
-                    <label class="block text-xs font-semibold text-slate-600 mb-1">Исход / маршрутизация:</label>
+                    <label data-kz="Нәтиже / бағыттау:" class="block text-xs font-semibold text-slate-600 mb-1">Исход / маршрутизация:</label>
                     <select id="outcomeSelect" onchange="updateAll()"
                         class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm bg-white focus:border-medical-600 outline-none transition">
-                        <option value="tox_hosp">Госпитализация в токсикологическое / приёмное отделение (риск ренаркотизации!)</option>
-                        <option value="icu">Экстренная госпитализация в ОРИТ (рефрактерная ДН / отёк лёгких)</option>
-                        <option value="refusal">Отказ от госпитализации после пробуждения (оформлен письменно, разъяснён риск повторной остановки дыхания)</option>
+                        <option value="tox_hosp" data-kz="Токсикологиялық / қабылдау бөлімшесіне госпитализация (ренаркотизация қаупі!)">Госпитализация в токсикологическое / приёмное отделение (риск ренаркотизации!)</option>
+                        <option value="icu" data-kz="АРҚТБ-ға шұғыл госпитализация (рефрактерлі ТЖ / өкпе ісінуі)">Экстренная госпитализация в ОРИТ (рефрактерная ДН / отёк лёгких)</option>
+                        <option value="refusal" data-kz="Оянғаннан кейін госпитализациядан бас тарту (жазбаша рәсімделді, тыныстың қайта тоқтау қаупі түсіндірілді)">Отказ от госпитализации после пробуждения (оформлен письменно, разъяснён риск повторной остановки дыхания)</option>
                     </select>
                 </div>
             </div>
@@ -176,11 +176,11 @@
             <div class="flex items-start gap-3">
                 <div class="w-10 h-10 rounded-xl bg-red-600 text-white flex items-center justify-center font-extrabold text-lg shrink-0">!</div>
                 <div class="space-y-1.5 min-w-0 flex-1">
-                    <span class="inline-block text-xs font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-red-600 text-white">
+                    <span data-kz="ҚЫЗЫЛ — ТЫНЫС ТОҚТАУ / РЕНАРКОТИЗАЦИЯ ҚАУПІ" class="inline-block text-xs font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-red-600 text-white">
                         КРАСНЫЙ — УГРОЗА ОСТАНОВКИ ДЫХАНИЯ / РЕНАРКОТИЗАЦИИ
                     </span>
-                    <h3 class="text-base font-bold text-slate-900">Приоритет — оксигенация и вентиляция (B), затем антидот Налоксон!</h3>
-                    <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                    <h3 data-kz="Басымдық — оксигенация және вентиляция (B), содан кейін антидот Налоксон!" class="text-base font-bold text-slate-900">Приоритет — оксигенация и вентиляция (B), затем антидот Налоксон!</h3>
+                    <p data-kz="Маңызды: налоксонның жартылай шығарылу кезеңі (30–60 мин) көптеген опиоидтардың (әсіресе метадон мен фентанилдің) әсерінен қысқа. Тыныс тежелуін басқаннан кейін тыныстың қайта тежелуі (ренаркотизация) және кардиогенді емес өкпе ісінуі қаупі жоғары болғандықтан, науқас кемінде 4–6 сағат бақылау үшін міндетті түрде госпитализациялануы тиіс!" class="text-xs sm:text-sm text-slate-700 leading-relaxed">
                         Важно: период полувыведения налоксона (30–60 мин) короче действия большинства опиоидов (особенно метадона и фентанила). После купирования угнетения дыхания пациент подлежит обязательной госпитализации для наблюдения не менее 4–6 часов из-за высокого риска повторной депрессии дыхания (ренаркотизации) и некардиогенного отёка лёгких!
                     </p>
                 </div>
@@ -190,8 +190,8 @@
         <!-- БЛОК 6: МОНОЛИТНЫЙ STATUS LOCALIS -->
         <section class="bg-medical-50 rounded-2xl p-5 border border-medical-600/25 shadow-sm">
             <div class="flex items-center justify-between gap-2 mb-2.5">
-                <h3 class="text-sm font-bold text-medical-700">Готовый текст для карты вызова (Status localis):</h3>
-                <button type="button" onclick="copyText('report-preview')" class="shrink-0 text-xs font-semibold text-medical-700 bg-white hover:bg-medical-100 px-3 py-1.5 rounded-lg border border-medical-600/30 transition">
+                <h3 data-kz="Шақыру картасына дайын мәтін (Status localis):" class="text-sm font-bold text-medical-700">Готовый текст для карты вызова (Status localis):</h3>
+                <button type="button" data-kz="Көшіру" onclick="copyText('report-preview')" class="shrink-0 text-xs font-semibold text-medical-700 bg-white hover:bg-medical-100 px-3 py-1.5 rounded-lg border border-medical-600/30 transition">
                     Копировать
                 </button>
             </div>
@@ -203,7 +203,7 @@
 
     <div class="fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur-md border-t border-slate-200 p-3.5 z-20 shadow-lg">
         <div class="max-w-3xl mx-auto">
-            <button type="button" onclick="copyText('report-preview')" class="w-full bg-medical-600 hover:bg-medical-700 active:scale-[0.99] text-white font-semibold py-3.5 px-6 rounded-xl shadow-md flex items-center justify-center gap-2 transition text-base">
+            <button type="button" data-kz="Status localis-ті картаға көшіру" onclick="copyText('report-preview')" class="w-full bg-medical-600 hover:bg-medical-700 active:scale-[0.99] text-white font-semibold py-3.5 px-6 rounded-xl shadow-md flex items-center justify-center gap-2 transition text-base">
                 Скопировать Status localis в карту
             </button>
         </div>
@@ -215,35 +215,38 @@
 
     <script>
         let lang = 'ru';
-        try { if (localStorage.getItem('opioid_overdose_lang') === 'kz' || localStorage.getItem('smp_portal_lang') === 'kz') lang = 'kz'; } catch (e) {}
+        try {
+            const p = localStorage.getItem('smp_portal_lang'), l = localStorage.getItem('opioid_overdose_lang');
+            if (p === 'kz' || (!p && l === 'kz')) lang = 'kz';
+        } catch (e) {}
         const K = (ru, kz) => lang === 'kz' ? kz : ru;
 
         const OPTIONS = {
             markers: [
-                { id: 'needle_tracks', ru: 'Следы инъекций («дорожки») по ходу периферических вен', kz: 'Шеткері көктамырлар бойында инъекция іздері', textRu: 'по ходу подкожных вен локтевых сгибов и предплечий определяются множественные следы разнодавних инъекций, в том числе свежая точка вкола' },
-                { id: 'chronic_addict', ru: 'Употребление опиоидов в анамнезе', kz: 'Анамнезінде опиоидтерді тұтыну', textRu: 'в анамнезе употребление наркотических анальгетиков / опиоидов' },
-                { id: 'mixed_alc', ru: 'Сочетанный приём с алкоголем / седативными', kz: 'Алкогольмен / тыныштандыратын дәрілермен бірге қабылдау', textRu: 'возможен сочетанный приём с этанолом или бензодиазепинами' }
+                { id: 'needle_tracks', ru: 'Следы инъекций («дорожки») по ходу периферических вен', kz: 'Шеткері көктамырлар бойында инъекция іздері', textRu: 'по ходу подкожных вен локтевых сгибов и предплечий определяются множественные следы разнодавних инъекций, в том числе свежая точка вкола', textKz: 'шынтақ бүгілістері мен білектің теріасты көктамырлары бойында әртүрлі мерзімдегі көптеген инъекция іздері, соның ішінде жаңа егу нүктесі анықталады' },
+                { id: 'chronic_addict', ru: 'Употребление опиоидов в анамнезе', kz: 'Анамнезінде опиоидтерді тұтыну', textRu: 'в анамнезе употребление наркотических анальгетиков / опиоидов', textKz: 'анамнезінде есірткі анальгетиктерін / опиоидтарды тұтыну' },
+                { id: 'mixed_alc', ru: 'Сочетанный приём с алкоголем / седативными', kz: 'Алкогольмен / тыныштандыратын дәрілермен бірге қабылдау', textRu: 'возможен сочетанный приём с этанолом или бензодиазепинами', textKz: 'этанолмен немесе бензодиазепиндермен бірге қабылдау мүмкін' }
             ],
             triad: [
-                { id: 'coma', ru: 'Угнетение сознания (сопор / кома)', kz: 'Есінің тежелуі (сопор / кома)', textRu: 'угнетение сознания до уровня глубокого сопора / комы, реакция на болевые раздражители резко снижена' },
-                { id: 'miosis', ru: 'Выраженный двусторонний миоз («точечные» зрачки)', kz: 'Айқын екі жақты миоз («нүктелі» қарашықтар)', textRu: 'выраженный симметричный миоз («точечные» зрачки), реакция на свет отсутствует' },
-                { id: 'bradypnea', ru: 'Брадипноэ (ЧДД < 12 в мин) / поверхностное редкое дыхание', kz: 'Брадипноэ (ТАЖ < 12/мин) / сирек беткей тыныс', textRu: 'угнетение дыхательного центра: дыхание редкое, поверхностное, аритмичное (брадипноэ)' },
-                { id: 'cyanosis', ru: 'Диффузный цианоз / бледно-серый оттенок кожи', kz: 'Диффузды цианоз / терінің бозғылт-сұр реңкі', textRu: 'кожные покровы бледно-серые, холодные, выраженный цианоз губ, ушных раковин и ногтевых лож' },
-                { id: 'brady_hypo', ru: 'Брадикардия и артериальная гипотензия', kz: 'Брадикардия және артериялық гипотензия', textRu: 'тенденция к брадикардии и артериальной гипотензии, тоны сердца глухие' }
+                { id: 'coma', ru: 'Угнетение сознания (сопор / кома)', kz: 'Есінің тежелуі (сопор / кома)', textRu: 'угнетение сознания до уровня глубокого сопора / комы, реакция на болевые раздражители резко снижена', textKz: 'терең сопор / кома деңгейіне дейін сананың тежелуі, ауырсыну тітіркендіргіштеріне реакциясы күрт төмендеген' },
+                { id: 'miosis', ru: 'Выраженный двусторонний миоз («точечные» зрачки)', kz: 'Айқын екі жақты миоз («нүктелі» қарашықтар)', textRu: 'выраженный симметричный миоз («точечные» зрачки), реакция на свет отсутствует', textKz: 'айқын симметриялы миоз («нүктелі» қарашықтар), жарыққа реакциясы жоқ' },
+                { id: 'bradypnea', ru: 'Брадипноэ (ЧДД < 12 в мин) / поверхностное редкое дыхание', kz: 'Брадипноэ (ТАЖ < 12/мин) / сирек беткей тыныс', textRu: 'угнетение дыхательного центра: дыхание редкое, поверхностное, аритмичное (брадипноэ)', textKz: 'тыныс орталығының тежелуі: тынысы сирек, беткей, ырғақсыз (брадипноэ)' },
+                { id: 'cyanosis', ru: 'Диффузный цианоз / бледно-серый оттенок кожи', kz: 'Диффузды цианоз / терінің бозғылт-сұр реңкі', textRu: 'кожные покровы бледно-серые, холодные, выраженный цианоз губ, ушных раковин и ногтевых лож', textKz: 'тері жабындары бозғылт-сұр, суық, еріннің, құлақ қалқандарының және тырнақ түбінің айқын цианозы' },
+                { id: 'brady_hypo', ru: 'Брадикардия и артериальная гипотензия', kz: 'Брадикардия және артериялық гипотензия', textRu: 'тенденция к брадикардии и артериальной гипотензии, тоны сердца глухие', textKz: 'брадикардияға және артериялық гипотензияға бейімділік, жүрек тондары тұйықталған' }
             ],
             complications: [
-                { id: 'lungs_clear', ru: 'После восстановления вентиляции хрипов в лёгких нет', kz: 'Вентиляция қалпына келген соң өкпеде сырылдар жоқ', textRu: 'Аускультативно дыхание ослабленное везикулярное, хрипов нет.' },
-                { id: 'pulm_edema', ru: 'Влажные разнокалиберные хрипы (опиоидный отёк лёгких)', kz: 'Әр түрлі калибрлі ылғалды сырылдар (опиоидты өкпе ісінуі)', textRu: 'Аускультативно в нижних и средних отделах выслушиваются влажные мелко- и среднепузырчатые хрипы (признаки некардиогенного отёка лёгких).' },
-                { id: 'pos_compression', ru: 'Признаки синдрома позиционного сдавления конечности', kz: 'Аяқ-қолдың позициялық қысылу синдромы белгілері', textRu: 'Отмечается плотный отёк и гиперемия мягких тканей конечности вследствие длительного вынужденного положения (синдром позиционного сдавления).' }
+                { id: 'lungs_clear', ru: 'После восстановления вентиляции хрипов в лёгких нет', kz: 'Вентиляция қалпына келген соң өкпеде сырылдар жоқ', textRu: 'Аускультативно дыхание ослабленное везикулярное, хрипов нет.', textKz: 'Аускультацияда тынысы әлсіреген везикулярлы, сырылдар жоқ.' },
+                { id: 'pulm_edema', ru: 'Влажные разнокалиберные хрипы (опиоидный отёк лёгких)', kz: 'Әр түрлі калибрлі ылғалды сырылдар (опиоидты өкпе ісінуі)', textRu: 'Аускультативно в нижних и средних отделах выслушиваются влажные мелко- и среднепузырчатые хрипы (признаки некардиогенного отёка лёгких).', textKz: 'Аускультацияда төменгі және ортаңғы бөліктерде ұсақ және орта көпіршікті ылғалды сырылдар естіледі (кардиогенді емес өкпе ісінуінің белгілері).' },
+                { id: 'pos_compression', ru: 'Признаки синдрома позиционного сдавления конечности', kz: 'Аяқ-қолдың позициялық қысылу синдромы белгілері', textRu: 'Отмечается плотный отёк и гиперемия мягких тканей конечности вследствие длительного вынужденного положения (синдром позиционного сдавления).', textKz: 'Ұзақ мәжбүрлі қалыптың салдарынан аяқ-қол жұмсақ тіндерінің тығыз ісінуі және гиперемиясы байқалады (позициялық қысылу синдромы).' }
             ],
             therapyChips: [
-                'Восстановление проходимости ВДП (тройной приём Сафара, орофарингеальный воздуховод), санация ротоглотки',
-                'Вспомогательная ИВЛ мешком Амбу с подачей 100% O₂ 10–12 л/мин до повышения SpO₂ ≥ 94%',
-                'Катетеризация периферической вены (катетер 18G)',
-                'Sol. Naloxoni 0,04% — 1,0 ml (0,4 мг) в/в струйно (титрование до восстановления адекватного дыхания)',
-                'Sol. Naloxoni 0,04% — 2,0 ml (0,8 мг) повторно в/в / в/м',
-                'Sol. Natrii chloridi 0,9% — 500,0 ml в/в капельно',
-                'ЭКГ в 12 отведениях и глюкометрия выполнены'
+                { ru: 'Восстановление проходимости ВДП (тройной приём Сафара, орофарингеальный воздуховод), санация ротоглотки', kz: 'ЖТАЖ өткізгіштігін қалпына келтіру (Сафар үштік тәсілі, орофарингеальды ауа өткізгіш), ауыз-жұтқыншақты санациялау' },
+                { ru: 'Вспомогательная ИВЛ мешком Амбу с подачей 100% O₂ 10–12 л/мин до повышения SpO₂ ≥ 94%', kz: 'SpO₂ ≥ 94% дейін көтерілгенше 100% O₂ 10–12 л/мин берумен Амбу қабы арқылы көмекші ӨЖЖ' },
+                { ru: 'Катетеризация периферической вены (катетер 18G)', kz: 'Шеткері көктамырды катетерлеу (18G катетер)' },
+                { ru: 'Sol. Naloxoni 0,04% — 1,0 ml (0,4 мг) в/в струйно (титрование до восстановления адекватного дыхания)', kz: 'Sol. Naloxoni 0,04% — 1,0 ml (0,4 мг) к/і сорғалатып (адекватты тыныс қалпына келгенше титрлеу)' },
+                { ru: 'Sol. Naloxoni 0,04% — 2,0 ml (0,8 мг) повторно в/в / в/м', kz: 'Sol. Naloxoni 0,04% — 2,0 ml (0,8 мг) қайталап к/і / б/е' },
+                { ru: 'Sol. Natrii chloridi 0,9% — 500,0 ml в/в капельно', kz: 'Sol. Natrii chloridi 0,9% — 500,0 ml к/і тамшылатып' },
+                { ru: 'ЭКГ в 12 отведениях и глюкометрия выполнены', kz: '12 тіркемеде ЭКГ және глюкометрия орындалды' }
             ]
         };
 
@@ -253,13 +256,30 @@
             complications: new Set(['lungs_clear'])
         };
 
+        function applyStaticLang() {
+            document.documentElement.lang = lang === 'kz' ? 'kk' : 'ru';
+            document.title = K('Острое отравление опиоидами (опиатами) — Карта вызова СМП', 'Опиоидтармен (опиаттармен) жедел улану — ЖМЖ шақыру картасы');
+            document.querySelectorAll('[data-kz]').forEach(el => {
+                if (el.dataset.ru === undefined) el.dataset.ru = el.textContent;
+                el.textContent = K(el.dataset.ru, el.dataset.kz);
+            });
+            document.querySelectorAll('[data-kz-placeholder]').forEach(el => {
+                if (el.dataset.ruPlaceholder === undefined) el.dataset.ruPlaceholder = el.placeholder;
+                el.placeholder = K(el.dataset.ruPlaceholder, el.dataset.kzPlaceholder);
+            });
+            document.getElementById('naloxone-hint').innerHTML = K(
+                '<strong>💉 Схема титрования Налоксона:</strong> стартовая доза <b>0,4 мг (1 мл 0,04% р-ра)</b> в/в дробно (или в/м / интраназально при отсутствии вены). При отсутствии эффекта через 2–3 мин — повторно по 0,4–0,8 мг до восстановления адекватного спонтанного дыхания (ЧДД ≥ 12/мин, SpO₂ ≥ 94%), избегая резкого синдрома отмены!',
+                '<strong>💉 Налоксонды титрлеу сызбасы:</strong> бастапқы доза <b>0,4 мг (1 мл 0,04% ер-ді)</b> к/і бөлшектеп (немесе көктамыр болмаса б/е / интраназальды). 2–3 мин кейін әсер болмаса — тоқтату синдромын тудырмай, адекватты өздігінен тыныс алу қалпына келгенше (ТАЖ ≥ 12/мин, SpO₂ ≥ 94%) қайталап 0,4–0,8 мг-нан!'
+            );
+        }
+
         function setLang(l) {
-            lang = l;
-            try { localStorage.setItem('opioid_overdose_lang', l); localStorage.setItem('smp_portal_lang', l); } catch (e) {}
+            lang = l === 'kz' ? 'kz' : 'ru';
+            try { localStorage.setItem('opioid_overdose_lang', lang); localStorage.setItem('smp_portal_lang', lang); } catch (e) {}
             const cls = active => 'px-2.5 py-1.5 text-xs font-bold transition ' + (active ? 'bg-white text-medical-700' : 'text-white/85 hover:bg-white/10');
             document.getElementById('btn-lang-ru').className = cls(lang === 'ru');
             document.getElementById('btn-lang-kz').className = cls(lang === 'kz');
-            renderGroups(); renderCert(); updateAll();
+            applyStaticLang(); renderGroups(); renderCert(); updateAll();
         }
 
         function renderGroups() {
@@ -269,7 +289,8 @@
 
             const thBox = document.getElementById('group-therapy-chips');
             thBox.innerHTML = '';
-            OPTIONS.therapyChips.forEach(drug => {
+            OPTIONS.therapyChips.forEach(item => {
+                const drug = K(item.ru, item.kz);
                 const btn = document.createElement('button');
                 btn.type = 'button';
                 btn.className = 'px-2.5 py-1 rounded-lg text-xs font-medium bg-medical-50/80 hover:bg-medical-100 text-medical-800 border border-medical-600/20 transition active:scale-95 text-left';
@@ -319,50 +340,55 @@
             const gluc = document.getElementById('glucose').value.trim();
 
             const hasTriad = selected.triad.has('coma') && selected.triad.has('miosis') && selected.triad.has('bradypnea');
-            document.getElementById('triad-badge').textContent = hasTriad ? 'Классическая опиоидная триада' : 'Опиоидный токсидром';
+            document.getElementById('triad-badge').textContent = hasTriad
+                ? K('Классическая опиоидная триада', 'Классикалық опиоидты триада')
+                : K('Опиоидный токсидром', 'Опиоидты токсидром');
 
             const parts = [];
-            let intro = 'При прибытии бригады СМП состояние пациента тяжёлое, обусловлено острым отравлением опиоидами';
+            let intro = K(
+                'При прибытии бригады СМП состояние пациента тяжёлое, обусловлено острым отравлением опиоидами',
+                'ЖМЖ бригадасы келген кезде науқастың жағдайы ауыр, опиоидтармен жедел уланумен байланысты'
+            );
             if (sub) intro += ` (${sub})`;
             intro += '.';
             parts.push(intro);
 
-            if (circ) parts.push(`Обстоятельства: ${circ}.`);
+            if (circ) parts.push(`${K('Обстоятельства', 'Мән-жайлар')}: ${circ}.`);
 
-            const markList = OPTIONS.markers.filter(m => selected.markers.has(m.id)).map(m => m.textRu);
+            const markList = OPTIONS.markers.filter(m => selected.markers.has(m.id)).map(m => K(m.textRu, m.textKz));
             if (markList.length) parts.push(`${markList.join('; ')}.`);
 
-            const triadList = OPTIONS.triad.filter(t => selected.triad.has(t.id)).map(t => t.textRu);
-            if (triadList.length) parts.push(`При осмотре выявляется опиоидный токсидром: ${triadList.join('; ')}.`);
+            const triadList = OPTIONS.triad.filter(t => selected.triad.has(t.id)).map(t => K(t.textRu, t.textKz));
+            if (triadList.length) parts.push(`${K('При осмотре выявляется опиоидный токсидром', 'Қарау кезінде опиоидты токсидром анықталады')}: ${triadList.join('; ')}.`);
 
             const vitals = [];
-            if (gcs) vitals.push(`ШКГ ${gcs} баллов`);
-            if (rr) vitals.push(`ЧДД ${rr} в мин`);
+            if (gcs) vitals.push(K(`ШКГ ${gcs} баллов`, `ГКШ ${gcs} балл`));
+            if (rr) vitals.push(K(`ЧДД ${rr} в мин`, `ТАЖ ${rr} мин`));
             if (spo2) vitals.push(`SpO₂ ${spo2}%`);
-            if (hr) vitals.push(`ЧСС ${hr} уд/мин`);
-            if (bp) vitals.push(`АД ${bp} мм рт.ст.`);
-            if (gluc) vitals.push(`глюкоза ${gluc} ммоль/л`);
-            if (vitals.length) parts.push(`Объективно: ${vitals.join(', ')}.`);
+            if (hr) vitals.push(K(`ЧСС ${hr} уд/мин`, `ЖСЖ ${hr} соққы/мин`));
+            if (bp) vitals.push(K(`АД ${bp} мм рт.ст.`, `ҚҚ ${bp} сын.бағ.мм`));
+            if (gluc) vitals.push(K(`глюкоза ${gluc} ммоль/л`, `глюкоза ${gluc} ммоль/л`));
+            if (vitals.length) parts.push(`${K('Объективно', 'Объективті')}: ${vitals.join(', ')}.`);
 
-            const compList = OPTIONS.complications.filter(c => selected.complications.has(c.id)).map(c => c.textRu);
+            const compList = OPTIONS.complications.filter(c => selected.complications.has(c.id)).map(c => K(c.textRu, c.textKz));
             if (compList.length) parts.push(compList.join(' '));
 
             const therapy = document.getElementById('therapyInput').value.trim();
-            if (therapy) parts.push(`Оказана экстренная помощь: ${therapy}.`);
+            if (therapy) parts.push(`${K('Оказана экстренная помощь', 'Шұғыл көмек көрсетілді')}: ${therapy}.`);
 
             const rrAfter = document.getElementById('rrAfter').value.trim();
             const afterSt = document.getElementById('afterStatus').value.trim();
             if (rrAfter || afterSt) {
                 const d = [];
-                if (rrAfter) d.push(`ЧДД восстановилась до ${rrAfter} в мин`);
+                if (rrAfter) d.push(K(`ЧДД восстановилась до ${rrAfter} в мин`, `ТАЖ ${rrAfter}/мин дейін қалпына келді`));
                 if (afterSt) d.push(afterSt);
-                parts.push(`В динамике на фоне введения антидота (Налоксона) и оксигенотерапии: ${d.join(', ')}.`);
+                parts.push(`${K('В динамике на фоне введения антидота (Налоксона) и оксигенотерапии', 'Антидот (Налоксон) енгізу және оксигенотерапия аясындағы динамикада')}: ${d.join(', ')}.`);
             }
 
             const outMap = {
-                tox_hosp: 'Учитывая высокий риск повторного угнетения дыхания (ренаркотизации) после прекращения действия налоксона, пациент транспортирован в токсикологическое (приёмное) отделение стационара.',
-                icu: 'Учитывая тяжесть дыхательной недостаточности и риск осложнений, пациент экстренно госпитализирован в ОРИТ стационара.',
-                refusal: 'После восстановления сознания и адекватного самостоятельного дыхания пациент категорически отказался от госпитализации в стационар; оформлен письменный отказ, подробно разъяснён риск повторной остановки дыхания и летального исхода, рекомендовано постоянное наблюдение окружающих.'
+                tox_hosp: K('Учитывая высокий риск повторного угнетения дыхания (ренаркотизации) после прекращения действия налоксона, пациент транспортирован в токсикологическое (приёмное) отделение стационара.', 'Налоксон әсері тоқтағаннан кейін тыныстың қайта тежелуі (ренаркотизация) қаупі жоғары болғандықтан, науқас стационардың токсикологиялық (қабылдау) бөлімшесіне тасымалданды.'),
+                icu: K('Учитывая тяжесть дыхательной недостаточности и риск осложнений, пациент экстренно госпитализирован в ОРИТ стационара.', 'Тыныс жеткіліксіздігінің ауырлығы мен асқынулар қаупін ескере отырып, науқас стационардың АРҚТБ-ға шұғыл госпитализацияланды.'),
+                refusal: K('После восстановления сознания и адекватного самостоятельного дыхания пациент категорически отказался от госпитализации в стационар; оформлен письменный отказ, подробно разъяснён риск повторной остановки дыхания и летального исхода, рекомендовано постоянное наблюдение окружающих.', 'Санасы мен адекватты өздігінен тыныс алуы қалпына келгеннен кейін науқас стационарға госпитализациядан үзілді-кесілді бас тартты; жазбаша бас тарту рәсімделді, тыныстың қайта тоқтауы және өлім-жітім қаупі егжей-тегжейлі түсіндірілді, жанындағылардың тұрақты бақылауы ұсынылды.')
             };
             parts.push(outMap[document.getElementById('outcomeSelect').value]);
 
@@ -373,7 +399,7 @@
         function renderCert() {
             const c = '#006684', c2 = '#005068', bg = '#f0f7fa';
             const uid = 'cs' + Math.random().toString(36).slice(2, 7);
-            document.getElementById('cert-badge').innerHTML = `<svg width="78" height="78" viewBox="0 0 120 120" style="flex-shrink:0"><defs><path id="${uid}t" d="M19.9,80.43 A45,45 0 1,1 100.1,80.43" /><path id="${uid}b" d="M19.32,86.41 A48.5,48.5 0 0,0 100.68,86.41" /></defs><circle cx="60" cy="60" r="58" fill="${bg}" stroke="${c}" stroke-width="2.5"/><circle cx="60" cy="60" r="37" fill="none" stroke="${c}" stroke-width="1.2"/><text font-family="Inter, Arial" font-size="7.6" font-weight="700" fill="${c2}"><textPath href="#${uid}t" startOffset="50%" text-anchor="middle">УЧЕБНО-СИМУЛЯЦИОННЫЙ ЦЕНТР</textPath></text><text font-family="Inter, Arial" font-size="8.6" font-weight="800" fill="${c2}"><textPath href="#${uid}b" startOffset="50%" text-anchor="middle">${CERT_ORG}</textPath></text><path d="M53 40 h14 v13 h13 v14 h-13 v13 h-14 v-13 h-13 v-14 h13 z" fill="${c}"/><path d="M51 60 l6 6 l12 -13" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><text x="60" y="91" text-anchor="middle" font-family="Inter, Arial" font-size="8" font-weight="800" fill="${c2}">СМП</text></svg><div class="min-w-0"><div class="text-[11px] font-semibold text-medical-600">Сертифицировано</div><div class="text-sm sm:text-base font-bold text-slate-800">Учебно-симуляционный центр<br>${CERT_ORG}</div><div class="text-xs text-slate-500 mt-0.5">Токсикология: Острое отравление опиоидами</div></div>`;
+            document.getElementById('cert-badge').innerHTML = `<svg width="78" height="78" viewBox="0 0 120 120" style="flex-shrink:0"><defs><path id="${uid}t" d="M19.9,80.43 A45,45 0 1,1 100.1,80.43" /><path id="${uid}b" d="M19.32,86.41 A48.5,48.5 0 0,0 100.68,86.41" /></defs><circle cx="60" cy="60" r="58" fill="${bg}" stroke="${c}" stroke-width="2.5"/><circle cx="60" cy="60" r="37" fill="none" stroke="${c}" stroke-width="1.2"/><text font-family="Inter, Arial" font-size="${lang === 'kz' ? 8 : 7.6}" font-weight="700" fill="${c2}"><textPath href="#${uid}t" startOffset="50%" text-anchor="middle">${K('УЧЕБНО-СИМУЛЯЦИОННЫЙ ЦЕНТР', 'ОҚУ-СИМУЛЯЦИЯЛЫҚ ОРТАЛЫҒЫ')}</textPath></text><text font-family="Inter, Arial" font-size="8.6" font-weight="800" fill="${c2}"><textPath href="#${uid}b" startOffset="50%" text-anchor="middle">${CERT_ORG}</textPath></text><path d="M53 40 h14 v13 h13 v14 h-13 v13 h-14 v-13 h-13 v-14 h13 z" fill="${c}"/><path d="M51 60 l6 6 l12 -13" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><text x="60" y="91" text-anchor="middle" font-family="Inter, Arial" font-size="8" font-weight="800" fill="${c2}">${K('СМП', 'ЖМЖ')}</text></svg><div class="min-w-0"><div class="text-[11px] font-semibold text-medical-600">${K('Сертифицировано', 'Сертификатталған')}</div><div class="text-sm sm:text-base font-bold text-slate-800">${K('Учебно-симуляционный центр', 'Оқу-симуляциялық орталығы')}<br>${CERT_ORG}</div><div class="text-xs text-slate-500 mt-0.5">${K('Токсикология: Острое отравление опиоидами', 'Токсикология: Опиоидтармен жедел улану')}</div></div>`;
         }
 
         function copyText(id) {
@@ -381,7 +407,7 @@
             ta.value = document.getElementById(id).textContent;
             ta.style.position = 'fixed'; ta.style.opacity = '0';
             document.body.appendChild(ta); ta.select();
-            try { document.execCommand('copy'); showToast('Status localis скопирован в карту!'); } catch (e) {}
+            try { document.execCommand('copy'); showToast(K('Status localis скопирован в карту!', 'Status localis картаға көшірілді!')); } catch (e) {}
             document.body.removeChild(ta);
         }
 
@@ -389,7 +415,7 @@
             ['substanceInfo', 'circumstances', 'rr', 'spo2', 'gcs', 'hr', 'bp', 'glucose', 'therapyInput', 'rrAfter', 'afterStatus'].forEach(id => document.getElementById(id).value = '');
             document.getElementById('outcomeSelect').value = 'tox_hosp';
             selected = { markers: new Set(['needle_tracks', 'chronic_addict']), triad: new Set(['coma', 'miosis', 'bradypnea', 'cyanosis']), complications: new Set(['lungs_clear']) };
-            renderGroups(); updateAll(); showToast('Форма сброшена');
+            renderGroups(); updateAll(); showToast(K('Форма сброшена', 'Пішін тазартылды'));
         }
 
         let toastTimer;
@@ -402,7 +428,10 @@
         }
 
         setLang(lang);
-        window.addEventListener("message", e => { if (e.data?.type === "smp-reset-template") resetForm(); });
+        window.addEventListener("message", e => {
+            if (e.data?.type === "smp-set-language" && e.data.lang) setLang(e.data.lang);
+            else if (e.data?.type === "smp-reset-template") resetForm();
+        });
     </script>
 </body>
 </html>

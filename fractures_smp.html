@@ -39,8 +39,8 @@
             <div class="flex items-center gap-2.5 min-w-0">
                 <div class="w-8 h-8 rounded-xl bg-white/15 flex items-center justify-center shrink-0 text-lg">🦴</div>
                 <div class="min-w-0">
-                    <h1 class="text-base sm:text-lg font-bold tracking-tight leading-tight truncate">Переломы костей конечностей, таза и позвоночника</h1>
-                    <p class="text-[11px] text-sky-100/85 truncate">Локализация, закрытый / открытый, оценка ПМС (пульс, чувствительность), иммобилизация и Status localis</p>
+                    <h1 data-kz="Аяқ-қол, жамбас және омыртқа сүйектерінің сынықтары" class="text-base sm:text-lg font-bold tracking-tight leading-tight truncate">Переломы костей конечностей, таза и позвоночника</h1>
+                    <p data-kz="Орналасуы, ашық / жабық, ПМС бағалау (пульс, сезімталдық), иммобилизация және Status localis" class="text-[11px] text-sky-100/85 truncate">Локализация, закрытый / открытый, оценка ПМС (пульс, чувствительность), иммобилизация и Status localis</p>
                 </div>
             </div>
             <div class="flex items-center gap-2 shrink-0">
@@ -48,7 +48,7 @@
                     <button type="button" id="btn-lang-ru" onclick="setLang('ru')">RU</button>
                     <button type="button" id="btn-lang-kz" onclick="setLang('kz')">ҚАЗ</button>
                 </div>
-                <button type="button" onclick="resetForm()" class="bg-medical-700 hover:bg-medical-800 active:scale-95 transition px-3 py-1.5 rounded-lg text-sm font-medium shrink-0">Сброс</button>
+                <button type="button" data-kz="Тазалау" onclick="resetForm()" class="bg-medical-700 hover:bg-medical-800 active:scale-95 transition px-3 py-1.5 rounded-lg text-sm font-medium shrink-0">Сброс</button>
             </div>
         </div>
     </header>
@@ -58,32 +58,32 @@
         <!-- БЛОК 1: Сегмент, сторона и характер перелома -->
         <section class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 space-y-4">
             <div class="flex items-center justify-between gap-2">
-                <h2 class="text-base sm:text-lg font-bold text-medical-600">1. Локализация, сторона и характер перелома</h2>
+                <h2 data-kz="1. Сынықтың орналасуы, жағы және сипаты" class="text-base sm:text-lg font-bold text-medical-600">1. Локализация, сторона и характер перелома</h2>
                 <span id="icd-badge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200">МКБ-10: S82</span>
             </div>
 
             <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1.5">Анатомический сегмент:</label>
+                <label data-kz="Анатомиялық сегмент:" class="block text-xs font-semibold text-slate-600 mb-1.5">Анатомический сегмент:</label>
                 <div class="flex flex-wrap gap-2" id="group-segment"></div>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
                 <div>
-                    <label class="block text-xs font-semibold text-slate-600 mb-1">Сторона / уровень:</label>
-                    <input type="text" id="sideLevel" placeholder="правой голени в с/3 / шейки левого бедра / L1–L2" oninput="updateAll()"
+                    <label data-kz="Жағы / деңгейі:" class="block text-xs font-semibold text-slate-600 mb-1">Сторона / уровень:</label>
+                    <input type="text" id="sideLevel" placeholder="правой голени в с/3 / шейки левого бедра / L1–L2" data-kz-placeholder="оң сирақ о/3 / сол ортан жілік мойны / L1–L2" oninput="updateAll()"
                         class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:border-medical-600 outline-none transition">
                 </div>
                 <div>
-                    <label class="block text-xs font-semibold text-slate-600 mb-1">Целостность кожных покровов:</label>
+                    <label data-kz="Тері жабындарының бүтіндігі:" class="block text-xs font-semibold text-slate-600 mb-1">Целостность кожных покровов:</label>
                     <select id="openClosedSelect" onchange="updateAll()"
                         class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-xs sm:text-sm bg-white focus:border-medical-600 outline-none transition">
-                        <option value="closed">Закрытый перелом (кожные покровы над зоной травмы не нарушены)</option>
-                        <option value="open">Открытый перелом (рана с костными отломками / венозно-артериальным кровотечением)</option>
+                        <option value="closed" data-kz="Жабық сынық (жарақат аймағындағы тері жабындары бұзылмаған)">Закрытый перелом (кожные покровы над зоной травмы не нарушены)</option>
+                        <option value="open" data-kz="Ашық сынық (сүйек сынықтары бар жара / көктамыр-артериялық қан кету)">Открытый перелом (рана с костными отломками / венозно-артериальным кровотечением)</option>
                     </select>
                 </div>
                 <div>
-                    <label class="block text-xs font-semibold text-slate-600 mb-1">Механизм и время травмы:</label>
-                    <input type="text" id="mechanism" placeholder="падение с высоты роста на гололёде 30 мин назад" oninput="updateAll()"
+                    <label data-kz="Жарақат механизмі және уақыты:" class="block text-xs font-semibold text-slate-600 mb-1">Механизм и время травмы:</label>
+                    <input type="text" id="mechanism" placeholder="падение с высоты роста на гололёде 30 мин назад" data-kz-placeholder="30 мин бұрын көктайғақта өз бойы биіктігінен құлау" oninput="updateAll()"
                         class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:border-medical-600 outline-none transition">
                 </div>
             </div>
@@ -92,28 +92,28 @@
         <!-- БЛОК 2: Витальные показатели и ВАШ -->
         <section class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 space-y-4">
             <div class="flex items-center justify-between gap-2">
-                <h2 class="text-base sm:text-lg font-bold text-medical-600">2. Гемодинамика и интенсивность боли</h2>
+                <h2 data-kz="2. Гемодинамика және ауырсыну қарқындылығы" class="text-base sm:text-lg font-bold text-medical-600">2. Гемодинамика и интенсивность боли</h2>
                 <span id="shock-badge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600">ИШ Альговера: —</span>
             </div>
 
             <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
                 <div>
-                    <label class="block text-xs font-semibold text-slate-600 mb-1">АД (мм рт.ст.):</label>
+                    <label data-kz="ҚҚ (сын.бағ.мм):" class="block text-xs font-semibold text-slate-600 mb-1">АД (мм рт.ст.):</label>
                     <input type="text" id="bp" placeholder="125/80" oninput="updateAll()"
                         class="w-full rounded-xl border-2 border-medical-600/50 bg-medical-50/40 px-3 py-2.5 text-base font-extrabold text-medical-800 focus:bg-white outline-none transition">
                 </div>
                 <div>
-                    <label class="block text-xs font-semibold text-slate-600 mb-1">ЧСС (уд/мин):</label>
+                    <label data-kz="ЖСЖ (соққы/мин):" class="block text-xs font-semibold text-slate-600 mb-1">ЧСС (уд/мин):</label>
                     <input type="number" id="hr" inputmode="numeric" placeholder="96" oninput="updateAll()"
                         class="w-full rounded-xl border-2 border-medical-600/50 bg-medical-50/40 px-3 py-2.5 text-base font-extrabold text-medical-800 focus:bg-white outline-none transition">
                 </div>
                 <div>
-                    <label class="block text-xs font-semibold text-slate-600 mb-1">Боль (ВАШ 0–10):</label>
+                    <label data-kz="Ауырсыну (ВАШ 0–10):" class="block text-xs font-semibold text-slate-600 mb-1">Боль (ВАШ 0–10):</label>
                     <input type="number" id="vas" min="0" max="10" inputmode="numeric" placeholder="8" oninput="updateAll()"
                         class="w-full rounded-xl border-2 border-medical-600/50 bg-medical-50/40 px-3 py-2.5 text-base font-extrabold text-medical-800 focus:bg-white outline-none transition">
                 </div>
                 <div>
-                    <label class="block text-xs font-semibold text-slate-600 mb-1">ЧДД (в мин):</label>
+                    <label data-kz="ТАЖ (мин ішінде):" class="block text-xs font-semibold text-slate-600 mb-1">ЧДД (в мин):</label>
                     <input type="number" id="rr" inputmode="numeric" placeholder="18" oninput="updateAll()"
                         class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-semibold focus:border-medical-600 outline-none transition">
                 </div>
@@ -127,44 +127,44 @@
 
         <!-- БЛОК 3: Местный статус и оценка дистального ПМС (Пульс, Моторика, Сенсорика) -->
         <section class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 space-y-4">
-            <h2 class="text-base sm:text-lg font-bold text-medical-600">3. Локальный статус и нейрососудистый контроль (ПМС до и после шинирования)</h2>
+            <h2 data-kz="3. Жергілікті статус және нейроваскулярлық бақылау (шина салуға дейін және кейін ПМС)" class="text-base sm:text-lg font-bold text-medical-600">3. Локальный статус и нейрососудистый контроль (ПМС до и после шинирования)</h2>
 
             <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1.5">Достоверные и вероятные признаки перелома:</label>
+                <label data-kz="Сынықтың нақты және ықтимал белгілері:" class="block text-xs font-semibold text-slate-600 mb-1.5">Достоверные и вероятные признаки перелома:</label>
                 <div class="flex flex-wrap gap-2" id="group-signs"></div>
             </div>
 
             <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1.5">Состояние дистального кровообращения и иннервации (ПМС):</label>
+                <label data-kz="Дистальды қан айналымы мен иннервация жағдайы (ПМС):" class="block text-xs font-semibold text-slate-600 mb-1.5">Состояние дистального кровообращения и иннервации (ПМС):</label>
                 <div class="flex flex-wrap gap-2" id="group-pms"></div>
             </div>
         </section>
 
         <!-- БЛОК 4: Обезболивание, иммобилизация и тактика -->
         <section class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 space-y-4">
-            <h2 class="text-base sm:text-lg font-bold text-medical-600">4. Обезболивание, транспортная иммобилизация и исход</h2>
+            <h2 data-kz="4. Ауырсынуды басу, көліктік иммобилизация және нәтиже" class="text-base sm:text-lg font-bold text-medical-600">4. Обезболивание, транспортная иммобилизация и исход</h2>
 
             <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1.5">Нажмите на препараты и средства иммобилизации для добавления в карту:</label>
+                <label data-kz="Картаға қосу үшін препараттар мен иммобилизация құралдарын басыңыз:" class="block text-xs font-semibold text-slate-600 mb-1.5">Нажмите на препараты и средства иммобилизации для добавления в карту:</label>
                 <div class="flex flex-wrap gap-1.5 mb-2.5" id="group-therapy-chips"></div>
-                <textarea id="therapyInput" rows="3" placeholder="Обезболивание: Sol. Morphini 1% — 1,0 ml в/в; транспортная иммобилизация лестничной шиной Крамера..." oninput="updateAll()"
+                <textarea id="therapyInput" rows="3" placeholder="Обезболивание: Sol. Morphini 1% — 1,0 ml в/в; транспортная иммобилизация лестничной шиной Крамера..." data-kz-placeholder="Ауырсынуды басу: Sol. Morphini 1% — 1,0 ml к/і; Крамер сатылы шинасымен көліктік иммобилизация..." oninput="updateAll()"
                     class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:border-medical-600 outline-none transition resize-y"></textarea>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                    <label class="block text-xs font-semibold text-slate-600 mb-1">Контроль ПМС и боли после иммобилизации:</label>
-                    <input type="text" id="afterCheck" placeholder="боль снизилась до 2 баллов ВАШ, дистальная пульсация после шинирования сохранена" oninput="updateAll()"
+                    <label data-kz="Иммобилизациядан кейінгі ПМС және ауырсынуды бақылау:" class="block text-xs font-semibold text-slate-600 mb-1">Контроль ПМС и боли после иммобилизации:</label>
+                    <input type="text" id="afterCheck" placeholder="боль снизилась до 2 баллов ВАШ, дистальная пульсация после шинирования сохранена" data-kz-placeholder="ауырсыну ВАШ 2 балға дейін төмендеді, шина салғаннан кейін дистальды пульсация сақталған" oninput="updateAll()"
                         class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-medical-600 outline-none transition">
                 </div>
                 <div>
-                    <label class="block text-xs font-semibold text-slate-600 mb-1">Маршрутизация / исход:</label>
+                    <label data-kz="Бағыттау / нәтиже:" class="block text-xs font-semibold text-slate-600 mb-1">Маршрутизация / исход:</label>
                     <select id="outcomeSelect" onchange="updateAll()"
                         class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm bg-white focus:border-medical-600 outline-none transition">
-                        <option value="trauma_hosp">Госпитализация в травматологическое отделение стационара</option>
-                        <option value="icu_shock">Экстренная госпитализация в противошоковую / ОРИТ (перелом бедра / таза / шок / открытый перелом)</option>
-                        <option value="neuro_spine">Госпитализация в нейрохирургическое / вертебрологическое отделение (перелом позвоночника)</option>
-                        <option value="trauma_point">Доставка в дежурный травмпункт (изолированный перелом дистальных сегментов без смещения)</option>
+                        <option value="trauma_hosp" data-kz="Стационардың травматология бөлімшесіне госпитализация">Госпитализация в травматологическое отделение стационара</option>
+                        <option value="icu_shock" data-kz="Шокқа қарсы / АРҚТБ-ға шұғыл госпитализация (ортан жілік / жамбас сынығы / шок / ашық сынық)">Экстренная госпитализация в противошоковую / ОРИТ (перелом бедра / таза / шок / открытый перелом)</option>
+                        <option value="neuro_spine" data-kz="Нейрохирургия / вертебрология бөлімшесіне госпитализация (омыртқа сынығы)">Госпитализация в нейрохирургическое / вертебрологическое отделение (перелом позвоночника)</option>
+                        <option value="trauma_point" data-kz="Кезекші жарақат пунктіне жеткізу (ығысусыз дистальды сегменттердің оқшауланған сынығы)">Доставка в дежурный травмпункт (изолированный перелом дистальных сегментов без смещения)</option>
                     </select>
                 </div>
             </div>
@@ -185,8 +185,8 @@
         <!-- БЛОК 6: МОНОЛИТНЫЙ STATUS LOCALIS -->
         <section class="bg-medical-50 rounded-2xl p-5 border border-medical-600/25 shadow-sm">
             <div class="flex items-center justify-between gap-2 mb-2.5">
-                <h3 class="text-sm font-bold text-medical-700">Готовый текст для карты вызова (Status localis):</h3>
-                <button type="button" onclick="copyText('report-preview')" class="shrink-0 text-xs font-semibold text-medical-700 bg-white hover:bg-medical-100 px-3 py-1.5 rounded-lg border border-medical-600/30 transition">
+                <h3 data-kz="Шақыру картасына дайын мәтін (Status localis):" class="text-sm font-bold text-medical-700">Готовый текст для карты вызова (Status localis):</h3>
+                <button type="button" data-kz="Көшіру" onclick="copyText('report-preview')" class="shrink-0 text-xs font-semibold text-medical-700 bg-white hover:bg-medical-100 px-3 py-1.5 rounded-lg border border-medical-600/30 transition">
                     Копировать
                 </button>
             </div>
@@ -198,7 +198,7 @@
 
     <div class="fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur-md border-t border-slate-200 p-3.5 z-20 shadow-lg">
         <div class="max-w-3xl mx-auto">
-            <button type="button" onclick="copyText('report-preview')" class="w-full bg-medical-600 hover:bg-medical-700 active:scale-[0.99] text-white font-semibold py-3.5 px-6 rounded-xl shadow-md flex items-center justify-center gap-2 transition text-base">
+            <button type="button" data-kz="Status localis-ті картаға көшіру" onclick="copyText('report-preview')" class="w-full bg-medical-600 hover:bg-medical-700 active:scale-[0.99] text-white font-semibold py-3.5 px-6 rounded-xl shadow-md flex items-center justify-center gap-2 transition text-base">
                 Скопировать Status localis в карту
             </button>
         </div>
@@ -210,40 +210,43 @@
 
     <script>
         let lang = 'ru';
-        try { if (localStorage.getItem('fractures_smp_lang') === 'kz' || localStorage.getItem('smp_portal_lang') === 'kz') lang = 'kz'; } catch (e) {}
+        try {
+            const p = localStorage.getItem('smp_portal_lang'), l = localStorage.getItem('fractures_smp_lang');
+            if (p === 'kz' || (!p && l === 'kz')) lang = 'kz';
+        } catch (e) {}
         const K = (ru, kz) => lang === 'kz' ? kz : ru;
 
         const OPTIONS = {
             segments: [
-                { id: 'leg_ankle', icd: 'S82', ru: 'Кости голени / лодыжки (S82)', kz: 'Сирақ сүйектері / тобық (S82)', textRu: 'перелом костей голени / области голеностопного сустава' },
-                { id: 'femur', icd: 'S72', ru: 'Бедренная кость / шейка бедра (S72)', kz: 'Ортан жілік / ортан жілік мойны (S72)', textRu: 'перелом бедренной кости' },
-                { id: 'forearm_wrist', icd: 'S52', ru: 'Кости предплечья / лучевая в типичном месте (S52)', kz: 'Білек сүйектері (S52)', textRu: 'перелом костей предплечья' },
-                { id: 'humerus_clavicle', icd: 'S42', ru: 'Плечевая кость / ключица (S42)', kz: 'Тоқпан жілік / бұғана (S42)', textRu: 'перелом плечевой кости / ключицы' },
-                { id: 'pelvis', icd: 'S32.8', ru: 'Кости таза (S32.8)', kz: 'Жамбас сүйектері (S32.8)', textRu: 'перелом костей таза' },
-                { id: 'spine', icd: 'S12/S22/S32', ru: 'Позвоночник (шейный / грудной / поясничный)', kz: 'Омыртқа бағанасы (мойын / кеуде / бел)', textRu: 'компрессионный / нестабильный перелом позвоночника' },
-                { id: 'ribs', icd: 'S22.3', ru: 'Рёбра / грудная клетка (S22.3)', kz: 'Қабырғалар / кеуде қуысы (S22.3)', textRu: 'перелом рёбер' }
+                { id: 'leg_ankle', icd: 'S82', ru: 'Кости голени / лодыжки (S82)', kz: 'Сирақ сүйектері / тобық (S82)', textRu: 'перелом костей голени / области голеностопного сустава', textKz: 'сирақ сүйектерінің / сирақ-табан буыны аймағының сынығы' },
+                { id: 'femur', icd: 'S72', ru: 'Бедренная кость / шейка бедра (S72)', kz: 'Ортан жілік / ортан жілік мойны (S72)', textRu: 'перелом бедренной кости', textKz: 'ортан жілік сынығы' },
+                { id: 'forearm_wrist', icd: 'S52', ru: 'Кости предплечья / лучевая в типичном месте (S52)', kz: 'Білек сүйектері (S52)', textRu: 'перелом костей предплечья', textKz: 'білек сүйектерінің сынығы' },
+                { id: 'humerus_clavicle', icd: 'S42', ru: 'Плечевая кость / ключица (S42)', kz: 'Тоқпан жілік / бұғана (S42)', textRu: 'перелом плечевой кости / ключицы', textKz: 'тоқпан жілік / бұғана сынығы' },
+                { id: 'pelvis', icd: 'S32.8', ru: 'Кости таза (S32.8)', kz: 'Жамбас сүйектері (S32.8)', textRu: 'перелом костей таза', textKz: 'жамбас сүйектерінің сынығы' },
+                { id: 'spine', icd: 'S12/S22/S32', ru: 'Позвоночник (шейный / грудной / поясничный)', kz: 'Омыртқа бағанасы (мойын / кеуде / бел)', textRu: 'компрессионный / нестабильный перелом позвоночника', textKz: 'омыртқа бағанасының компрессиялық / тұрақсыз сынығы' },
+                { id: 'ribs', icd: 'S22.3', ru: 'Рёбра / грудная клетка (S22.3)', kz: 'Қабырғалар / кеуде қуысы (S22.3)', textRu: 'перелом рёбер', textKz: 'қабырғалар сынығы' }
             ],
             signs: [
-                { id: 'deformity', ru: 'Угловая / осевая деформация и укорочение конечности', kz: 'Аяқ-қолдың бұрыштық / осьтік деформациясы және қысқаруы', textRu: 'визуализируется угловая деформация и относительное укорочение повреждённого сегмента' },
-                { id: 'edema_hematoma', ru: 'Выраженный отёк мягких тканей и подкожная гематома', kz: 'Жұмсақ тіндердің айқын ісінуі және теріасты гематомасы', textRu: 'определяется выраженный посттравматический отёк мягких тканей и напряжённая гематома' },
-                { id: 'axial_pain', ru: 'Резкая локальная болезненность, положительная осевая нагрузка, нарушение функции', kz: 'Айқын жергілікті ауырсыну, оң осьтік жүктеме, функцияның бұзылуы', textRu: 'пальпация резко болезненна, симптом осевой нагрузки положителен, активные движения в смежных суставах невозможны из-за боли' },
-                { id: 'crepitus_mob', ru: 'Патологическая подвижность / крепитация отломков', kz: 'Патологиялық қозғалғыштық / сынықтар крепитациясы', textRu: 'определяется патологическая подвижность на уровне диафиза' },
-                { id: 'ext_rotation', ru: 'Наружная ротация стопы и симптом «прилипшей пятки» (шейка бедра)', kz: 'Табанның сыртқа ротациясы және «жабысқан өкше» симптомы', textRu: 'нижняя конечность ротирована кнаружи, положительный симптом «прилипшей пятки»' }
+                { id: 'deformity', ru: 'Угловая / осевая деформация и укорочение конечности', kz: 'Аяқ-қолдың бұрыштық / осьтік деформациясы және қысқаруы', textRu: 'визуализируется угловая деформация и относительное укорочение повреждённого сегмента', textKz: 'зақымдалған сегменттің бұрыштық деформациясы және салыстырмалы қысқаруы көрінеді' },
+                { id: 'edema_hematoma', ru: 'Выраженный отёк мягких тканей и подкожная гематома', kz: 'Жұмсақ тіндердің айқын ісінуі және теріасты гематомасы', textRu: 'определяется выраженный посттравматический отёк мягких тканей и напряжённая гематома', textKz: 'жұмсақ тіндердің айқын жарақаттан кейінгі ісінуі және кернелген гематома анықталады' },
+                { id: 'axial_pain', ru: 'Резкая локальная болезненность, положительная осевая нагрузка, нарушение функции', kz: 'Айқын жергілікті ауырсыну, оң осьтік жүктеме, функцияның бұзылуы', textRu: 'пальпация резко болезненна, симптом осевой нагрузки положителен, активные движения в смежных суставах невозможны из-за боли', textKz: 'пальпация кезінде өткір ауырсыну, осьтік жүктеме симптомы оң, шектес буындардағы белсенді қозғалыс ауырсынуға байланысты мүмкін емес' },
+                { id: 'crepitus_mob', ru: 'Патологическая подвижность / крепитация отломков', kz: 'Патологиялық қозғалғыштық / сынықтар крепитациясы', textRu: 'определяется патологическая подвижность на уровне диафиза', textKz: 'диафиз деңгейінде патологиялық қозғалғыштық анықталады' },
+                { id: 'ext_rotation', ru: 'Наружная ротация стопы и симптом «прилипшей пятки» (шейка бедра)', kz: 'Табанның сыртқа ротациясы және «жабысқан өкше» симптомы', textRu: 'нижняя конечность ротирована кнаружи, положительный симптом «прилипшей пятки»', textKz: 'төменгі аяқ-қол сыртқа ротацияланған, «жабысқан өкше» симптомы оң' }
             ],
             pms: [
-                { id: 'pms_intact', ru: 'Пульсация на периферических артериях, чувствительность и движения пальцев сохранены', kz: 'Шеткері артерияларда пульсация, сезімталдық және саусақ қозғалысы сақталған', textRu: 'Пульсация на дистальных артериях отчётливая, капиллярный ответ < 2 сек, чувствительность и активные движения пальцев дистальнее места травмы сохранены в полном объёме.' },
-                { id: 'ischemia_risk', ru: 'Ослабление дистального пульса, похолодание / бледность стопы или кисти (ишемия!)', kz: 'Дистальды пульстің әлсіреуі, табанның / қолдың сууы және бозаруы (ишемия!)', textRu: 'ВНИМАНИЕ: отмечается ослабление периферической пульсации, побледнение и похолодание дистальных отделов конечности (признаки травматической компрессии сосудисто-нервного пучка).' },
-                { id: 'neuro_deficit', ru: 'Парестезии / снижение чувствительности или плегия (неврологический дефицит)', kz: 'Парестезиялар / сезімталдықтың төмендеуі немесе плегия', textRu: 'Выявлено снижение болевой и тактильной чувствительности и ограничение движений дистальнее уровня повреждения.' }
+                { id: 'pms_intact', ru: 'Пульсация на периферических артериях, чувствительность и движения пальцев сохранены', kz: 'Шеткері артерияларда пульсация, сезімталдық және саусақ қозғалысы сақталған', textRu: 'Пульсация на дистальных артериях отчётливая, капиллярный ответ < 2 сек, чувствительность и активные движения пальцев дистальнее места травмы сохранены в полном объёме.', textKz: 'Дистальды артерияларда пульсация анық, капиллярлық жауап < 2 сек, жарақат орнынан дистальды сезімталдық және саусақтардың белсенді қозғалысы толық көлемде сақталған.' },
+                { id: 'ischemia_risk', ru: 'Ослабление дистального пульса, похолодание / бледность стопы или кисти (ишемия!)', kz: 'Дистальды пульстің әлсіреуі, табанның / қолдың сууы және бозаруы (ишемия!)', textRu: 'ВНИМАНИЕ: отмечается ослабление периферической пульсации, побледнение и похолодание дистальных отделов конечности (признаки травматической компрессии сосудисто-нервного пучка).', textKz: 'НАЗАР АУДАРЫҢЫЗ: шеткері пульсацияның әлсіреуі, аяқ-қолдың дистальды бөліктерінің бозаруы және сууы байқалады (тамыр-жүйке шоғырының жарақаттық қысылу белгілері).' },
+                { id: 'neuro_deficit', ru: 'Парестезии / снижение чувствительности или плегия (неврологический дефицит)', kz: 'Парестезиялар / сезімталдықтың төмендеуі немесе плегия', textRu: 'Выявлено снижение болевой и тактильной чувствительности и ограничение движений дистальнее уровня повреждения.', textKz: 'Зақымдану деңгейінен дистальды ауырсыну және тактильді сезімталдықтың төмендеуі және қозғалыстың шектелуі анықталды.' }
             ],
             therapyChips: [
-                'Обезболивание: Sol. Morphini hydrochloridi 1% — 1,0 ml (10 мг) в/в дробно',
-                'Обезболивание: Sol. Fentanyli 0,005% — 1,0–2,0 ml в/в медленно',
-                'Обезболивание: Sol. Ketorolaci 30 mg в/в / в/м (при изолированных переломах малых сегментов)',
-                'Транспортная иммобилизация вакуумной шиной / лестничной шиной Крамера с фиксацией двух смежных суставов',
-                'Иммобилизация шейного отдела позвоночника воротником Шанца и укладка на вакуумный матрас / щит',
-                'Наложение стерильной повязки на рану при открытом переломе (без вправления костных отломков!)',
-                'Катетеризация периферической вены (18G), Sol. Natrii chloridi 0,9% — 500,0 ml в/в капельно',
-                'Sol. Acidi tranexamici 1000 mg в/в капельно (при переломе таза / бедра / кровопотере)'
+                { ru: 'Обезболивание: Sol. Morphini hydrochloridi 1% — 1,0 ml (10 мг) в/в дробно', kz: 'Ауырсынуды басу: Sol. Morphini hydrochloridi 1% — 1,0 ml (10 мг) к/і бөлшектеп' },
+                { ru: 'Обезболивание: Sol. Fentanyli 0,005% — 1,0–2,0 ml в/в медленно', kz: 'Ауырсынуды басу: Sol. Fentanyli 0,005% — 1,0–2,0 ml к/і баяу' },
+                { ru: 'Обезболивание: Sol. Ketorolaci 30 mg в/в / в/м (при изолированных переломах малых сегментов)', kz: 'Ауырсынуды басу: Sol. Ketorolaci 30 mg к/і / б/е (шағын сегменттердің оқшауланған сынықтарында)' },
+                { ru: 'Транспортная иммобилизация вакуумной шиной / лестничной шиной Крамера с фиксацией двух смежных суставов', kz: 'Екі шектес буынды бекіте отырып вакуумдық шинамен / Крамер сатылы шинасымен көліктік иммобилизация' },
+                { ru: 'Иммобилизация шейного отдела позвоночника воротником Шанца и укладка на вакуумный матрас / щит', kz: 'Шанц жағасымен омыртқаның мойын бөлігін иммобилизациялау және вакуумдық матрасқа / қалқанға жатқызу' },
+                { ru: 'Наложение стерильной повязки на рану при открытом переломе (без вправления костных отломков!)', kz: 'Ашық сынық кезінде жараға стерильді таңғыш салу (сүйек сынықтарын орнына салмай!)' },
+                { ru: 'Катетеризация периферической вены (18G), Sol. Natrii chloridi 0,9% — 500,0 ml в/в капельно', kz: 'Шеткері көктамырды катетерлеу (18G), Sol. Natrii chloridi 0,9% — 500,0 ml к/і тамшылатып' },
+                { ru: 'Sol. Acidi tranexamici 1000 mg в/в капельно (при переломе таза / бедра / кровопотере)', kz: 'Sol. Acidi tranexamici 1000 mg к/і тамшылатып (жамбас / ортан жілік сынығы / қан жоғалту кезінде)' }
             ]
         };
 
@@ -253,13 +256,26 @@
             pms: new Set(['pms_intact'])
         };
 
+        function applyStaticLang() {
+            document.documentElement.lang = lang === 'kz' ? 'kk' : 'ru';
+            document.title = K('Переломы костей — Карта вызова СМП', 'Сүйек сынықтары — ЖМЖ шақыру картасы');
+            document.querySelectorAll('[data-kz]').forEach(el => {
+                if (el.dataset.ru === undefined) el.dataset.ru = el.textContent;
+                el.textContent = K(el.dataset.ru, el.dataset.kz);
+            });
+            document.querySelectorAll('[data-kz-placeholder]').forEach(el => {
+                if (el.dataset.ruPlaceholder === undefined) el.dataset.ruPlaceholder = el.placeholder;
+                el.placeholder = K(el.dataset.ruPlaceholder, el.dataset.kzPlaceholder);
+            });
+        }
+
         function setLang(l) {
-            lang = l;
-            try { localStorage.setItem('fractures_smp_lang', l); localStorage.setItem('smp_portal_lang', l); } catch (e) {}
+            lang = l === 'kz' ? 'kz' : 'ru';
+            try { localStorage.setItem('fractures_smp_lang', lang); localStorage.setItem('smp_portal_lang', lang); } catch (e) {}
             const cls = active => 'px-2.5 py-1.5 text-xs font-bold transition ' + (active ? 'bg-white text-medical-700' : 'text-white/85 hover:bg-white/10');
             document.getElementById('btn-lang-ru').className = cls(lang === 'ru');
             document.getElementById('btn-lang-kz').className = cls(lang === 'kz');
-            renderGroups(); renderCert(); updateAll();
+            applyStaticLang(); renderGroups(); renderCert(); updateAll();
         }
 
         function renderGroups() {
@@ -287,7 +303,8 @@
 
             const thBox = document.getElementById('group-therapy-chips');
             thBox.innerHTML = '';
-            OPTIONS.therapyChips.forEach(drug => {
+            OPTIONS.therapyChips.forEach(item => {
+                const drug = K(item.ru, item.kz);
                 const btn = document.createElement('button');
                 btn.type = 'button';
                 btn.className = 'px-2.5 py-1 rounded-lg text-xs font-medium bg-medical-50/80 hover:bg-medical-100 text-medical-800 border border-medical-600/20 transition active:scale-95 text-left';
@@ -328,7 +345,7 @@
 
         function updateAll() {
             const segObj = OPTIONS.segments.find(s => s.id === selected.segment);
-            document.getElementById('icd-badge').textContent = `МКБ-10: ${segObj.icd}`;
+            document.getElementById('icd-badge').textContent = `${K('МКБ-10', 'АХЖ-10')}: ${segObj.icd}`;
 
             const bp = document.getElementById('bp').value.trim();
             const hr = parseInt(document.getElementById('hr').value, 10);
@@ -338,7 +355,7 @@
             const sbpMatch = bp.match(/(\d{2,3})\s*[\/\\-]/);
             const sbp = sbpMatch ? parseInt(sbpMatch[1], 10) : NaN;
             const shockIdx = (!isNaN(hr) && !isNaN(sbp) && sbp > 0) ? +(hr / sbp).toFixed(2) : NaN;
-            document.getElementById('shock-badge').textContent = `ИШ Альговера: ${!isNaN(shockIdx) ? shockIdx : '—'}`;
+            document.getElementById('shock-badge').textContent = `${K('ИШ Альговера', 'Альговер ШИ')}: ${!isNaN(shockIdx) ? shockIdx : '—'}`;
 
             const isOpen = document.getElementById('openClosedSelect').value === 'open';
             const isSevere = isOpen || selected.segment === 'femur' || selected.segment === 'pelvis' || selected.segment === 'spine' ||
@@ -355,56 +372,63 @@
                 tlIcon.className = 'w-10 h-10 rounded-xl bg-red-600 text-white flex items-center justify-center font-extrabold text-lg shrink-0';
                 tlIcon.textContent = '!';
                 tlBadge.className = 'inline-block text-xs font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-red-600 text-white';
-                tlBadge.textContent = 'КРАСНЫЙ — ВЫСОКИЙ РИСК ШОКА / КРОВОПОТЕРИ / ИШЕМИИ КОНЕЧНОСТИ';
-                tlTitle.textContent = 'Адекватная анальгезия в/в, волемическая поддержка, щадящая иммобилизация и экстренная доставка';
-                tlTactics.textContent =
-                    'Тактика: 1) Наркотическое обезболивание в/в (морфин / фентанил) ДО начала репозиции/шинирования; 2) При открытом переломе — остановка кровотечения, стерильная повязка, НЕ вправлять торчащие костные отломки в рану!; 3) При переломе бедра/таза — тракционная шина / тазовый бандаж, венозный доступ, транексамовая кислота 1 г в/в; 4) Обязательная проверка дистального пульса ДО и ПОСЛЕ наложения шины!';
+                tlBadge.textContent = K('КРАСНЫЙ — ВЫСОКИЙ РИСК ШОКА / КРОВОПОТЕРИ / ИШЕМИИ КОНЕЧНОСТИ', 'ҚЫЗЫЛ — ШОК / ҚАН ЖОҒАЛТУ / АЯҚ-ҚОЛ ИШЕМИЯСЫНЫҢ ЖОҒАРЫ ҚАУПІ');
+                tlTitle.textContent = K('Адекватная анальгезия в/в, волемическая поддержка, щадящая иммобилизация и экстренная доставка', 'К/і адекватты анальгезия, волемиялық қолдау, ұқыпты иммобилизация және шұғыл жеткізу');
+                tlTactics.textContent = K(
+                    'Тактика: 1) Наркотическое обезболивание в/в (морфин / фентанил) ДО начала репозиции/шинирования; 2) При открытом переломе — остановка кровотечения, стерильная повязка, НЕ вправлять торчащие костные отломки в рану!; 3) При переломе бедра/таза — тракционная шина / тазовый бандаж, венозный доступ, транексамовая кислота 1 г в/в; 4) Обязательная проверка дистального пульса ДО и ПОСЛЕ наложения шины!',
+                    'Тактика: 1) Репозиция/шина салуды бастамас БҰРЫН к/і есірткілік ауырсынуды басу (морфин / фентанил); 2) Ашық сынықта — қан кетуді тоқтату, стерильді таңғыш, жарадан шығып тұрған сүйек сынықтарын орнына САЛМАУ!; 3) Ортан жілік/жамбас сынығында — тракциялық шина / жамбас бандажы, көктамырлық жол, транексам қышқылы 1 г к/і; 4) Шина салғанға ДЕЙІН және КЕЙІН дистальды пульсті міндетті тексеру!'
+                );
             } else {
                 tlBox.className = 'rounded-2xl p-5 border-2 shadow-sm bg-amber-50 border-amber-500';
                 tlIcon.className = 'w-10 h-10 rounded-xl bg-amber-500 text-white flex items-center justify-center font-extrabold text-lg shrink-0';
                 tlIcon.textContent = '⚠';
                 tlBadge.className = 'inline-block text-xs font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-amber-600 text-white';
-                tlBadge.textContent = 'ЖЁЛТЫЙ — ИЗОЛИРОВАННЫЙ ЗАКРЫТЫЙ ПЕРЕЛОМ';
-                tlTitle.textContent = 'Обезболивание, иммобилизация двух смежных суставов и доставка в травмпункт / стационар';
-                tlTactics.textContent =
-                    'Тактика: обезболивание (кеторолак 30 мг в/в или в/м; при выраженной боли — наркотический анальгетик), бережная иммобилизация в физиологически выгодном положении с фиксацией двух смежных суставов, контроль ПМС после шинирования.';
+                tlBadge.textContent = K('ЖЁЛТЫЙ — ИЗОЛИРОВАННЫЙ ЗАКРЫТЫЙ ПЕРЕЛОМ', 'САРЫ — ОҚШАУЛАНҒАН ЖАБЫҚ СЫНЫҚ');
+                tlTitle.textContent = K('Обезболивание, иммобилизация двух смежных суставов и доставка в травмпункт / стационар', 'Ауырсынуды басу, екі шектес буынды иммобилизациялау және жарақат пунктіне / стационарға жеткізу');
+                tlTactics.textContent = K(
+                    'Тактика: обезболивание (кеторолак 30 мг в/в или в/м; при выраженной боли — наркотический анальгетик), бережная иммобилизация в физиологически выгодном положении с фиксацией двух смежных суставов, контроль ПМС после шинирования.',
+                    'Тактика: ауырсынуды басу (кеторолак 30 мг к/і немесе б/е; айқын ауырсынуда — есірткілік анальгетик), екі шектес буынды бекіте отырып физиологиялық тиімді қалыпта ұқыпты иммобилизациялау, шина салғаннан кейін ПМС бақылау.'
+                );
             }
 
             const parts = [];
             const side = document.getElementById('sideLevel').value.trim();
             const mech = document.getElementById('mechanism').value.trim();
-            const typeWord = isOpen ? 'открытый' : 'закрытый';
+            const typeWord = isOpen ? K('открытый', 'ашық') : K('закрытый', 'жабық');
 
-            let intro = `Status localis: При осмотре диагностирован ${typeWord} ${segObj.textRu}${side ? ' (' + side + ')' : ''}`;
-            if (mech) intro += `, механизм травмы: ${mech}`;
+            let intro = K(
+                `Status localis: При осмотре диагностирован ${typeWord} ${segObj.textRu}${side ? ' (' + side + ')' : ''}`,
+                `Status localis: Қарау кезінде ${typeWord} ${segObj.textKz}${side ? ' (' + side + ')' : ''} анықталды`
+            );
+            if (mech) intro += `, ${K('механизм травмы', 'жарақат механизмі')}: ${mech}`;
             intro += '.';
             parts.push(intro);
 
-            const signList = OPTIONS.signs.filter(s => selected.signs.has(s.id)).map(s => s.textRu);
-            if (signList.length) parts.push(`Локально: ${signList.join('; ')}.`);
+            const signList = OPTIONS.signs.filter(s => selected.signs.has(s.id)).map(s => K(s.textRu, s.textKz));
+            if (signList.length) parts.push(`${K('Локально', 'Жергілікті')}: ${signList.join('; ')}.`);
 
-            const pmsList = OPTIONS.pms.filter(p => selected.pms.has(p.id)).map(p => p.textRu);
+            const pmsList = OPTIONS.pms.filter(p => selected.pms.has(p.id)).map(p => K(p.textRu, p.textKz));
             if (pmsList.length) parts.push(pmsList.join(' '));
 
             const vitals = [];
-            if (bp) vitals.push(`АД ${bp} мм рт.ст.`);
-            if (!isNaN(hr)) vitals.push(`ЧСС ${hr} уд/мин`);
-            if (vas) vitals.push(`боль по ВАШ ${vas}/10 баллов`);
-            if (rr) vitals.push(`ЧДД ${rr} в мин`);
+            if (bp) vitals.push(K(`АД ${bp} мм рт.ст.`, `ҚҚ ${bp} сын.бағ.мм`));
+            if (!isNaN(hr)) vitals.push(K(`ЧСС ${hr} уд/мин`, `ЖСЖ ${hr} соққы/мин`));
+            if (vas) vitals.push(K(`боль по ВАШ ${vas}/10 баллов`, `ВАШ бойынша ауырсыну ${vas}/10 балл`));
+            if (rr) vitals.push(K(`ЧДД ${rr} в мин`, `ТАЖ ${rr} мин`));
             if (spo2) vitals.push(`SpO₂ ${spo2}%`);
-            if (vitals.length) parts.push(`Объективно: ${vitals.join(', ')}.`);
+            if (vitals.length) parts.push(`${K('Объективно', 'Объективті')}: ${vitals.join(', ')}.`);
 
             const therapy = document.getElementById('therapyInput').value.trim();
-            if (therapy) parts.push(`Оказана помощь: ${therapy}.`);
+            if (therapy) parts.push(`${K('Оказана помощь', 'Көрсетілген көмек')}: ${therapy}.`);
 
             const after = document.getElementById('afterCheck').value.trim();
-            if (after) parts.push(`В динамике: ${after}.`);
+            if (after) parts.push(`${K('В динамике', 'Динамикада')}: ${after}.`);
 
             const outMap = {
-                trauma_hosp: 'Пациент транспортирован на носилках с надёжной транспортной иммобилизацией и госпитализирован в травматологическое отделение стационара.',
-                icu_shock: 'Учитывая тяжесть травмы и риск травматического шока/кровопотери, пациент экстренно госпитализирован в противошоковую палату (ОРИТ) травмоцентра.',
-                neuro_spine: 'Пациент иммобилизован на жёстком щите / вакуумном матрасе и госпитализирован в нейрохирургическое (вертебрологическое) отделение.',
-                trauma_point: 'После обезболивания и транспортной иммобилизации пациент доставлен в дежурный травмпункт для рентгенографии и гипсовой иммобилизации.'
+                trauma_hosp: K('Пациент транспортирован на носилках с надёжной транспортной иммобилизацией и госпитализирован в травматологическое отделение стационара.', 'Науқас сенімді көліктік иммобилизациямен зембілде тасымалданып, стационардың травматология бөлімшесіне госпитализацияланды.'),
+                icu_shock: K('Учитывая тяжесть травмы и риск травматического шока/кровопотери, пациент экстренно госпитализирован в противошоковую палату (ОРИТ) травмоцентра.', 'Жарақаттың ауырлығы мен травматикалық шок/қан жоғалту қаупін ескере отырып, науқас травма орталығының шокқа қарсы палатасына (АРҚТБ) шұғыл госпитализацияланды.'),
+                neuro_spine: K('Пациент иммобилизован на жёстком щите / вакуумном матрасе и госпитализирован в нейрохирургическое (вертебрологическое) отделение.', 'Науқас қатты қалқанға / вакуумдық матрасқа иммобилизацияланып, нейрохирургия (вертебрология) бөлімшесіне госпитализацияланды.'),
+                trauma_point: K('После обезболивания и транспортной иммобилизации пациент доставлен в дежурный травмпункт для рентгенографии и гипсовой иммобилизации.', 'Ауырсынуды басу және көліктік иммобилизациядан кейін науқас рентгенография және гипс иммобилизациясы үшін кезекші жарақат пунктіне жеткізілді.')
             };
             parts.push(outMap[document.getElementById('outcomeSelect').value]);
 
@@ -415,7 +439,7 @@
         function renderCert() {
             const c = '#006684', c2 = '#005068', bg = '#f0f7fa';
             const uid = 'cs' + Math.random().toString(36).slice(2, 7);
-            document.getElementById('cert-badge').innerHTML = `<svg width="78" height="78" viewBox="0 0 120 120" style="flex-shrink:0"><defs><path id="${uid}t" d="M19.9,80.43 A45,45 0 1,1 100.1,80.43" /><path id="${uid}b" d="M19.32,86.41 A48.5,48.5 0 0,0 100.68,86.41" /></defs><circle cx="60" cy="60" r="58" fill="${bg}" stroke="${c}" stroke-width="2.5"/><circle cx="60" cy="60" r="37" fill="none" stroke="${c}" stroke-width="1.2"/><text font-family="Inter, Arial" font-size="7.6" font-weight="700" fill="${c2}"><textPath href="#${uid}t" startOffset="50%" text-anchor="middle">УЧЕБНО-СИМУЛЯЦИОННЫЙ ЦЕНТР</textPath></text><text font-family="Inter, Arial" font-size="8.6" font-weight="800" fill="${c2}"><textPath href="#${uid}b" startOffset="50%" text-anchor="middle">${CERT_ORG}</textPath></text><path d="M53 40 h14 v13 h13 v14 h-13 v13 h-14 v-13 h-13 v-14 h13 z" fill="${c}"/><path d="M51 60 l6 6 l12 -13" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><text x="60" y="91" text-anchor="middle" font-family="Inter, Arial" font-size="8" font-weight="800" fill="${c2}">СМП</text></svg><div class="min-w-0"><div class="text-[11px] font-semibold text-medical-600">Сертифицировано</div><div class="text-sm sm:text-base font-bold text-slate-800">Учебно-симуляционный центр<br>${CERT_ORG}</div><div class="text-xs text-slate-500 mt-0.5">Травматология: Переломы костей и позвоночника</div></div>`;
+            document.getElementById('cert-badge').innerHTML = `<svg width="78" height="78" viewBox="0 0 120 120" style="flex-shrink:0"><defs><path id="${uid}t" d="M19.9,80.43 A45,45 0 1,1 100.1,80.43" /><path id="${uid}b" d="M19.32,86.41 A48.5,48.5 0 0,0 100.68,86.41" /></defs><circle cx="60" cy="60" r="58" fill="${bg}" stroke="${c}" stroke-width="2.5"/><circle cx="60" cy="60" r="37" fill="none" stroke="${c}" stroke-width="1.2"/><text font-family="Inter, Arial" font-size="${lang === 'kz' ? 8 : 7.6}" font-weight="700" fill="${c2}"><textPath href="#${uid}t" startOffset="50%" text-anchor="middle">${K('УЧЕБНО-СИМУЛЯЦИОННЫЙ ЦЕНТР', 'ОҚУ-СИМУЛЯЦИЯЛЫҚ ОРТАЛЫҒЫ')}</textPath></text><text font-family="Inter, Arial" font-size="8.6" font-weight="800" fill="${c2}"><textPath href="#${uid}b" startOffset="50%" text-anchor="middle">${CERT_ORG}</textPath></text><path d="M53 40 h14 v13 h13 v14 h-13 v13 h-14 v-13 h-13 v-14 h13 z" fill="${c}"/><path d="M51 60 l6 6 l12 -13" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><text x="60" y="91" text-anchor="middle" font-family="Inter, Arial" font-size="8" font-weight="800" fill="${c2}">${K('СМП', 'ЖМЖ')}</text></svg><div class="min-w-0"><div class="text-[11px] font-semibold text-medical-600">${K('Сертифицировано', 'Сертификатталған')}</div><div class="text-sm sm:text-base font-bold text-slate-800">${K('Учебно-симуляционный центр', 'Оқу-симуляциялық орталығы')}<br>${CERT_ORG}</div><div class="text-xs text-slate-500 mt-0.5">${K('Травматология: Переломы костей и позвоночника', 'Травматология: Сүйек және омыртқа сынықтары')}</div></div>`;
         }
 
         function copyText(id) {
@@ -423,7 +447,7 @@
             ta.value = document.getElementById(id).textContent;
             ta.style.position = 'fixed'; ta.style.opacity = '0';
             document.body.appendChild(ta); ta.select();
-            try { document.execCommand('copy'); showToast('Status localis скопирован в карту!'); } catch (e) {}
+            try { document.execCommand('copy'); showToast(K('Status localis скопирован в карту!', 'Status localis картаға көшірілді!')); } catch (e) {}
             document.body.removeChild(ta);
         }
 
@@ -432,7 +456,7 @@
             document.getElementById('openClosedSelect').value = 'closed';
             document.getElementById('outcomeSelect').value = 'trauma_hosp';
             selected = { segment: 'leg_ankle', signs: new Set(['deformity', 'edema_hematoma', 'axial_pain']), pms: new Set(['pms_intact']) };
-            renderGroups(); updateAll(); showToast('Форма сброшена');
+            renderGroups(); updateAll(); showToast(K('Форма сброшена', 'Пішін тазартылды'));
         }
 
         let toastTimer;
@@ -445,7 +469,10 @@
         }
 
         setLang(lang);
-        window.addEventListener("message", e => { if (e.data?.type === "smp-reset-template") resetForm(); });
+        window.addEventListener("message", e => {
+            if (e.data?.type === "smp-set-language" && e.data.lang) setLang(e.data.lang);
+            else if (e.data?.type === "smp-reset-template") resetForm();
+        });
     </script>
 </body>
 </html>

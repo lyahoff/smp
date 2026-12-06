@@ -39,8 +39,8 @@
             <div class="flex items-center gap-2.5 min-w-0">
                 <div class="w-8 h-8 rounded-xl bg-white/15 flex items-center justify-center shrink-0 text-lg">⚡</div>
                 <div class="min-w-0">
-                    <h1 class="text-base sm:text-lg font-bold tracking-tight leading-tight truncate">Отравление синтетическими ПАВ (катиноны / каннабиноиды)</h1>
-                    <p class="text-[11px] text-sky-100/85 truncate">Симпатомиметический токсидром, шкала RASS, гипертермия, кардиотоксичность и Status localis</p>
+                    <h1 id="hdr-title" class="text-base sm:text-lg font-bold tracking-tight leading-tight truncate">Отравление синтетическими ПАВ (катиноны / каннабиноиды)</h1>
+                    <p id="hdr-sub" class="text-[11px] text-sky-100/85 truncate">Симпатомиметический токсидром, шкала RASS, гипертермия, кардиотоксичность и Status localis</p>
                 </div>
             </div>
             <div class="flex items-center gap-2 shrink-0">
@@ -48,7 +48,7 @@
                     <button type="button" id="btn-lang-ru" onclick="setLang('ru')">RU</button>
                     <button type="button" id="btn-lang-kz" onclick="setLang('kz')">ҚАЗ</button>
                 </div>
-                <button type="button" onclick="resetForm()" class="bg-medical-700 hover:bg-medical-800 active:scale-95 transition px-3 py-1.5 rounded-lg text-sm font-medium shrink-0">Сброс</button>
+                <button type="button" id="btn-reset" onclick="resetForm()" class="bg-medical-700 hover:bg-medical-800 active:scale-95 transition px-3 py-1.5 rounded-lg text-sm font-medium shrink-0">Сброс</button>
             </div>
         </div>
     </header>
@@ -58,23 +58,23 @@
         <!-- БЛОК 1: Группа синтетических ПАВ и анамнез -->
         <section class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 space-y-4">
             <div class="flex items-center justify-between gap-2">
-                <h2 class="text-base sm:text-lg font-bold text-medical-600">1. Группа ПАВ и обстоятельства вызова</h2>
+                <h2 id="s1-title" class="text-base sm:text-lg font-bold text-medical-600">1. Группа ПАВ и обстоятельства вызова</h2>
                 <span id="icd-badge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-purple-50 text-purple-700 border border-purple-200">МКБ-10: T43.6 / T40.7</span>
             </div>
 
             <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1.5">Ведущий клинический синдром / группа веществ:</label>
+                <label id="lbl-type" class="block text-xs font-semibold text-slate-600 mb-1.5">Ведущий клинический синдром / группа веществ:</label>
                 <div class="flex flex-wrap gap-2" id="group-type"></div>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 <div>
-                    <label class="block text-xs font-semibold text-slate-600 mb-1">Употреблённое вещество / путь (со слов):</label>
+                    <label id="lbl-substance" class="block text-xs font-semibold text-slate-600 mb-1">Употреблённое вещество / путь (со слов):</label>
                     <input type="text" id="substanceName" placeholder="синтетический стимулятор («соль» / мефедрон) интраназально" oninput="updateAll()"
                         class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:border-medical-600 outline-none transition">
                 </div>
                 <div>
-                    <label class="block text-xs font-semibold text-slate-600 mb-1">Безопасность бригады / вызов полиции:</label>
+                    <label id="lbl-safety" class="block text-xs font-semibold text-slate-600 mb-1">Безопасность бригады / вызов полиции:</label>
                     <input type="text" id="safetyInfo" placeholder="осмотр в присутствии сотрудников полиции, пациент обезоружен" oninput="updateAll()"
                         class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:border-medical-600 outline-none transition">
                 </div>
@@ -84,78 +84,78 @@
         <!-- БЛОК 2: Витальные показатели (контроль гипертермии, тахикардии и криза) -->
         <section class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 space-y-4">
             <div class="flex items-center justify-between gap-2">
-                <h2 class="text-base sm:text-lg font-bold text-medical-600">2. Витальные показатели и уровень возбуждения (RASS)</h2>
+                <h2 id="s2-title" class="text-base sm:text-lg font-bold text-medical-600">2. Витальные показатели и уровень возбуждения (RASS)</h2>
                 <span id="rass-badge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800">RASS: +2</span>
             </div>
 
             <div class="grid grid-cols-2 sm:grid-cols-6 gap-3">
                 <div>
-                    <label class="block text-xs font-semibold text-slate-600 mb-1">ЧСС (уд/мин):</label>
+                    <label id="lbl-hr" class="block text-xs font-semibold text-slate-600 mb-1">ЧСС (уд/мин):</label>
                     <input type="number" id="hr" inputmode="numeric" placeholder="142" oninput="updateAll()"
                         class="w-full rounded-xl border-2 border-medical-600/50 bg-medical-50/40 px-3 py-2.5 text-base font-extrabold text-medical-800 focus:bg-white outline-none transition">
                 </div>
                 <div>
-                    <label class="block text-xs font-semibold text-slate-600 mb-1">АД (мм рт.ст.):</label>
+                    <label id="lbl-bp" class="block text-xs font-semibold text-slate-600 mb-1">АД (мм рт.ст.):</label>
                     <input type="text" id="bp" placeholder="175/105" oninput="updateAll()"
                         class="w-full rounded-xl border-2 border-medical-600/50 bg-medical-50/40 px-3 py-2.5 text-base font-extrabold text-medical-800 focus:bg-white outline-none transition">
                 </div>
                 <div>
-                    <label class="block text-xs font-semibold text-slate-600 mb-1">t° тела (°C):</label>
+                    <label id="lbl-temp" class="block text-xs font-semibold text-slate-600 mb-1">t° тела (°C):</label>
                     <input type="number" id="temp" step="0.1" inputmode="decimal" placeholder="38.9" oninput="updateAll()"
                         class="w-full rounded-xl border-2 border-medical-600/50 bg-medical-50/40 px-3 py-2.5 text-base font-extrabold text-medical-800 focus:bg-white outline-none transition">
                 </div>
                 <div>
-                    <label class="block text-xs font-semibold text-slate-600 mb-1">ЧДД (в мин):</label>
+                    <label id="lbl-rr" class="block text-xs font-semibold text-slate-600 mb-1">ЧДД (в мин):</label>
                     <input type="number" id="rr" inputmode="numeric" placeholder="26" oninput="updateAll()"
                         class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-semibold focus:border-medical-600 outline-none transition">
                 </div>
                 <div>
-                    <label class="block text-xs font-semibold text-slate-600 mb-1">SpO₂ (%):</label>
+                    <label id="lbl-spo2" class="block text-xs font-semibold text-slate-600 mb-1">SpO₂ (%):</label>
                     <input type="number" id="spo2" inputmode="numeric" placeholder="96" oninput="updateAll()"
                         class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-semibold focus:border-medical-600 outline-none transition">
                 </div>
                 <div>
-                    <label class="block text-xs font-semibold text-slate-600 mb-1">Глюкоза:</label>
+                    <label id="lbl-glucose" class="block text-xs font-semibold text-slate-600 mb-1">Глюкоза:</label>
                     <input type="number" id="glucose" step="0.1" inputmode="decimal" placeholder="6.2" oninput="updateAll()"
                         class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-semibold focus:border-medical-600 outline-none transition">
                 </div>
             </div>
 
             <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">Уровень возбуждения / седации по шкале RASS:</label>
+                <label id="lbl-rass" class="block text-xs font-semibold text-slate-600 mb-1">Уровень возбуждения / седации по шкале RASS:</label>
                 <select id="rassSelect" onchange="updateAll()"
                     class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm bg-white focus:border-medical-600 outline-none transition">
-                    <option value="+4">+4 Боевой / агрессивный (непосредственная опасность для персонала)</option>
-                    <option value="+3">+3 Очень возбуждённый (агрессивен, срывает катетеры/датчики)</option>
-                    <option value="+2" selected>+2 Возбуждённый (частые бесцельные движения, выраженная тревога)</option>
-                    <option value="+1">+1 Беспокойный (тревожен, но движения неагрессивные)</option>
-                    <option value="-2">-2 / -3 Угнетение сознания / сопор (после приёма синтетических каннабиноидов)</option>
-                    <option value="-4">-4 / -5 Глубокая седация / кома (не реагирует на голос / боль)</option>
+                    <option id="rass-p4" value="+4">+4 Боевой / агрессивный (непосредственная опасность для персонала)</option>
+                    <option id="rass-p3" value="+3">+3 Очень возбуждённый (агрессивен, срывает катетеры/датчики)</option>
+                    <option id="rass-p2" value="+2" selected>+2 Возбуждённый (частые бесцельные движения, выраженная тревога)</option>
+                    <option id="rass-p1" value="+1">+1 Беспокойный (тревожен, но движения неагрессивные)</option>
+                    <option id="rass-m2" value="-2">-2 / -3 Угнетение сознания / сопор (после приёма синтетических каннабиноидов)</option>
+                    <option id="rass-m4" value="-4">-4 / -5 Глубокая седация / кома (не реагирует на голос / боль)</option>
                 </select>
             </div>
         </section>
 
         <!-- БЛОК 3: Токсидром и соматические проявления -->
         <section class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 space-y-4">
-            <h2 class="text-base sm:text-lg font-bold text-medical-600">3. Психоневрологический и вегетативный статус</h2>
+            <h2 id="s3-title" class="text-base sm:text-lg font-bold text-medical-600">3. Психоневрологический и вегетативный статус</h2>
 
             <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1.5">Симпатомиметический / психотический статус:</label>
+                <label id="lbl-psych" class="block text-xs font-semibold text-slate-600 mb-1.5">Симпатомиметический / психотический статус:</label>
                 <div class="flex flex-wrap gap-2" id="group-psych"></div>
             </div>
 
             <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1.5">Кардиотоксичность, ЭКГ и осложнения:</label>
+                <label id="lbl-cardio" class="block text-xs font-semibold text-slate-600 mb-1.5">Кардиотоксичность, ЭКГ и осложнения:</label>
                 <div class="flex flex-wrap gap-2" id="group-cardio"></div>
             </div>
         </section>
 
         <!-- БЛОК 4: Медикаментозная седация и помощь -->
         <section class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 space-y-4">
-            <h2 class="text-base sm:text-lg font-bold text-medical-600">4. Седация, охлаждение, инфузия и маршрутизация</h2>
+            <h2 id="s4-title" class="text-base sm:text-lg font-bold text-medical-600">4. Седация, охлаждение, инфузия и маршрутизация</h2>
 
             <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1.5">Нажмите на препараты / манипуляции для добавления в карту:</label>
+                <label id="lbl-therapy" class="block text-xs font-semibold text-slate-600 mb-1.5">Нажмите на препараты / манипуляции для добавления в карту:</label>
                 <div class="flex flex-wrap gap-1.5 mb-2.5" id="group-therapy-chips"></div>
                 <textarea id="therapyInput" rows="3" placeholder="Sol. Diazepami 0,5% — 2,0 ml (10 мг) в/в медленно; Sol. Natrii chloridi 0,9% — 500,0 ml в/в капельно..." oninput="updateAll()"
                     class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:border-medical-600 outline-none transition resize-y"></textarea>
@@ -163,17 +163,17 @@
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                    <label class="block text-xs font-semibold text-slate-600 mb-1">Динамика после седации и инфузии:</label>
+                    <label id="lbl-dynamics" class="block text-xs font-semibold text-slate-600 mb-1">Динамика после седации и инфузии:</label>
                     <input type="text" id="dynamics" placeholder="психомоторное возбуждение купировано (RASS 0), ЧСС снизилась до 104" oninput="updateAll()"
                         class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-medical-600 outline-none transition">
                 </div>
                 <div>
-                    <label class="block text-xs font-semibold text-slate-600 mb-1">Маршрутизация / исход:</label>
+                    <label id="lbl-outcome" class="block text-xs font-semibold text-slate-600 mb-1">Маршрутизация / исход:</label>
                     <select id="outcomeSelect" onchange="updateAll()"
                         class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm bg-white focus:border-medical-600 outline-none transition">
-                        <option value="tox_hosp">Госпитализация в токсикологическое отделение</option>
-                        <option value="icu">Экстренная госпитализация в ОРИТ (гипертермия > 39,5°C / судороги / аритмия / кома)</option>
-                        <option value="psych_hosp">Госпитализация в острый психиатрический / наркологический стационар (острый психоз без соматической декомпенсации)</option>
+                        <option id="opt-tox" value="tox_hosp">Госпитализация в токсикологическое отделение</option>
+                        <option id="opt-icu" value="icu">Экстренная госпитализация в ОРИТ (гипертермия > 39,5°C / судороги / аритмия / кома)</option>
+                        <option id="opt-psych" value="psych_hosp">Госпитализация в острый психиатрический / наркологический стационар (острый психоз без соматической декомпенсации)</option>
                     </select>
                 </div>
             </div>
@@ -194,8 +194,8 @@
         <!-- БЛОК 6: МОНОЛИТНЫЙ STATUS LOCALIS -->
         <section class="bg-medical-50 rounded-2xl p-5 border border-medical-600/25 shadow-sm">
             <div class="flex items-center justify-between gap-2 mb-2.5">
-                <h3 class="text-sm font-bold text-medical-700">Готовый текст для карты вызова (Status localis):</h3>
-                <button type="button" onclick="copyText('report-preview')" class="shrink-0 text-xs font-semibold text-medical-700 bg-white hover:bg-medical-100 px-3 py-1.5 rounded-lg border border-medical-600/30 transition">
+                <h3 id="s6-title" class="text-sm font-bold text-medical-700">Готовый текст для карты вызова (Status localis):</h3>
+                <button type="button" id="btn-copy-small" onclick="copyText('report-preview')" class="shrink-0 text-xs font-semibold text-medical-700 bg-white hover:bg-medical-100 px-3 py-1.5 rounded-lg border border-medical-600/30 transition">
                     Копировать
                 </button>
             </div>
@@ -207,7 +207,7 @@
 
     <div class="fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur-md border-t border-slate-200 p-3.5 z-20 shadow-lg">
         <div class="max-w-3xl mx-auto">
-            <button type="button" onclick="copyText('report-preview')" class="w-full bg-medical-600 hover:bg-medical-700 active:scale-[0.99] text-white font-semibold py-3.5 px-6 rounded-xl shadow-md flex items-center justify-center gap-2 transition text-base">
+            <button type="button" id="btn-copy-main" onclick="copyText('report-preview')" class="w-full bg-medical-600 hover:bg-medical-700 active:scale-[0.99] text-white font-semibold py-3.5 px-6 rounded-xl shadow-md flex items-center justify-center gap-2 transition text-base">
                 Скопировать Status localis в карту
             </button>
         </div>
@@ -224,29 +224,116 @@
 
         const OPTIONS = {
             types: [
-                { id: 'cathinones', icd: 'T43.6', ru: 'Синтетические катиноны / стимуляторы («соли», мефедрон, α-PVP)', kz: 'Синтетикалық катинондар / стимуляторлар («тұздар», мефедрон)', textRu: 'острое отравление синтетическими психостимуляторами (катинонами)' },
-                { id: 'cannabinoids', icd: 'T40.7', ru: 'Синтетические каннабиноиды («спайс» — волнообразное течение: возбуждение / кома)', kz: 'Синтетикалық каннабиноидтар («спайс» — қозу / кома)', textRu: 'острое отравление синтетическими каннабиноидами' },
-                { id: 'mixed_new_psy', icd: 'T40.9', ru: 'Неуточнённое синтетическое ПАВ / микст', kz: 'Белгісіз синтетикалық ББЗ / микст', textRu: 'острое отравление неуточнённым синтетическим психоактивным веществом' }
+                {
+                    id: 'cathinones',
+                    icd: 'T43.6',
+                    ru: 'Синтетические катиноны / стимуляторы («соли», мефедрон, α-PVP)',
+                    kz: 'Синтетикалық катинондар / стимуляторлар («тұздар», мефедрон, α-PVP)',
+                    textRu: 'острое отравление синтетическими психостимуляторами (катинонами)',
+                    textKz: 'синтетикалық психостимуляторлармен (катинондармен) жедел улану'
+                },
+                {
+                    id: 'cannabinoids',
+                    icd: 'T40.7',
+                    ru: 'Синтетические каннабиноиды («спайс» — волнообразное течение: возбуждение / кома)',
+                    kz: 'Синтетикалық каннабиноидтар («спайс» — толқын тәрізді ағым: қозу / кома)',
+                    textRu: 'острое отравление синтетическими каннабиноидами',
+                    textKz: 'синтетикалық каннабиноидтармен жедел улану'
+                },
+                {
+                    id: 'mixed_new_psy',
+                    icd: 'T40.9',
+                    ru: 'Неуточнённое синтетическое ПАВ / микст',
+                    kz: 'Белгісіз синтетикалық ББЗ / микст',
+                    textRu: 'острое отравление неуточнённым синтетическим психоактивным веществом',
+                    textKz: 'нақтыланбаған синтетикалық психобелсенді затпен жедел улану'
+                }
             ],
             psych: [
-                { id: 'agitation', ru: 'Выраженное психомоторное возбуждение, двигательное беспокойство', kz: 'Айқын психомоторлық қозу, қозғалыс мазасыздығы', textRu: 'выраженное психомоторное возбуждение, неусидчивость, суетливость' },
-                { id: 'hallucinations', ru: 'Галлюцинации, бредовые идеи преследования, дезориентация', kz: 'Галлюцинациялар, қудалау сандырағы, бағдарсыздық', textRu: 'продуктивная психотическая симптоматика (зрительные/слуховые галлюцинации, идеи преследования), дезориентирован в месте и времени' },
-                { id: 'mydriasis_sweat', ru: 'Выраженный мидриаз, профузный пот, тремор конечностей, тризм', kz: 'Айқын мидриаз, қатты терлеу, аяқ-қол дірілі, тризм', textRu: 'симпатомиметический синдром: выраженный мидриаз со слабой фотореакцией, профузный гипергидроз, тремор, тризм жевательной мускулатуры' },
-                { id: 'seizures', ru: 'Судорожный приступ / миоклонии', kz: 'Тырысу ұстамасы / миоклониялар', textRu: 'отмечались генерализованные тонико-клонические судороги' },
-                { id: 'coma_wave', ru: 'Волнообразное угнетение сознания до сопора / комы', kz: 'Сананың сопор / комаға дейін толқын тәрізді тежелуі', textRu: 'волнообразное течение интоксикации со сменой возбуждения на угнетение сознания и рвоту' }
+                {
+                    id: 'agitation',
+                    ru: 'Выраженное психомоторное возбуждение, двигательное беспокойство',
+                    kz: 'Айқын психомоторлық қозу, қозғалыс мазасыздығы',
+                    textRu: 'выраженное психомоторное возбуждение, неусидчивость, суетливость',
+                    textKz: 'айқын психомоторлық қозу, тынымсыздық, әбігерлену'
+                },
+                {
+                    id: 'hallucinations',
+                    ru: 'Галлюцинации, бредовые идеи преследования, дезориентация',
+                    kz: 'Галлюцинациялар, қудалау сандырағы, бағдарсыздық',
+                    textRu: 'продуктивная психотическая симптоматика (зрительные/слуховые галлюцинации, идеи преследования), дезориентирован в месте и времени',
+                    textKz: 'өнімді психотикалық симптоматика (көру/есту галлюцинациялары, қудалау идеялары), уақыт пен кеңістікте бағдары бұзылған'
+                },
+                {
+                    id: 'mydriasis_sweat',
+                    ru: 'Выраженный мидриаз, профузный пот, тремор конечностей, тризм',
+                    kz: 'Айқын мидриаз, қатты терлеу, аяқ-қол дірілі, тризм',
+                    textRu: 'симпатомиметический синдром: выраженный мидриаз со слабой фотореакцией, профузный гипергидроз, тремор, тризм жевательной мускулатуры',
+                    textKz: 'симпатомиметикалық синдром: фотореакциясы әлсіз айқын мидриаз, профузды гипергидроз, тремор, шайнау бұлшықеттерінің тризмі'
+                },
+                {
+                    id: 'seizures',
+                    ru: 'Судорожный приступ / миоклонии',
+                    kz: 'Тырысу ұстамасы / миоклониялар',
+                    textRu: 'отмечались генерализованные тонико-клонические судороги',
+                    textKz: 'жайылған тонико-клоникалық тырысулар байқалды'
+                },
+                {
+                    id: 'coma_wave',
+                    ru: 'Волнообразное угнетение сознания до сопора / комы',
+                    kz: 'Сананың сопор / комаға дейін толқын тәрізді тежелуі',
+                    textRu: 'волнообразное течение интоксикации со сменой возбуждения на угнетение сознания и рвоту',
+                    textKz: 'қозудың сананың тежелуімен және құсумен алмасуымен жүретін интоксикацияның толқын тәрізді ағымы'
+                }
             ],
             cardio: [
-                { id: 'sinus_tachy_ecg', ru: 'Синусовая тахикардия / наджелудочковая тахиаритмия на ЭКГ', kz: 'ЭКГ-да синустық тахикардия / қарыншаүстілік тахиаритмия', textRu: 'На ЭКГ регистрируется выраженная синусовая тахикардия.' },
-                { id: 'chest_pain_ischemia', ru: 'Боли за грудиной / ишемия миокарда (вазоспазм)', kz: 'Төс артындағы ауырсыну / миокард ишемиясы (вазоспазм)', textRu: 'Предъявляет жалобы на давящие боли за грудиной (коронароспазм на фоне симпатомиметиков).' },
-                { id: 'hyperthermia_risk', ru: 'Гипертермия > 38,5°C, мышечная ригидность (риск рабдомиолиза)', kz: 'Гипертермия > 38,5°C, бұлшықет ригидтілігі (рабдомиолиз қаупі)', textRu: 'Выраженная гипертермия и мышечная ригидность (высокий риск рабдомиолиза и ОПП).' }
+                {
+                    id: 'sinus_tachy_ecg',
+                    ru: 'Синусовая тахикардия / наджелудочковая тахиаритмия на ЭКГ',
+                    kz: 'ЭКГ-да синустық тахикардия / қарыншаүстілік тахиаритмия',
+                    textRu: 'На ЭКГ регистрируется выраженная синусовая тахикардия.',
+                    textKz: 'ЭКГ-да айқын синустық тахикардия тіркеледі.'
+                },
+                {
+                    id: 'chest_pain_ischemia',
+                    ru: 'Боли за грудиной / ишемия миокарда (вазоспазм)',
+                    kz: 'Төс артындағы ауырсыну / миокард ишемиясы (вазоспазм)',
+                    textRu: 'Предъявляет жалобы на давящие боли за грудиной (коронароспазм на фоне симпатомиметиков).',
+                    textKz: 'Төс артындағы қысып ауырсынуға шағымданады (симпатомиметиктер аясындағы коронароспазм).'
+                },
+                {
+                    id: 'hyperthermia_risk',
+                    ru: 'Гипертермия > 38,5°C, мышечная ригидность (риск рабдомиолиза)',
+                    kz: 'Гипертермия > 38,5°C, бұлшықет ригидтілігі (рабдомиолиз қаупі)',
+                    textRu: 'Выраженная гипертермия и мышечная ригидность (высокий риск рабдомиолиза и ОПП).',
+                    textKz: 'Айқын гипертермия және бұлшықет ригидтілігі (рабдомиолиз және ЖБЖ дамуының жоғары қаупі).'
+                }
             ],
             therapyChips: [
-                'Sol. Diazepami 0,5% — 2,0 ml (10 мг) в/в медленно (базовая терапия возбуждения, тахикардии и гипертензии!)',
-                'Sol. Midazolami 5–10 мг в/м или в/в (при затруднённом венозном доступе)',
-                'Физическое охлаждение (пузыри со льдом к магистральным сосудам, обтирание водой)',
-                'Sol. Natrii chloridi 0,9% — 500,0–1000,0 ml в/в капельно (профилактика рабдомиолиза и ОПП)',
-                'Sol. Magnesii sulfatis 25% — 10,0 ml в/в капельно на физ. растворе',
-                'ЭКГ в 12 отведениях и глюкометрия выполнены (нейролептики и бета-блокаторы не вводились!)'
+                {
+                    ru: 'Sol. Diazepami 0,5% — 2,0 ml (10 мг) в/в медленно (базовая терапия возбуждения, тахикардии и гипертензии!)',
+                    kz: 'Sol. Diazepami 0,5% — 2,0 ml (10 мг) көктамырға баяу (қозу, тахикардия және гипертензияның негізгі емі!)'
+                },
+                {
+                    ru: 'Sol. Midazolami 5–10 мг в/м или в/в (при затруднённом венозном доступе)',
+                    kz: 'Sol. Midazolami 5–10 мг б/е немесе к/т (көктамырға қолжетімділік қиын болғанда)'
+                },
+                {
+                    ru: 'Физическое охлаждение (пузыри со льдом к магистральным сосудам, обтирание водой)',
+                    kz: 'Физикалық салқындату (магистральды тамырларға мұзды мұйық қою, сумен сүрту)'
+                },
+                {
+                    ru: 'Sol. Natrii chloridi 0,9% — 500,0–1000,0 ml в/в капельно (профилактика рабдомиолиза и ОПП)',
+                    kz: 'Sol. Natrii chloridi 0,9% — 500,0–1000,0 ml көктамырға тамшылатып (рабдомиолиз және ЖБЖ алдын алу)'
+                },
+                {
+                    ru: 'Sol. Magnesii sulfatis 25% — 10,0 ml в/в капельно на физ. растворе',
+                    kz: 'Sol. Magnesii sulfatis 25% — 10,0 ml физ. ерітіндіде көктамырға тамшылатып'
+                },
+                {
+                    ru: 'ЭКГ в 12 отведениях и глюкометрия выполнены (нейролептики и бета-блокаторы не вводились!)',
+                    kz: '12 тіркемеде ЭКГ және глюкометрия жасалды (нейролептиктер мен бета-блокаторлар енгізілген жоқ!)'
+                }
             ]
         };
 
@@ -262,7 +349,62 @@
             const cls = active => 'px-2.5 py-1.5 text-xs font-bold transition ' + (active ? 'bg-white text-medical-700' : 'text-white/85 hover:bg-white/10');
             document.getElementById('btn-lang-ru').className = cls(lang === 'ru');
             document.getElementById('btn-lang-kz').className = cls(lang === 'kz');
-            renderGroups(); renderCert(); updateAll();
+
+            updateLangUI();
+            renderGroups();
+            renderCert();
+            updateAll();
+        }
+
+        function updateLangUI() {
+            document.getElementById('hdr-title').textContent = K('Отравление синтетическими ПАВ (катиноны / каннабиноиды)', 'Синтетикалық ПБЗ-мен улану (катинондар / каннабиноидтар)');
+            document.getElementById('hdr-sub').textContent = K('Симпатомиметический токсидром, шкала RASS, гипертермия, кардиотоксичность и Status localis', 'Симпатомиметикалық токсидром, RASS шкаласы, гипертермия, кардиотоксикалық әсер және Status localis');
+            document.getElementById('btn-reset').textContent = K('Сброс', 'Тазалау');
+
+            document.getElementById('s1-title').textContent = K('1. Группа ПАВ и обстоятельства вызова', '1. ПБЗ тобы және шақыру мән-жайлары');
+            document.getElementById('lbl-type').textContent = K('Ведущий клинический синдром / группа веществ:', 'Негізгі клиникалық синдром / заттар тобы:');
+            document.getElementById('lbl-substance').textContent = K('Употреблённое вещество / путь (со слов):', 'Қабылданған зат / енгізу жолы (сөзінен):');
+            document.getElementById('substanceName').placeholder = K('синтетический стимулятор («соль» / мефедрон) интраназально', 'синтетикалық стимулятор («тұз» / мефедрон) интраназальды');
+            document.getElementById('lbl-safety').textContent = K('Безопасность бригады / вызов полиции:', 'Бригада қауіпсіздігі / полиция шақыру:');
+            document.getElementById('safetyInfo').placeholder = K('осмотр в присутствии сотрудников полиции, пациент обезоружен', 'полиция қызметкерлерінің қатысуымен қаралды, пациент қарусыздандырылған');
+
+            document.getElementById('s2-title').textContent = K('2. Витальные показатели и уровень возбуждения (RASS)', '2. Витальды көрсеткіштер және қозу деңгейі (RASS)');
+            document.getElementById('lbl-hr').textContent = K('ЧСС (уд/мин):', 'ЖСЖ (соққы/мин):');
+            document.getElementById('lbl-bp').textContent = K('АД (мм рт.ст.):', 'ҚҚ (сын.бағ.мм):');
+            document.getElementById('lbl-temp').textContent = K('t° тела (°C):', 'Дене t° (°C):');
+            document.getElementById('lbl-rr').textContent = K('ЧДД (в мин):', 'ТАЖ (минутына):');
+            document.getElementById('lbl-spo2').textContent = K('SpO₂ (%):', 'SpO₂ (%):');
+            document.getElementById('lbl-glucose').textContent = K('Глюкоза:', 'Глюкоза:');
+            document.getElementById('lbl-rass').textContent = K('Уровень возбуждения / седации по шкале RASS:', 'RASS шкаласы бойынша қозу / седация деңгейі:');
+
+            document.getElementById('rass-p4').textContent = K('+4 Боевой / агрессивный (непосредственная опасность для персонала)', '+4 Ұрысқақ / агрессивті (қызметкерлерге тікелей қауіп төндіреді)');
+            document.getElementById('rass-p3').textContent = K('+3 Очень возбуждённый (агрессивен, срывает катетеры/датчики)', '+3 Өте қозған (агрессивті, катетерлерді/датчиктерді жұлып тастайды)');
+            document.getElementById('rass-p2').textContent = K('+2 Возбуждённый (частые бесцельные движения, выраженная тревога)', '+2 Қозған (жиі мақсатсыз қимылдар, айқын үрей)');
+            document.getElementById('rass-p1').textContent = K('+1 Беспокойный (тревожен, но движения неагрессивные)', '+1 Мазасыз (үрейлі, бірақ қимылдары агрессивті емес)');
+            document.getElementById('rass-m2').textContent = K('-2 / -3 Угнетение сознания / сопор (после приёма синтетических каннабиноидов)', '-2 / -3 Сананың тежелуі / сопор (синтетикалық каннабиноидтардан кейін)');
+            document.getElementById('rass-m4').textContent = K('-4 / -5 Глубокая седация / кома (не реагирует на голос / боль)', '-4 / -5 Терең седация / кома (дауысқа / ауырсынуға жауап бермейді)');
+
+            document.getElementById('s3-title').textContent = K('3. Психоневрологический и вегетативный статус', '3. Психоневрологиялық және вегетативті статус');
+            document.getElementById('lbl-psych').textContent = K('Симпатомиметический / психотический статус:', 'Симпатомиметикалық / психотикалық статус:');
+            document.getElementById('lbl-cardio').textContent = K('Кардиотоксичность, ЭКГ и осложнения:', 'Кардиотоксикалық әсер, ЭКГ және асқынулар:');
+
+            document.getElementById('s4-title').textContent = K('4. Седация, охлаждение, инфузия и маршрутизация', '4. Седация, салқындату, инфузия және маршруттау');
+            document.getElementById('lbl-therapy').textContent = K('Нажмите на препараты / манипуляции для добавления в карту:', 'Картаға қосу үшін дәрілерді / емшараларды басыңыз:');
+            document.getElementById('therapyInput').placeholder = K(
+                'Sol. Diazepami 0,5% — 2,0 ml (10 мг) в/в медленно; Sol. Natrii chloridi 0,9% — 500,0 ml в/в капельно...',
+                'Sol. Diazepami 0,5% — 2,0 ml (10 мг) көктамырға баяу; Sol. Natrii chloridi 0,9% — 500,0 ml көктамырға тамшылатып...'
+            );
+            document.getElementById('lbl-dynamics').textContent = K('Динамика после седации и инфузии:', 'Седация мен инфузиядан кейінгі динамика:');
+            document.getElementById('dynamics').placeholder = K('психомоторное возбуждение купировано (RASS 0), ЧСС снизилась до 104', 'психомоторлық қозу басылды (RASS 0), ЖСЖ 104-ке дейін төмендеді');
+            document.getElementById('lbl-outcome').textContent = K('Маршрутизация / исход:', 'Маршруттау / нәтиже:');
+
+            document.getElementById('opt-tox').textContent = K('Госпитализация в токсикологическое отделение', 'Токсикологиялық бөлімшеге госпитализация');
+            document.getElementById('opt-icu').textContent = K('Экстренная госпитализация в ОРИТ (гипертермия > 39,5°C / судороги / аритмия / кома)', 'ЖРБ-ға шұғыл госпитализация (гипертермия > 39,5°C / тырысулар / аритмия / кома)');
+            document.getElementById('opt-psych').textContent = K('Госпитализация в острый психиатрический / наркологический стационар (острый психоз без соматической декомпенсации)', 'Жедел психиатриялық / наркологиялық стационарға госпитализация (соматикалық декомпенсациясыз жедел психоз)');
+
+            document.getElementById('s6-title').textContent = K('Готовый текст для карты вызова (Status localis):', 'Шақыру картасына дайын мәтін (Status localis):');
+            document.getElementById('btn-copy-small').textContent = K('Копировать', 'Көшіру');
+            document.getElementById('btn-copy-main').textContent = K('Скопировать Status localis в карту', 'Status localis-ті картаға көшіру');
         }
 
         function renderGroups() {
@@ -284,16 +426,17 @@
 
             const thBox = document.getElementById('group-therapy-chips');
             thBox.innerHTML = '';
-            OPTIONS.therapyChips.forEach(drug => {
+            OPTIONS.therapyChips.forEach(item => {
+                const label = K(item.ru, item.kz);
                 const btn = document.createElement('button');
                 btn.type = 'button';
                 btn.className = 'px-2.5 py-1 rounded-lg text-xs font-medium bg-medical-50/80 hover:bg-medical-100 text-medical-800 border border-medical-600/20 transition active:scale-95 text-left';
-                btn.textContent = `+ ${drug}`;
+                btn.textContent = `+ ${label}`;
                 btn.onclick = () => {
                     const ta = document.getElementById('therapyInput');
                     const cur = ta.value.trim();
-                    if (!cur) ta.value = drug;
-                    else if (!cur.includes(drug)) ta.value = `${cur}; ${drug}`;
+                    if (!cur) ta.value = label;
+                    else if (!cur.includes(label)) ta.value = `${cur}; ${label}`;
                     updateAll();
                 };
                 thBox.appendChild(btn);
@@ -317,7 +460,7 @@
 
         function updateAll() {
             const typeObj = OPTIONS.types.find(t => t.id === selected.type);
-            document.getElementById('icd-badge').textContent = `МКБ-10: ${typeObj.icd}`;
+            document.getElementById('icd-badge').textContent = `${K('МКБ-10', 'АХЖ-10')}: ${typeObj.icd}`;
 
             const rass = document.getElementById('rassSelect').value;
             document.getElementById('rass-badge').textContent = `RASS: ${rass}`;
@@ -338,48 +481,81 @@
             const tlTactics = document.getElementById('tl-tactics');
 
             tlBadge.textContent = isCritical
-                ? 'КРАСНЫЙ — ВОЗБУЖДЁННЫЙ ДЕЛИРИЙ / ГИПЕРТЕРМИЯ / КАРДИОТОКСИЧНОСТЬ'
-                : 'КРАСНЫЙ / ЖЁЛТЫЙ — ОСТРЫЙ ТОКСИЧЕСКИЙ ПСИХОЗ / СИМПАТОМИМЕТИЧЕСКИЙ СИНДРОМ';
-            tlTitle.textContent = 'Препарат выбора — бензодиазепины (Диазепам / Мидазолам) + активное охлаждение и инфузия!';
-            tlTactics.textContent =
-                'Важно: 1) При агрессии (RASS +3/+4) обеспечить безопасность бригады (вызов полиции «102»); 2) Купировать возбуждение, тахикардию и гипертензию диазепамом 10 мг в/в (при отсутствии вены — мидазолам 5–10 мг в/м); 3) Избегать нейролептиков (галоперидол усиливает гипертермию и удлиняет QT!) и неселективных бета-блокаторов (риск парадоксальной гипертензии); 4) При t° > 38,5°C — физическое охлаждение и кристаллоиды в/в (профилактика рабдомиолиза).';
+                ? K('КРАСНЫЙ — ВОЗБУЖДЁННЫЙ ДЕЛИРИЙ / ГИПЕРТЕРМИЯ / КАРДИОТОКСИЧНОСТЬ', 'ҚЫЗЫЛ — ҚОЗҒАН ДЕЛИРИЙ / ГИПЕРТЕРМИЯ / КАРДИОТОКСИКАЛЫҚ ӘСЕР')
+                : K('КРАСНЫЙ / ЖЁЛТЫЙ — ОСТРЫЙ ТОКСИЧЕСКИЙ ПСИХОЗ / СИМПАТОМИМЕТИЧЕСКИЙ СИНДРОМ', 'ҚЫЗЫЛ / САРЫ — ЖЕДЕЛ ТОКСИКАЛЫҚ ПСИХОЗ / СИМПАТОМИМЕТИКАЛЫҚ СИНДРОМ');
 
+            tlTitle.textContent = K(
+                'Препарат выбора — бензодиазепины (Диазепам / Мидазолам) + активное охлаждение и инфузия!',
+                'Таңдау препараты — бензодиазепиндер (Диазепам / Мидазолам) + белсенді салқындату және инфузия!'
+            );
+
+            tlTactics.textContent = K(
+                'Важно: 1) При агрессии (RASS +3/+4) обеспечить безопасность бригады (вызов полиции «102»); 2) Купировать возбуждение, тахикардию и гипертензию диазепамом 10 мг в/в (при отсутствии вены — мидазолам 5–10 мг в/м); 3) Избегать нейролептиков (галоперидол усиливает гипертермию и удлиняет QT!) и неселективных бета-блокаторов (риск парадоксальной гипертензии); 4) При t° > 38,5°C — физическое охлаждение и кристаллоиды в/в (профилактика рабдомиолиза).',
+                'Маңызды: 1) Агрессия кезінде (RASS +3/+4) бригада қауіпсіздігін қамтамасыз ету («102» полиция шақыру); 2) Қозуды, тахикардияны және гипертензияны диазепам 10 мг в/і енгізу арқылы басу (көктамыр болмаса — мидазолам 5–10 мг б/е); 3) Нейролептиктерден (галоперидол гипертермияны күшейтеді және QT ұзартады!) және селективті емес бета-блокаторлардан (парадоксалды гипертензия қаупі) аулақ болу; 4) t° > 38,5°C кезінде — физикалық салқындату және кристаллоидтар в/і (рабдомиолиздің алдын алу).'
+            );
+
+            // Формирование Status localis (RU / ҚАЗ)
             const parts = [];
             const sub = document.getElementById('substanceName').value.trim();
             const safe = document.getElementById('safetyInfo').value.trim();
 
-            let intro = `При осмотре состояние пациента тяжёлое, клиническая картина укладывается в ${typeObj.textRu}`;
+            let intro = K(
+                `При осмотре состояние пациента тяжёлое, клиническая картина укладывается в ${typeObj.textRu}`,
+                `Қарап тексеру кезінде пациенттің жағдайы ауыр, клиникалық көрінісі ${typeObj.textKz} белгілеріне сәйкес келеді`
+            );
             if (sub) intro += ` (${sub})`;
             intro += '.';
             parts.push(intro);
 
-            if (safe) parts.push(`Условия осмотра: ${safe}.`);
+            if (safe) {
+                parts.push(K(`Условия осмотра: ${safe}.`, `Қарап тексеру жағдайлары: ${safe}.`));
+            }
 
-            const psychList = OPTIONS.psych.filter(p => selected.psych.has(p.id)).map(p => p.textRu);
-            if (psychList.length) parts.push(`В психоневрологическом и вегетативном статусе (уровень по шкале RASS ${rass}): ${psychList.join('; ')}.`);
+            const psychList = OPTIONS.psych.filter(p => selected.psych.has(p.id)).map(p => K(p.textRu, p.textKz));
+            if (psychList.length) {
+                parts.push(K(
+                    `В психоневрологическом и вегетативном статусе (уровень по шкале RASS ${rass}): ${psychList.join('; ')}.`,
+                    `Психоневрологиялық және вегетативті статусында (RASS шкаласы бойынша деңгейі ${rass}): ${psychList.join('; ')}.`
+                ));
+            }
 
-            const cardioList = OPTIONS.cardio.filter(c => selected.cardio.has(c.id)).map(c => c.textRu);
+            const cardioList = OPTIONS.cardio.filter(c => selected.cardio.has(c.id)).map(c => K(c.textRu, c.textKz));
             if (cardioList.length) parts.push(cardioList.join(' '));
 
             const vitals = [];
-            if (!isNaN(hr)) vitals.push(`ЧСС ${hr} уд/мин`);
-            if (bp) vitals.push(`АД ${bp} мм рт.ст.`);
-            if (!isNaN(temp)) vitals.push(`t° тела ${temp}°C`);
-            if (rr) vitals.push(`ЧДД ${rr} в мин`);
+            if (!isNaN(hr)) vitals.push(K(`ЧСС ${hr} уд/мин`, `ЖСЖ ${hr} соққы/мин`));
+            if (bp) vitals.push(K(`АД ${bp} мм рт.ст.`, `ҚҚ ${bp} сын.бағ.мм`));
+            if (!isNaN(temp)) vitals.push(K(`t° тела ${temp}°C`, `дене t° ${temp}°C`));
+            if (rr) vitals.push(K(`ЧДД ${rr} в мин`, `ТАЖ минутына ${rr}`));
             if (spo2) vitals.push(`SpO₂ ${spo2}%`);
-            if (gluc) vitals.push(`глюкоза ${gluc} ммоль/л`);
-            if (vitals.length) parts.push(`Объективно: ${vitals.join(', ')}.`);
+            if (gluc) vitals.push(K(`глюкоза ${gluc} ммоль/л`, `глюкоза ${gluc} ммоль/л`));
+            if (vitals.length) {
+                parts.push(K(`Объективно: ${vitals.join(', ')}.`, `Объективті: ${vitals.join(', ')}.`));
+            }
 
             const therapy = document.getElementById('therapyInput').value.trim();
-            if (therapy) parts.push(`Оказана экстренная помощь: ${therapy}.`);
+            if (therapy) {
+                parts.push(K(`Оказана экстренная помощь: ${therapy}.`, `Шұғыл көмек көрсетілді: ${therapy}.`));
+            }
 
             const dyn = document.getElementById('dynamics').value.trim();
-            if (dyn) parts.push(`В динамике на фоне терапии: ${dyn}.`);
+            if (dyn) {
+                parts.push(K(`В динамике на фоне терапии: ${dyn}.`, `Терапия аясында динамикада: ${dyn}.`));
+            }
 
             const outMap = {
-                tox_hosp: 'Пациент транспортирован и госпитализирован в токсикологическое отделение стационара под мониторингом витальных функций.',
-                icu: 'Учитывая выраженную гипертермию, кардиотоксичность и тяжесть интоксикации, пациент экстренно госпитализирован в ОРИТ стационара.',
-                psych_hosp: 'После стабилизации соматических показателей пациент с сохраняющимся острым интоксикационным психозом госпитализирован в специализированный психиатрический (наркологический) стационар.'
+                tox_hosp: K(
+                    'Пациент транспортирован и госпитализирован в токсикологическое отделение стационара под мониторингом витальных функций.',
+                    'Пациент витальды функциялар мониторингімен стационардың токсикологиялық бөлімшесіне жеткізіліп, госпитализацияланды.'
+                ),
+                icu: K(
+                    'Учитывая выраженную гипертермию, кардиотоксичность и тяжесть интоксикации, пациент экстренно госпитализирован в ОРИТ стационара.',
+                    'Айқын гипертермияны, кардиотоксикалық әсерді және интоксикация ауырлығын ескере отырып, пациент стационардың жансақтау және қарқынды терапия бөлімшесіне (ЖРБ) шұғыл госпитализацияланды.'
+                ),
+                psych_hosp: K(
+                    'После стабилизации соматических показателей пациент с сохраняющимся острым интоксикационным психозом госпитализирован в специализированный психиатрический (наркологический) стационар.',
+                    'Соматикалық көрсеткіштер тұрақтанғаннан кейін жедел интоксикациялық психозы сақталған пациент мамандандырылған психиатриялық (наркологиялық) стационарға госпитализацияланды.'
+                )
             };
             parts.push(outMap[document.getElementById('outcomeSelect').value]);
 
@@ -389,8 +565,9 @@
         const CERT_ORG = 'КГП «ОССМП» УЗКО';
         function renderCert() {
             const c = '#006684', c2 = '#005068', bg = '#f0f7fa';
+            const ring = K('УЧЕБНО-СИМУЛЯЦИОННЫЙ ЦЕНТР', 'ОҚУ-СИМУЛЯЦИЯЛЫҚ ОРТАЛЫҒЫ');
             const uid = 'cs' + Math.random().toString(36).slice(2, 7);
-            document.getElementById('cert-badge').innerHTML = `<svg width="78" height="78" viewBox="0 0 120 120" style="flex-shrink:0"><defs><path id="${uid}t" d="M19.9,80.43 A45,45 0 1,1 100.1,80.43" /><path id="${uid}b" d="M19.32,86.41 A48.5,48.5 0 0,0 100.68,86.41" /></defs><circle cx="60" cy="60" r="58" fill="${bg}" stroke="${c}" stroke-width="2.5"/><circle cx="60" cy="60" r="37" fill="none" stroke="${c}" stroke-width="1.2"/><text font-family="Inter, Arial" font-size="7.6" font-weight="700" fill="${c2}"><textPath href="#${uid}t" startOffset="50%" text-anchor="middle">УЧЕБНО-СИМУЛЯЦИОННЫЙ ЦЕНТР</textPath></text><text font-family="Inter, Arial" font-size="8.6" font-weight="800" fill="${c2}"><textPath href="#${uid}b" startOffset="50%" text-anchor="middle">${CERT_ORG}</textPath></text><path d="M53 40 h14 v13 h13 v14 h-13 v13 h-14 v-13 h-13 v-14 h13 z" fill="${c}"/><path d="M51 60 l6 6 l12 -13" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><text x="60" y="91" text-anchor="middle" font-family="Inter, Arial" font-size="8" font-weight="800" fill="${c2}">СМП</text></svg><div class="min-w-0"><div class="text-[11px] font-semibold text-medical-600">Сертифицировано</div><div class="text-sm sm:text-base font-bold text-slate-800">Учебно-симуляционный центр<br>${CERT_ORG}</div><div class="text-xs text-slate-500 mt-0.5">Токсикология: Синтетические наркотические средства (ПАВ)</div></div>`;
+            document.getElementById('cert-badge').innerHTML = `<svg width="78" height="78" viewBox="0 0 120 120" style="flex-shrink:0"><defs><path id="${uid}t" d="M19.9,80.43 A45,45 0 1,1 100.1,80.43" /><path id="${uid}b" d="M19.32,86.41 A48.5,48.5 0 0,0 100.68,86.41" /></defs><circle cx="60" cy="60" r="58" fill="${bg}" stroke="${c}" stroke-width="2.5"/><circle cx="60" cy="60" r="37" fill="none" stroke="${c}" stroke-width="1.2"/><text font-family="Inter, Arial" font-size="${lang === 'kz' ? 8 : 7.6}" font-weight="700" fill="${c2}"><textPath href="#${uid}t" startOffset="50%" text-anchor="middle">${ring}</textPath></text><text font-family="Inter, Arial" font-size="8.6" font-weight="800" fill="${c2}"><textPath href="#${uid}b" startOffset="50%" text-anchor="middle">${CERT_ORG}</textPath></text><path d="M53 40 h14 v13 h13 v14 h-13 v13 h-14 v-13 h-13 v-14 h13 z" fill="${c}"/><path d="M51 60 l6 6 l12 -13" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><text x="60" y="91" text-anchor="middle" font-family="Inter, Arial" font-size="8" font-weight="800" fill="${c2}">${K('СМП', 'ЖМЖ')}</text></svg><div class="min-w-0"><div class="text-[11px] font-semibold text-medical-600">${K('Сертифицировано', 'Сертификатталған')}</div><div class="text-sm sm:text-base font-bold text-slate-800">${K('Учебно-симуляционный центр', 'Оқу-симуляциялық орталығы')}<br>${CERT_ORG}</div><div class="text-xs text-slate-500 mt-0.5">${K('Токсикология: Синтетические наркотические средства (ПАВ)', 'Токсикология: Синтетикалық есірткі заттары (ПБЗ)')}</div></div>`;
         }
 
         function copyText(id) {
@@ -398,7 +575,10 @@
             ta.value = document.getElementById(id).textContent;
             ta.style.position = 'fixed'; ta.style.opacity = '0';
             document.body.appendChild(ta); ta.select();
-            try { document.execCommand('copy'); showToast('Status localis скопирован в карту!'); } catch (e) {}
+            try {
+                document.execCommand('copy');
+                showToast(K('Status localis скопирован в карту!', 'Status localis картаға көшірілді!'));
+            } catch (e) {}
             document.body.removeChild(ta);
         }
 
@@ -407,7 +587,7 @@
             document.getElementById('rassSelect').value = '+2';
             document.getElementById('outcomeSelect').value = 'tox_hosp';
             selected = { type: 'cathinones', psych: new Set(['agitation', 'hallucinations', 'mydriasis_sweat']), cardio: new Set(['sinus_tachy_ecg']) };
-            renderGroups(); updateAll(); showToast('Форма сброшена');
+            renderGroups(); updateAll(); showToast(K('Форма сброшена', 'Пішін тазартылды'));
         }
 
         let toastTimer;

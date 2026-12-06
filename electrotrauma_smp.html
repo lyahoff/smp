@@ -39,8 +39,8 @@
             <div class="flex items-center gap-2.5 min-w-0">
                 <div class="w-8 h-8 rounded-xl bg-white/15 flex items-center justify-center shrink-0 text-lg">⚡</div>
                 <div class="min-w-0">
-                    <h1 class="text-base sm:text-lg font-bold tracking-tight leading-tight truncate">Электротравма / Поражение электрическим током и молнией</h1>
-                    <p class="text-[11px] text-sky-100/85 truncate">Напряжение, петля тока, метки входа/выхода, ЭКГ-мониторинг, рабдомиолиз и Status localis</p>
+                    <h1 data-kz="Электр жарақаты / Электр тогымен және найзағаймен зақымдану" class="text-base sm:text-lg font-bold tracking-tight leading-tight truncate">Электротравма / Поражение электрическим током и молнией</h1>
+                    <p data-kz="Кернеу, ток ілмегі, кіру/шығу белгілері, ЭКГ-мониторинг, рабдомиолиз және Status localis" class="text-[11px] text-sky-100/85 truncate">Напряжение, петля тока, метки входа/выхода, ЭКГ-мониторинг, рабдомиолиз и Status localis</p>
                 </div>
             </div>
             <div class="flex items-center gap-2 shrink-0">
@@ -48,7 +48,7 @@
                     <button type="button" id="btn-lang-ru" onclick="setLang('ru')">RU</button>
                     <button type="button" id="btn-lang-kz" onclick="setLang('kz')">ҚАЗ</button>
                 </div>
-                <button type="button" onclick="resetForm()" class="bg-medical-700 hover:bg-medical-800 active:scale-95 transition px-3 py-1.5 rounded-lg text-sm font-medium shrink-0">Сброс</button>
+                <button type="button" data-kz="Тазалау" onclick="resetForm()" class="bg-medical-700 hover:bg-medical-800 active:scale-95 transition px-3 py-1.5 rounded-lg text-sm font-medium shrink-0">Сброс</button>
             </div>
         </div>
     </header>
@@ -58,30 +58,30 @@
         <!-- БЛОК 1: Источник тока, петля прохождения и безопасность -->
         <section class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 space-y-4">
             <div class="flex items-center justify-between gap-2">
-                <h2 class="text-base sm:text-lg font-bold text-medical-600">1. Источник тока, напряжение и петля прохождения</h2>
+                <h2 data-kz="1. Ток көзі, кернеу және өту ілмегі" class="text-base sm:text-lg font-bold text-medical-600">1. Источник тока, напряжение и петля прохождения</h2>
                 <span id="icd-badge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-300">МКБ-10: T75.4</span>
             </div>
 
             <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1.5">Вид электротравмы:</label>
+                <label data-kz="Электр жарақатының түрі:" class="block text-xs font-semibold text-slate-600 mb-1.5">Вид электротравмы:</label>
                 <div class="flex flex-wrap gap-2" id="group-voltage"></div>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 <div>
-                    <label class="block text-xs font-semibold text-slate-600 mb-1">Петля тока (вход → выход):</label>
+                    <label data-kz="Ток ілмегі (кіру → шығу):" class="block text-xs font-semibold text-slate-600 mb-1">Петля тока (вход → выход):</label>
                     <select id="loopSelect" onchange="updateAll()"
                         class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-xs sm:text-sm bg-white focus:border-medical-600 outline-none transition">
-                        <option value="hand_hand">Верхняя петля: правая кисть — левая кисть (прохождение через сердце!)</option>
-                        <option value="hand_foot">Полная петля: верхняя конечность — нижняя конечность (прохождение через сердце!)</option>
-                        <option value="foot_foot">Нижняя петля: нога — нога (шаговое напряжение)</option>
-                        <option value="head_hand">Голова / шея — конечность (высокий риск остановки дыхания)</option>
-                        <option value="unknown">Петля тока достоверно не определяется</option>
+                        <option value="hand_hand" data-kz="Жоғарғы ілмек: оң қол басы — сол қол басы (жүрек арқылы өту!)">Верхняя петля: правая кисть — левая кисть (прохождение через сердце!)</option>
+                        <option value="hand_foot" data-kz="Толық ілмек: жоғарғы аяқ-қол — төменгі аяқ-қол (жүрек арқылы өту!)">Полная петля: верхняя конечность — нижняя конечность (прохождение через сердце!)</option>
+                        <option value="foot_foot" data-kz="Төменгі ілмек: аяқ — аяқ (қадамдық кернеу)">Нижняя петля: нога — нога (шаговое напряжение)</option>
+                        <option value="head_hand" data-kz="Бас / мойын — аяқ-қол (тыныс тоқтауының жоғары қаупі)">Голова / шея — конечность (высокий риск остановки дыхания)</option>
+                        <option value="unknown" data-kz="Ток ілмегі нақты анықталмайды">Петля тока достоверно не определяется</option>
                     </select>
                 </div>
                 <div>
-                    <label class="block text-xs font-semibold text-slate-600 mb-1">Безопасность и обстоятельства:</label>
-                    <input type="text" id="circumstances" placeholder="действие тока прекращено, рубильник отключён, контакт ~3–5 сек" oninput="updateAll()"
+                    <label data-kz="Қауіпсіздік және мән-жайы:" class="block text-xs font-semibold text-slate-600 mb-1">Безопасность и обстоятельства:</label>
+                    <input type="text" id="circumstances" placeholder="действие тока прекращено, рубильник отключён, контакт ~3–5 сек" data-kz-placeholder="ток әсері тоқтатылды, ажыратқыш өшірілді, байланыс ~3–5 сек" oninput="updateAll()"
                         class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:border-medical-600 outline-none transition">
                 </div>
             </div>
@@ -90,28 +90,28 @@
         <!-- БЛОК 2: Витальные показатели и ЭКГ -->
         <section class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 space-y-4">
             <div class="flex items-center justify-between gap-2">
-                <h2 class="text-base sm:text-lg font-bold text-medical-600">2. Витальные показатели и ЭКГ-мониторинг</h2>
-                <span class="text-xs font-semibold text-rose-600">Обязательно снять ЭКГ в 12 отведениях!</span>
+                <h2 data-kz="2. Витальді көрсеткіштер және ЭКГ-мониторинг" class="text-base sm:text-lg font-bold text-medical-600">2. Витальные показатели и ЭКГ-мониторинг</h2>
+                <span data-kz="12 тіркемеде ЭКГ түсіру міндетті!" class="text-xs font-semibold text-rose-600">Обязательно снять ЭКГ в 12 отведениях!</span>
             </div>
 
             <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
                 <div>
-                    <label class="block text-xs font-semibold text-slate-600 mb-1">ШКГ (баллы):</label>
+                    <label data-kz="ГКШ (балл):" class="block text-xs font-semibold text-slate-600 mb-1">ШКГ (баллы):</label>
                     <input type="number" id="gcs" min="3" max="15" inputmode="numeric" placeholder="14" oninput="updateAll()"
                         class="w-full rounded-xl border-2 border-medical-600/50 bg-medical-50/40 px-3 py-2.5 text-base font-extrabold text-medical-800 focus:bg-white outline-none transition">
                 </div>
                 <div>
-                    <label class="block text-xs font-semibold text-slate-600 mb-1">ЧСС (уд/мин):</label>
+                    <label data-kz="ЖСЖ (соққы/мин):" class="block text-xs font-semibold text-slate-600 mb-1">ЧСС (уд/мин):</label>
                     <input type="number" id="hr" inputmode="numeric" placeholder="118" oninput="updateAll()"
                         class="w-full rounded-xl border-2 border-medical-600/50 bg-medical-50/40 px-3 py-2.5 text-base font-extrabold text-medical-800 focus:bg-white outline-none transition">
                 </div>
                 <div>
-                    <label class="block text-xs font-semibold text-slate-600 mb-1">АД (мм рт.ст.):</label>
+                    <label data-kz="ҚҚ (сын.бағ.мм):" class="block text-xs font-semibold text-slate-600 mb-1">АД (мм рт.ст.):</label>
                     <input type="text" id="bp" placeholder="135/85" oninput="updateAll()"
                         class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-semibold focus:border-medical-600 outline-none transition">
                 </div>
                 <div>
-                    <label class="block text-xs font-semibold text-slate-600 mb-1">ЧДД (в мин):</label>
+                    <label data-kz="ТАЖ (мин ішінде):" class="block text-xs font-semibold text-slate-600 mb-1">ЧДД (в мин):</label>
                     <input type="number" id="rr" inputmode="numeric" placeholder="20" oninput="updateAll()"
                         class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-semibold focus:border-medical-600 outline-none transition">
                 </div>
@@ -123,45 +123,45 @@
             </div>
 
             <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1.5">Изменения на ЭКГ в 12 отведениях:</label>
+                <label data-kz="12 тіркемедегі ЭКГ өзгерістері:" class="block text-xs font-semibold text-slate-600 mb-1.5">Изменения на ЭКГ в 12 отведениях:</label>
                 <div class="flex flex-wrap gap-2" id="group-ecg"></div>
             </div>
         </section>
 
         <!-- БЛОК 3: Местные проявления (метки тока) и сопутствующие травмы -->
         <section class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 space-y-4">
-            <h2 class="text-base sm:text-lg font-bold text-medical-600">3. Электрометки, ожоги и сопутствующая механическая травма</h2>
+            <h2 data-kz="3. Электр белгілері, күйіктер және қосарлас механикалық жарақат" class="text-base sm:text-lg font-bold text-medical-600">3. Электрометки, ожоги и сопутствующая механическая травма</h2>
 
             <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1.5">Местный статус (метки входа/выхода и ожоги):</label>
+                <label data-kz="Жергілікті статус (кіру/шығу белгілері және күйіктер):" class="block text-xs font-semibold text-slate-600 mb-1.5">Местный статус (метки входа/выхода и ожоги):</label>
                 <div class="flex flex-wrap gap-2" id="group-local"></div>
             </div>
 
             <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1.5">Неврологический статус и сопутствующие повреждения (отбрасывание / падение с высоты):</label>
+                <label data-kz="Неврологиялық статус және қосарлас зақымданулар (лақтырылу / биіктіктен құлау):" class="block text-xs font-semibold text-slate-600 mb-1.5">Неврологический статус и сопутствующие повреждения (отбрасывание / падение с высоты):</label>
                 <div class="flex flex-wrap gap-2" id="group-associated"></div>
             </div>
         </section>
 
         <!-- БЛОК 4: Оказанная помощь и госпитализация -->
         <section class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 space-y-4">
-            <h2 class="text-base sm:text-lg font-bold text-medical-600">4. Оказанная помощь и тактика госпитализации</h2>
+            <h2 data-kz="4. Көрсетілген көмек және госпитализациялау тактикасы" class="text-base sm:text-lg font-bold text-medical-600">4. Оказанная помощь и тактика госпитализации</h2>
 
             <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1.5">Быстрый выбор манипуляций и препаратов:</label>
+                <label data-kz="Манипуляциялар мен препараттарды жылдам таңдау:" class="block text-xs font-semibold text-slate-600 mb-1.5">Быстрый выбор манипуляций и препаратов:</label>
                 <div class="flex flex-wrap gap-1.5 mb-2.5" id="group-therapy-chips"></div>
-                <textarea id="therapyInput" rows="3" placeholder="Снята и проанализирована ЭКГ в 12 отведениях, катетеризация периферической вены..." oninput="updateAll()"
+                <textarea id="therapyInput" rows="3" placeholder="Снята и проанализирована ЭКГ в 12 отведениях, катетеризация периферической вены..." data-kz-placeholder="12 тіркемеде ЭКГ түсіріліп талданды, шеткері көктамырды катетерлеу..." oninput="updateAll()"
                     class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:border-medical-600 outline-none transition resize-y"></textarea>
             </div>
 
             <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">Маршрутизация / исход (обязательная госпитализация при прохождении тока через грудную клетку!):</label>
+                <label data-kz="Бағыттау / нәтиже (ток кеуде қуысы арқылы өткенде міндетті госпитализация!):" class="block text-xs font-semibold text-slate-600 mb-1">Маршрутизация / исход (обязательная госпитализация при прохождении тока через грудную клетку!):</label>
                 <select id="outcomeSelect" onchange="updateAll()"
                     class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm bg-white focus:border-medical-600 outline-none transition">
-                    <option value="cardio_tox">Госпитализация в кардиологическое / терапевтическое / ожоговое отделение (мониторинг ЭКГ 24 ч)</option>
-                    <option value="icu">Экстренная госпитализация в ОРИТ (аритмия / потеря сознания / высоковольтная травма / постреанимация)</option>
-                    <option value="polytrauma">Госпитализация в травмоцентр / нейрохирургию (сочетанная травма при падении с высоты)</option>
-                    <option value="refusal">Отказ от госпитализации (письменно, разъяснён риск отсроченных аритмий)</option>
+                    <option value="cardio_tox" data-kz="Кардиологиялық / терапиялық / күйік бөлімшесіне госпитализация (ЭКГ мониторинг 24 сағ)">Госпитализация в кардиологическое / терапевтическое / ожоговое отделение (мониторинг ЭКГ 24 ч)</option>
+                    <option value="icu" data-kz="АРҚТБ-ға шұғыл госпитализация (аритмия / есін жоғалту / жоғары вольтты жарақат / постреанимация)">Экстренная госпитализация в ОРИТ (аритмия / потеря сознания / высоковольтная травма / постреанимация)</option>
+                    <option value="polytrauma" data-kz="Травма орталығына / нейрохирургияға госпитализация (биіктіктен құлау кезіндегі қосарлас жарақат)">Госпитализация в травмоцентр / нейрохирургию (сочетанная травма при падении с высоты)</option>
+                    <option value="refusal" data-kz="Госпитализациядан бас тарту (жазбаша, кейінгі аритмиялар қаупі түсіндірілді)">Отказ от госпитализации (письменно, разъяснён риск отсроченных аритмий)</option>
                 </select>
             </div>
         </section>
@@ -171,11 +171,11 @@
             <div class="flex items-start gap-3">
                 <div class="w-10 h-10 rounded-xl bg-red-600 text-white flex items-center justify-center font-extrabold text-lg shrink-0">!</div>
                 <div class="space-y-1.5 min-w-0 flex-1">
-                    <span class="inline-block text-xs font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-red-600 text-white">
+                    <span data-kz="ҚЫЗЫЛ — КЕЙІНГІ ФАТАЛЬДЫ АРИТМИЯЛАР ЖӘНЕ РАБДОМИОЛИЗ ҚАУПІ" class="inline-block text-xs font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-red-600 text-white">
                         КРАСНЫЙ — РИСК ОТСРОЧЕННЫХ ФАТАЛЬНЫХ АРИТМИЙ И РАБДОМИОЛИЗА
                     </span>
-                    <h3 class="text-base font-bold text-slate-900">1) Безопасность бригады → 2) ЭКГ-мониторинг → 3) Госпитализация в стационар</h3>
-                    <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                    <h3 data-kz="1) Бригада қауіпсіздігі → 2) ЭКГ-мониторинг → 3) Стационарға госпитализация" class="text-base font-bold text-slate-900">1) Безопасность бригады → 2) ЭКГ-мониторинг → 3) Госпитализация в стационар</h3>
+                    <p data-kz="Тактика: 1) Желінің өшірілгені расталғанша жоғары кернеу астындағы зардап шегушіге жақындамау; 2) Дереу ЭКГ-мониторинг (жағдайы қанағаттанарлық болса да 24 сағат ішінде қарыншалар фибрилляциясы, ҚТ, АВ-блокада қаупі!); 3) Жоғары вольтты күйіктерде — миоглобинурия (рабдомиолиз) салдарынан ЖБЗ алдын алу үшін кристаллоидтарды 10–15 мл/кг/сағ белсенді инфузиялау; 4) Құлау немесе құрысу спазмы кезінде мойын бөлімін иммобилизациялау." class="text-xs sm:text-sm text-slate-700 leading-relaxed">
                         Тактика: 1) Не приближаться к пострадавшему под высоким напряжением до подтверждения отключения сети; 2) Немедленный ЭКГ-мониторинг (риск фибрилляции желудочков, ЖТ, АВ-блокад в течение 24 часов даже при удовлетворительном самочувствии!); 3) При высоковольтных ожогах — активная инфузия кристаллоидов 10–15 мл/кг/ч для профилактики ОПП вследствие миоглобинурии (рабдомиолиза); 4) Иммобилизация шейного отдела при падении или судорожном спазме.
                     </p>
                 </div>
@@ -185,8 +185,8 @@
         <!-- БЛОК 6: МОНОЛИТНЫЙ STATUS LOCALIS -->
         <section class="bg-medical-50 rounded-2xl p-5 border border-medical-600/25 shadow-sm">
             <div class="flex items-center justify-between gap-2 mb-2.5">
-                <h3 class="text-sm font-bold text-medical-700">Готовый текст для карты вызова (Status localis):</h3>
-                <button type="button" onclick="copyText('report-preview')" class="shrink-0 text-xs font-semibold text-medical-700 bg-white hover:bg-medical-100 px-3 py-1.5 rounded-lg border border-medical-600/30 transition">
+                <h3 data-kz="Шақыру картасына дайын мәтін (Status localis):" class="text-sm font-bold text-medical-700">Готовый текст для карты вызова (Status localis):</h3>
+                <button type="button" data-kz="Көшіру" onclick="copyText('report-preview')" class="shrink-0 text-xs font-semibold text-medical-700 bg-white hover:bg-medical-100 px-3 py-1.5 rounded-lg border border-medical-600/30 transition">
                     Копировать
                 </button>
             </div>
@@ -198,7 +198,7 @@
 
     <div class="fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur-md border-t border-slate-200 p-3.5 z-20 shadow-lg">
         <div class="max-w-3xl mx-auto">
-            <button type="button" onclick="copyText('report-preview')" class="w-full bg-medical-600 hover:bg-medical-700 active:scale-[0.99] text-white font-semibold py-3.5 px-6 rounded-xl shadow-md flex items-center justify-center gap-2 transition text-base">
+            <button type="button" data-kz="Status localis-ті картаға көшіру" onclick="copyText('report-preview')" class="w-full bg-medical-600 hover:bg-medical-700 active:scale-[0.99] text-white font-semibold py-3.5 px-6 rounded-xl shadow-md flex items-center justify-center gap-2 transition text-base">
                 Скопировать Status localis в карту
             </button>
         </div>
@@ -210,39 +210,42 @@
 
     <script>
         let lang = 'ru';
-        try { if (localStorage.getItem('electrotrauma_smp_lang') === 'kz' || localStorage.getItem('smp_portal_lang') === 'kz') lang = 'kz'; } catch (e) {}
+        try {
+            const p = localStorage.getItem('smp_portal_lang'), l = localStorage.getItem('electrotrauma_smp_lang');
+            if (p === 'kz' || (!p && l === 'kz')) lang = 'kz';
+        } catch (e) {}
         const K = (ru, kz) => lang === 'kz' ? kz : ru;
 
         const OPTIONS = {
             voltage: [
-                { id: 'low_v', icd: 'T75.4', ru: 'Низковольтная бытовая сеть (220 / 380 В)', kz: 'Төмен вольтты тұрмыстық желі (220 / 380 В)', textRu: 'поражение бытовым электрическим током низкого напряжения (220/380 В)' },
-                { id: 'high_v', icd: 'T75.4', ru: 'Высоковольтная линия (> 1000 В / электродуга)', kz: 'Жоғары вольтты желі (> 1000 В / электр доғасы)', textRu: 'высоковольтная электротравма (> 1000 В)' },
-                { id: 'lightning', icd: 'T75.0', ru: 'Поражение атмосферным электричеством (молнией)', kz: 'Атмосфералық электрмен (найзағаймен) зақымдану', textRu: 'поражение атмосферным электричеством (ударом молнии)' }
+                { id: 'low_v', icd: 'T75.4', ru: 'Низковольтная бытовая сеть (220 / 380 В)', kz: 'Төмен вольтты тұрмыстық желі (220 / 380 В)', textRu: 'поражение бытовым электрическим током низкого напряжения (220/380 В)', textKz: 'төмен кернеулі тұрмыстық электр тогымен (220/380 В) зақымдану' },
+                { id: 'high_v', icd: 'T75.4', ru: 'Высоковольтная линия (> 1000 В / электродуга)', kz: 'Жоғары вольтты желі (> 1000 В / электр доғасы)', textRu: 'высоковольтная электротравма (> 1000 В)', textKz: 'жоғары вольтты электр жарақаты (> 1000 В)' },
+                { id: 'lightning', icd: 'T75.0', ru: 'Поражение атмосферным электричеством (молнией)', kz: 'Атмосфералық электрмен (найзағаймен) зақымдану', textRu: 'поражение атмосферным электричеством (ударом молнии)', textKz: 'атмосфералық электрмен (найзағай соққысымен) зақымдану' }
             ],
             ecg: [
-                { id: 'sinus_tachy', ru: 'Синусовая тахикардия, единичные экстрасистолы', kz: 'Синустық тахикардия, жекелеген экстрасистолалар', textRu: 'синусовая тахикардия, единичные желудочковые/наджелудочковые экстрасистолы' },
-                { id: 'st_t_changes', ru: 'Неспецифические изменения ST–T / удлинение интервала QT', kz: 'ST–T спецификалық емес өзгерістері / QT аралығының ұзаруы', textRu: 'диффузные нарушения реполяризации (изменения сегмента ST и зубца T)' },
-                { id: 'arrhythmia_block', ru: 'Фибрилляция предсердий / АВ-блокада / блокада ножки пучка Гиса', kz: 'Жүрекшелер фибрилляциясы / АВ-блокада / Гис будасы аяқшасының блокадасы', textRu: 'нарушение ритма и проводимости' },
-                { id: 'ecg_norm', ru: 'Ритм синусовый, острых нарушений ритма и проводимости на момент снятия нет', kz: 'Синустық ырғақ, түсіру кезінде ырғақ пен өткізгіштіктің жедел бұзылыстары жоқ', textRu: 'синусовый ритм без острых нарушений проводимости на момент регистрации' }
+                { id: 'sinus_tachy', ru: 'Синусовая тахикардия, единичные экстрасистолы', kz: 'Синустық тахикардия, жекелеген экстрасистолалар', textRu: 'синусовая тахикардия, единичные желудочковые/наджелудочковые экстрасистолы', textKz: 'синустық тахикардия, жекелеген қарыншалық/қарыншаүстілік экстрасистолалар' },
+                { id: 'st_t_changes', ru: 'Неспецифические изменения ST–T / удлинение интервала QT', kz: 'ST–T спецификалық емес өзгерістері / QT аралығының ұзаруы', textRu: 'диффузные нарушения реполяризации (изменения сегмента ST и зубца T)', textKz: 'реполяризацияның диффузды бұзылыстары (ST сегменті мен T тісшесінің өзгерістері)' },
+                { id: 'arrhythmia_block', ru: 'Фибрилляция предсердий / АВ-блокада / блокада ножки пучка Гиса', kz: 'Жүрекшелер фибрилляциясы / АВ-блокада / Гис будасы аяқшасының блокадасы', textRu: 'нарушение ритма и проводимости', textKz: 'ырғақ пен өткізгіштіктің бұзылуы' },
+                { id: 'ecg_norm', ru: 'Ритм синусовый, острых нарушений ритма и проводимости на момент снятия нет', kz: 'Синустық ырғақ, түсіру кезінде ырғақ пен өткізгіштіктің жедел бұзылыстары жоқ', textRu: 'синусовый ритм без острых нарушений проводимости на момент регистрации', textKz: 'тіркеу сәтінде өткізгіштіктің жедел бұзылыстарынсыз синустық ырғақ' }
             ],
             local: [
-                { id: 'entry_exit', ru: 'Определяются сухие безболезненные «метки тока» (входа и выхода)', kz: 'Құрғақ ауыртпайтын «ток белгілері» (кіру және шығу) анықталады', textRu: 'в местах контакта с проводником определяются характерные «метки тока» (плотные безболезненные участки коагуляционного некроза серо-жёлтого цвета с валикообразными краями)' },
-                { id: 'deep_elec_burn', ru: 'Глубокие электротермические / дуговые ожоги IIIБ–IV ст.', kz: 'Терең электротермиялық / доғалық күйіктер IIIБ–IV дәр.', textRu: 'выявлены глубокие электротермические ожоги с обугливанием подлежащих тканей' },
-                { id: 'no_marks', ru: 'Видимых электрометок и ожогов кожи не выявлено', kz: 'Теріде көрінетін электр белгілері мен күйіктер анықталмады', textRu: 'видимых электрометок и ожоговых повреждений кожных покровов не выявлено' }
+                { id: 'entry_exit', ru: 'Определяются сухие безболезненные «метки тока» (входа и выхода)', kz: 'Құрғақ ауыртпайтын «ток белгілері» (кіру және шығу) анықталады', textRu: 'в местах контакта с проводником определяются характерные «метки тока» (плотные безболезненные участки коагуляционного некроза серо-жёлтого цвета с валикообразными краями)', textKz: 'өткізгішпен жанасқан жерлерде тән «ток белгілері» (шеттері білік тәрізді, сұр-сары түсті тығыз ауыртпайтын коагуляциялық некроз ошақтары) анықталады' },
+                { id: 'deep_elec_burn', ru: 'Глубокие электротермические / дуговые ожоги IIIБ–IV ст.', kz: 'Терең электротермиялық / доғалық күйіктер IIIБ–IV дәр.', textRu: 'выявлены глубокие электротермические ожоги с обугливанием подлежащих тканей', textKz: 'астыңғы тіндері көмірленген терең электротермиялық күйіктер анықталды' },
+                { id: 'no_marks', ru: 'Видимых электрометок и ожогов кожи не выявлено', kz: 'Теріде көрінетін электр белгілері мен күйіктер анықталмады', textRu: 'видимых электрометок и ожоговых повреждений кожных покровов не выявлено', textKz: 'тері жабындарында көрінетін электр белгілері мен күйік зақымданулары анықталмады' }
             ],
             associated: [
-                { id: 'syncope_amnesia', ru: 'Кратковременная потеря сознания в момент удара, оглушение / тремор', kz: 'Соққы кезінде қысқа мерзімді естен тану, есеңгіреу / діріл', textRu: 'в момент травмы отмечалась кратковременная утрата сознания, при осмотре — эмоциональная лабильность, тремор' },
-                { id: 'muscle_pain', ru: 'Выраженные боли и судорожное сокращение мышц (риск рабдомиолиза)', kz: 'Айқын бұлшықет ауырсынуы және құрысуы (рабдомиолиз қаупі)', textRu: 'жалобы на выраженную болезненность скелетной мускулатуры после тетанического спазма' },
-                { id: 'fall_trauma', ru: 'Падение с высоты / отбрасывание (исключить ЧМТ и травму позвоночника)', kz: 'Биіктіктен құлау / лақтырылу (БМЖ және омыртқа жарақатын жоққа шығару)', textRu: 'травма сопровождалась падением, выполнена иммобилизация шейного отдела позвоночника' }
+                { id: 'syncope_amnesia', ru: 'Кратковременная потеря сознания в момент удара, оглушение / тремор', kz: 'Соққы кезінде қысқа мерзімді естен тану, есеңгіреу / діріл', textRu: 'в момент травмы отмечалась кратковременная утрата сознания, при осмотре — эмоциональная лабильность, тремор', textKz: 'жарақат сәтінде қысқа мерзімді есін жоғалту байқалды, қарау кезінде — эмоционалдық лабильділік, діріл' },
+                { id: 'muscle_pain', ru: 'Выраженные боли и судорожное сокращение мышц (риск рабдомиолиза)', kz: 'Айқын бұлшықет ауырсынуы және құрысуы (рабдомиолиз қаупі)', textRu: 'жалобы на выраженную болезненность скелетной мускулатуры после тетанического спазма', textKz: 'тетаниялық спазмнан кейін қаңқа бұлшықеттерінің айқын ауырсынуына шағымданады' },
+                { id: 'fall_trauma', ru: 'Падение с высоты / отбрасывание (исключить ЧМТ и травму позвоночника)', kz: 'Биіктіктен құлау / лақтырылу (БМЖ және омыртқа жарақатын жоққа шығару)', textRu: 'травма сопровождалась падением, выполнена иммобилизация шейного отдела позвоночника', textKz: 'жарақат құлаумен қатар жүрді, омыртқаның мойын бөлігіне иммобилизация жасалды' }
             ],
             therapyChips: [
-                'Подтверждена электробезопасность на месте вызова',
-                'Регистрация ЭКГ в 12 отведениях и непрерывный кардиомониторинг',
-                'Катетеризация периферической вены (катетер 18G)',
-                'Sol. Natrii chloridi 0,9% — 500,0–1000,0 ml в/в капельно (профилактика миоглобинурии и ОПП)',
-                'Обезболивание: Sol. Ketorolaci 30 mg в/в (или Sol. Morphini 1% — 1,0 ml в/в при глубоких ожогах)',
-                'Наложение сухих стерильных асептических повязок на электрометки и ожоги',
-                'Иммобилизация шейного отдела позвоночника воротником Шанца, оксигенотерапия O₂'
+                { ru: 'Подтверждена электробезопасность на месте вызова', kz: 'Шақыру орнында электр қауіпсіздігі расталды' },
+                { ru: 'Регистрация ЭКГ в 12 отведениях и непрерывный кардиомониторинг', kz: '12 тіркемеде ЭКГ тіркеу және үздіксіз кардиомониторинг' },
+                { ru: 'Катетеризация периферической вены (катетер 18G)', kz: 'Шеткері көктамырды катетерлеу (18G катетер)' },
+                { ru: 'Sol. Natrii chloridi 0,9% — 500,0–1000,0 ml в/в капельно (профилактика миоглобинурии и ОПП)', kz: 'Sol. Natrii chloridi 0,9% — 500,0–1000,0 ml к/і тамшылатып (миоглобинурия мен ЖБЗ алдын алу)' },
+                { ru: 'Обезболивание: Sol. Ketorolaci 30 mg в/в (или Sol. Morphini 1% — 1,0 ml в/в при глубоких ожогах)', kz: 'Ауырсынуды басу: Sol. Ketorolaci 30 mg к/і (немесе терең күйіктерде Sol. Morphini 1% — 1,0 ml к/і)' },
+                { ru: 'Наложение сухих стерильных асептических повязок на электрометки и ожоги', kz: 'Электр белгілері мен күйіктерге құрғақ стерильді асептикалық таңғыш салу' },
+                { ru: 'Иммобилизация шейного отдела позвоночника воротником Шанца, оксигенотерапия O₂', kz: 'Шанц жағасымен омыртқаның мойын бөлігін иммобилизациялау, O₂ оксигенотерапия' }
             ]
         };
 
@@ -253,13 +256,26 @@
             associated: new Set(['syncope_amnesia'])
         };
 
+        function applyStaticLang() {
+            document.documentElement.lang = lang === 'kz' ? 'kk' : 'ru';
+            document.title = K('Электротравма — Карта вызова СМП', 'Электр жарақаты — ЖМЖ шақыру картасы');
+            document.querySelectorAll('[data-kz]').forEach(el => {
+                if (el.dataset.ru === undefined) el.dataset.ru = el.textContent;
+                el.textContent = K(el.dataset.ru, el.dataset.kz);
+            });
+            document.querySelectorAll('[data-kz-placeholder]').forEach(el => {
+                if (el.dataset.ruPlaceholder === undefined) el.dataset.ruPlaceholder = el.placeholder;
+                el.placeholder = K(el.dataset.ruPlaceholder, el.dataset.kzPlaceholder);
+            });
+        }
+
         function setLang(l) {
-            lang = l;
-            try { localStorage.setItem('electrotrauma_smp_lang', l); localStorage.setItem('smp_portal_lang', l); } catch (e) {}
+            lang = l === 'kz' ? 'kz' : 'ru';
+            try { localStorage.setItem('electrotrauma_smp_lang', lang); localStorage.setItem('smp_portal_lang', lang); } catch (e) {}
             const cls = active => 'px-2.5 py-1.5 text-xs font-bold transition ' + (active ? 'bg-white text-medical-700' : 'text-white/85 hover:bg-white/10');
             document.getElementById('btn-lang-ru').className = cls(lang === 'ru');
             document.getElementById('btn-lang-kz').className = cls(lang === 'kz');
-            renderGroups(); renderCert(); updateAll();
+            applyStaticLang(); renderGroups(); renderCert(); updateAll();
         }
 
         function renderGroups() {
@@ -286,7 +302,8 @@
 
             const thBox = document.getElementById('group-therapy-chips');
             thBox.innerHTML = '';
-            OPTIONS.therapyChips.forEach(drug => {
+            OPTIONS.therapyChips.forEach(item => {
+                const drug = K(item.ru, item.kz);
                 const btn = document.createElement('button');
                 btn.type = 'button';
                 btn.className = 'px-2.5 py-1 rounded-lg text-xs font-medium bg-medical-50/80 hover:bg-medical-100 text-medical-800 border border-medical-600/20 transition active:scale-95 text-left';
@@ -329,28 +346,31 @@
 
         function updateAll() {
             const vObj = OPTIONS.voltage.find(v => v.id === selected.voltage);
-            document.getElementById('icd-badge').textContent = `МКБ-10: ${vObj.icd}`;
+            document.getElementById('icd-badge').textContent = `${K('МКБ-10', 'АХЖ-10')}: ${vObj.icd}`;
 
             const loopMap = {
-                hand_hand: 'верхняя петля «правая рука — левая рука» (путь тока через органы грудной клетки)',
-                hand_foot: 'полная петля «верхняя конечность — нижняя конечность» (путь тока через сердце)',
-                foot_foot: 'нижняя петля «нога — нога» (шаговое напряжение)',
-                head_hand: 'петля «голова/шея — конечность»',
-                unknown: 'путь прохождения тока уточняется'
+                hand_hand: K('верхняя петля «правая рука — левая рука» (путь тока через органы грудной клетки)', 'жоғарғы ілмек «оң қол — сол қол» (токтың кеуде қуысы мүшелері арқылы өтуі)'),
+                hand_foot: K('полная петля «верхняя конечность — нижняя конечность» (путь тока через сердце)', 'толық ілмек «жоғарғы аяқ-қол — төменгі аяқ-қол» (токтың жүрек арқылы өтуі)'),
+                foot_foot: K('нижняя петля «нога — нога» (шаговое напряжение)', 'төменгі ілмек «аяқ — аяқ» (қадамдық кернеу)'),
+                head_hand: K('петля «голова/шея — конечность»', '«бас/мойын — аяқ-қол» ілмегі'),
+                unknown: K('путь прохождения тока уточняется', 'токтың өту жолы нақтылануда')
             };
 
             const parts = [];
             const circ = document.getElementById('circumstances').value.trim();
-            let intro = `Status localis: При осмотре диагностировано ${vObj.textRu}, вероятный путь тока — ${loopMap[document.getElementById('loopSelect').value]}`;
+            let intro = K(
+                `Status localis: При осмотре диагностировано ${vObj.textRu}, вероятный путь тока — ${loopMap[document.getElementById('loopSelect').value]}`,
+                `Status localis: Қарау кезінде ${vObj.textKz} анықталды, токтың ықтимал өту жолы — ${loopMap[document.getElementById('loopSelect').value]}`
+            );
             if (circ) intro += ` (${circ})`;
             intro += '.';
             parts.push(intro);
 
-            const locList = OPTIONS.local.filter(l => selected.local.has(l.id)).map(l => l.textRu);
-            if (locList.length) parts.push(`Локально: ${locList.join('; ')}.`);
+            const locList = OPTIONS.local.filter(l => selected.local.has(l.id)).map(l => K(l.textRu, l.textKz));
+            if (locList.length) parts.push(`${K('Локально', 'Жергілікті')}: ${locList.join('; ')}.`);
 
-            const assocList = OPTIONS.associated.filter(a => selected.associated.has(a.id)).map(a => a.textRu);
-            if (assocList.length) parts.push(`Общесоматический и неврологический статус: ${assocList.join('; ')}.`);
+            const assocList = OPTIONS.associated.filter(a => selected.associated.has(a.id)).map(a => K(a.textRu, a.textKz));
+            if (assocList.length) parts.push(`${K('Общесоматический и неврологический статус', 'Жалпы соматикалық және неврологиялық статус')}: ${assocList.join('; ')}.`);
 
             const gcs = document.getElementById('gcs').value.trim();
             const hr = document.getElementById('hr').value.trim();
@@ -358,24 +378,24 @@
             const rr = document.getElementById('rr').value.trim();
             const spo2 = document.getElementById('spo2').value.trim();
             const vitals = [];
-            if (gcs) vitals.push(`ШКГ ${gcs} баллов`);
-            if (hr) vitals.push(`ЧСС ${hr} уд/мин`);
-            if (bp) vitals.push(`АД ${bp} мм рт.ст.`);
-            if (rr) vitals.push(`ЧДД ${rr} в мин`);
+            if (gcs) vitals.push(K(`ШКГ ${gcs} баллов`, `ГКШ ${gcs} балл`));
+            if (hr) vitals.push(K(`ЧСС ${hr} уд/мин`, `ЖСЖ ${hr} соққы/мин`));
+            if (bp) vitals.push(K(`АД ${bp} мм рт.ст.`, `ҚҚ ${bp} сын.бағ.мм`));
+            if (rr) vitals.push(K(`ЧДД ${rr} в мин`, `ТАЖ ${rr} мин`));
             if (spo2) vitals.push(`SpO₂ ${spo2}%`);
-            if (vitals.length) parts.push(`Объективно: ${vitals.join(', ')}.`);
+            if (vitals.length) parts.push(`${K('Объективно', 'Объективті')}: ${vitals.join(', ')}.`);
 
-            const ecgList = OPTIONS.ecg.filter(e => selected.ecg.has(e.id)).map(e => e.textRu);
-            if (ecgList.length) parts.push(`На ЭКГ в 12 отведениях: ${ecgList.join(', ')}.`);
+            const ecgList = OPTIONS.ecg.filter(e => selected.ecg.has(e.id)).map(e => K(e.textRu, e.textKz));
+            if (ecgList.length) parts.push(`${K('На ЭКГ в 12 отведениях', '12 тіркемедегі ЭКГ-да')}: ${ecgList.join(', ')}.`);
 
             const therapy = document.getElementById('therapyInput').value.trim();
-            if (therapy) parts.push(`Оказана помощь: ${therapy}.`);
+            if (therapy) parts.push(`${K('Оказана помощь', 'Көрсетілген көмек')}: ${therapy}.`);
 
             const outMap = {
-                cardio_tox: 'Учитывая риск отсроченных нарушений сердечного ритма, пациент транспортирован на носилках и госпитализирован в кардиологическое (терапевтическое) отделение для суточного ЭКГ-мониторинга.',
-                icu: 'Учитывая тяжесть электротравмы и угрозу кардиальных/дыхательных осложнений, пациент экстренно госпитализирован в ОРИТ стационара.',
-                polytrauma: 'Пациент транспортирован с иммобилизацией и госпитализирован в травмоцентр для исключения сочетанной механической травмы.',
-                refusal: 'От предложенной госпитализации пациент категорически отказался, оформлен письменный отказ, разъяснён риск отсроченной остановки сердца и аритмий.'
+                cardio_tox: K('Учитывая риск отсроченных нарушений сердечного ритма, пациент транспортирован на носилках и госпитализирован в кардиологическое (терапевтическое) отделение для суточного ЭКГ-мониторинга.', 'Жүрек ырғағының кейінгі бұзылыстары қаупін ескере отырып, науқас зембілмен тасымалданып, тәуліктік ЭКГ-мониторинг үшін кардиологиялық (терапиялық) бөлімшеге госпитализацияланды.'),
+                icu: K('Учитывая тяжесть электротравмы и угрозу кардиальных/дыхательных осложнений, пациент экстренно госпитализирован в ОРИТ стационара.', 'Электр жарақатының ауырлығы мен кардиальды/тыныс алу асқынулары қаупін ескере отырып, науқас стационардың АРҚТБ-ға шұғыл госпитализацияланды.'),
+                polytrauma: K('Пациент транспортирован с иммобилизацией и госпитализирован в травмоцентр для исключения сочетанной механической травмы.', 'Науқас иммобилизациямен тасымалданып, қосарлас механикалық жарақатты жоққа шығару үшін травма орталығына госпитализацияланды.'),
+                refusal: K('От предложенной госпитализации пациент категорически отказался, оформлен письменный отказ, разъяснён риск отсроченной остановки сердца и аритмий.', 'Ұсынылған госпитализациядан науқас үзілді-кесілді бас тартты, жазбаша бас тарту рәсімделді, жүректің кейінгі тоқтауы мен аритмиялар қаупі түсіндірілді.')
             };
             parts.push(outMap[document.getElementById('outcomeSelect').value]);
 
@@ -386,7 +406,7 @@
         function renderCert() {
             const c = '#006684', c2 = '#005068', bg = '#f0f7fa';
             const uid = 'cs' + Math.random().toString(36).slice(2, 7);
-            document.getElementById('cert-badge').innerHTML = `<svg width="78" height="78" viewBox="0 0 120 120" style="flex-shrink:0"><defs><path id="${uid}t" d="M19.9,80.43 A45,45 0 1,1 100.1,80.43" /><path id="${uid}b" d="M19.32,86.41 A48.5,48.5 0 0,0 100.68,86.41" /></defs><circle cx="60" cy="60" r="58" fill="${bg}" stroke="${c}" stroke-width="2.5"/><circle cx="60" cy="60" r="37" fill="none" stroke="${c}" stroke-width="1.2"/><text font-family="Inter, Arial" font-size="7.6" font-weight="700" fill="${c2}"><textPath href="#${uid}t" startOffset="50%" text-anchor="middle">УЧЕБНО-СИМУЛЯЦИОННЫЙ ЦЕНТР</textPath></text><text font-family="Inter, Arial" font-size="8.6" font-weight="800" fill="${c2}"><textPath href="#${uid}b" startOffset="50%" text-anchor="middle">${CERT_ORG}</textPath></text><path d="M53 40 h14 v13 h13 v14 h-13 v13 h-14 v-13 h-13 v-14 h13 z" fill="${c}"/><path d="M51 60 l6 6 l12 -13" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><text x="60" y="91" text-anchor="middle" font-family="Inter, Arial" font-size="8" font-weight="800" fill="${c2}">СМП</text></svg><div class="min-w-0"><div class="text-[11px] font-semibold text-medical-600">Сертифицировано</div><div class="text-sm sm:text-base font-bold text-slate-800">Учебно-симуляционный центр<br>${CERT_ORG}</div><div class="text-xs text-slate-500 mt-0.5">Травматология: Электротравма (T75.4)</div></div>`;
+            document.getElementById('cert-badge').innerHTML = `<svg width="78" height="78" viewBox="0 0 120 120" style="flex-shrink:0"><defs><path id="${uid}t" d="M19.9,80.43 A45,45 0 1,1 100.1,80.43" /><path id="${uid}b" d="M19.32,86.41 A48.5,48.5 0 0,0 100.68,86.41" /></defs><circle cx="60" cy="60" r="58" fill="${bg}" stroke="${c}" stroke-width="2.5"/><circle cx="60" cy="60" r="37" fill="none" stroke="${c}" stroke-width="1.2"/><text font-family="Inter, Arial" font-size="${lang === 'kz' ? 8 : 7.6}" font-weight="700" fill="${c2}"><textPath href="#${uid}t" startOffset="50%" text-anchor="middle">${K('УЧЕБНО-СИМУЛЯЦИОННЫЙ ЦЕНТР', 'ОҚУ-СИМУЛЯЦИЯЛЫҚ ОРТАЛЫҒЫ')}</textPath></text><text font-family="Inter, Arial" font-size="8.6" font-weight="800" fill="${c2}"><textPath href="#${uid}b" startOffset="50%" text-anchor="middle">${CERT_ORG}</textPath></text><path d="M53 40 h14 v13 h13 v14 h-13 v13 h-14 v-13 h-13 v-14 h13 z" fill="${c}"/><path d="M51 60 l6 6 l12 -13" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><text x="60" y="91" text-anchor="middle" font-family="Inter, Arial" font-size="8" font-weight="800" fill="${c2}">${K('СМП', 'ЖМЖ')}</text></svg><div class="min-w-0"><div class="text-[11px] font-semibold text-medical-600">${K('Сертифицировано', 'Сертификатталған')}</div><div class="text-sm sm:text-base font-bold text-slate-800">${K('Учебно-симуляционный центр', 'Оқу-симуляциялық орталығы')}<br>${CERT_ORG}</div><div class="text-xs text-slate-500 mt-0.5">${K('Травматология: Электротравма (T75.4)', 'Травматология: Электр жарақаты (T75.4)')}</div></div>`;
         }
 
         function copyText(id) {
@@ -394,7 +414,7 @@
             ta.value = document.getElementById(id).textContent;
             ta.style.position = 'fixed'; ta.style.opacity = '0';
             document.body.appendChild(ta); ta.select();
-            try { document.execCommand('copy'); showToast('Status localis скопирован в карту!'); } catch (e) {}
+            try { document.execCommand('copy'); showToast(K('Status localis скопирован в карту!', 'Status localis картаға көшірілді!')); } catch (e) {}
             document.body.removeChild(ta);
         }
 
@@ -403,7 +423,7 @@
             document.getElementById('loopSelect').value = 'hand_hand';
             document.getElementById('outcomeSelect').value = 'cardio_tox';
             selected = { voltage: 'low_v', ecg: new Set(['sinus_tachy']), local: new Set(['entry_exit']), associated: new Set(['syncope_amnesia']) };
-            renderGroups(); updateAll(); showToast('Форма сброшена');
+            renderGroups(); updateAll(); showToast(K('Форма сброшена', 'Пішін тазартылды'));
         }
 
         let toastTimer;
@@ -416,7 +436,10 @@
         }
 
         setLang(lang);
-        window.addEventListener("message", e => { if (e.data?.type === "smp-reset-template") resetForm(); });
+        window.addEventListener("message", e => {
+            if (e.data?.type === "smp-set-language" && e.data.lang) setLang(e.data.lang);
+            else if (e.data?.type === "smp-reset-template") resetForm();
+        });
     </script>
 </body>
 </html>

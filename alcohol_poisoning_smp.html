@@ -61,24 +61,24 @@
         <section class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 space-y-4">
             <div class="flex items-center justify-between gap-2">
                 <h2 id="s1-title" class="text-base sm:text-lg font-bold text-medical-600">1. Токсический анамнез и обстоятельства</h2>
-                <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-lime-50 text-lime-800 border border-lime-300">МКБ-10: T51.0</span>
+                <span id="icd-badge" data-kz="АХЖ-10: T51.0" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-lime-50 text-lime-800 border border-lime-300">МКБ-10: T51.0</span>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 <div>
-                    <label id="lbl-drink" class="block text-xs font-semibold text-slate-600 mb-1">Принятый напиток / объём / время:</label>
-                    <input type="text" id="drinkInfo" placeholder="водка около 500 мл, 2 часа назад" oninput="updateAll()"
+                    <label id="lbl-drink" data-kz="Ішілген сусын / көлемі / уақыты:" class="block text-xs font-semibold text-slate-600 mb-1">Принятый напиток / объём / время:</label>
+                    <input type="text" id="drinkInfo" placeholder="водка около 500 мл, 2 часа назад" data-kz-placeholder="арақ шамамен 500 мл, 2 сағат бұрын" oninput="updateAll()"
                         class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:border-medical-600 outline-none transition">
                 </div>
                 <div>
-                    <label id="lbl-place" class="block text-xs font-semibold text-slate-600 mb-1">Место обнаружения и условия:</label>
-                    <input type="text" id="placeInfo" placeholder="дома в постели / на улице, на холодном асфальте" oninput="updateAll()"
+                    <label id="lbl-place" data-kz="Табылған орны және жағдайы:" class="block text-xs font-semibold text-slate-600 mb-1">Место обнаружения и условия:</label>
+                    <input type="text" id="placeInfo" placeholder="дома в постели / на улице, на холодном асфальте" data-kz-placeholder="үйде төсекте / көшеде, суық асфальтта" oninput="updateAll()"
                         class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:border-medical-600 outline-none transition">
                 </div>
             </div>
 
             <div>
-                <label id="lbl-circumstances" class="block text-xs font-semibold text-slate-600 mb-1.5">Особенности анамнеза и коморбидный фон:</label>
+                <label id="lbl-circumstances" data-kz="Анамнез ерекшеліктері және қосарлас ая:" class="block text-xs font-semibold text-slate-600 mb-1.5">Особенности анамнеза и коморбидный фон:</label>
                 <div class="flex flex-wrap gap-2" id="group-circumstances"></div>
             </div>
         </section>
@@ -92,17 +92,17 @@
 
             <div class="grid grid-cols-2 sm:grid-cols-6 gap-3">
                 <div>
-                    <label id="lbl-gcs" class="block text-xs font-semibold text-slate-600 mb-1">ШКГ (баллы):</label>
+                    <label id="lbl-gcs" data-kz="ГКШ (балл):" class="block text-xs font-semibold text-slate-600 mb-1">ШКГ (баллы):</label>
                     <input type="number" id="gcs" min="3" max="15" inputmode="numeric" placeholder="8" oninput="updateAll()"
                         class="w-full rounded-xl border-2 border-medical-600/50 bg-medical-50/40 px-3 py-2.5 text-base font-extrabold text-medical-800 focus:bg-white focus:border-medical-600 outline-none transition">
                 </div>
                 <div>
-                    <label id="lbl-gluc" class="block text-xs font-semibold text-slate-600 mb-1">Глюкоза (ммоль/л):</label>
+                    <label id="lbl-gluc" data-kz="Глюкоза (ммоль/л):" class="block text-xs font-semibold text-slate-600 mb-1">Глюкоза (ммоль/л):</label>
                     <input type="number" id="glucose" step="0.1" inputmode="decimal" placeholder="3.2" oninput="updateAll()"
                         class="w-full rounded-xl border-2 border-medical-600/50 bg-medical-50/40 px-3 py-2.5 text-base font-extrabold text-medical-800 focus:bg-white focus:border-medical-600 outline-none transition">
                 </div>
                 <div>
-                    <label id="lbl-rr" class="block text-xs font-semibold text-slate-600 mb-1">ЧДД (в мин):</label>
+                    <label id="lbl-rr" data-kz="ТАЖ (мин ішінде):" class="block text-xs font-semibold text-slate-600 mb-1">ЧДД (в мин):</label>
                     <input type="number" id="rr" inputmode="numeric" placeholder="14" oninput="updateAll()"
                         class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-semibold focus:border-medical-600 outline-none transition">
                 </div>
@@ -112,12 +112,12 @@
                         class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-semibold focus:border-medical-600 outline-none transition">
                 </div>
                 <div>
-                    <label id="lbl-hr" class="block text-xs font-semibold text-slate-600 mb-1">ЧСС (уд/мин):</label>
+                    <label id="lbl-hr" data-kz="ЖСЖ (соққы/мин):" class="block text-xs font-semibold text-slate-600 mb-1">ЧСС (уд/мин):</label>
                     <input type="number" id="hr" inputmode="numeric" placeholder="98" oninput="updateAll()"
                         class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-semibold focus:border-medical-600 outline-none transition">
                 </div>
                 <div>
-                    <label id="lbl-bp" class="block text-xs font-semibold text-slate-600 mb-1">АД (мм рт.ст.):</label>
+                    <label id="lbl-bp" data-kz="ҚҚ (сын.бағ.мм):" class="block text-xs font-semibold text-slate-600 mb-1">АД (мм рт.ст.):</label>
                     <input type="text" id="bp" placeholder="105/65" oninput="updateAll()"
                         class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-semibold focus:border-medical-600 outline-none transition">
                 </div>
@@ -125,18 +125,18 @@
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                    <label id="lbl-temp" class="block text-xs font-semibold text-slate-600 mb-1">Температура тела (°C — контроль гипотермии):</label>
+                    <label id="lbl-temp" data-kz="Дене температурасы (°C — гипотермияны бақылау):" class="block text-xs font-semibold text-slate-600 mb-1">Температура тела (°C — контроль гипотермии):</label>
                     <input type="number" id="temp" step="0.1" inputmode="decimal" placeholder="35.6" oninput="updateAll()"
                         class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold focus:border-medical-600 outline-none transition">
                 </div>
                 <div>
-                    <label id="lbl-stage" class="block text-xs font-semibold text-slate-600 mb-1">Клиническая стадия интоксикации:</label>
+                    <label id="lbl-stage" data-kz="Интоксикацияның клиникалық сатысы:" class="block text-xs font-semibold text-slate-600 mb-1">Клиническая стадия интоксикации:</label>
                     <select id="stageSelect" onchange="updateAll()"
                         class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm bg-white focus:border-medical-600 outline-none transition">
-                        <option value="coma1">Алкогольная кома I степени (поверхностная, ШКГ 7–9)</option>
-                        <option value="coma2">Алкогольная кома II степени (глубокая, ШКГ 4–6)</option>
-                        <option value="coma3">Алкогольная кома III степени (терминальная, ШКГ 3)</option>
-                        <option value="severe_intox">Тяжёлое алкогольное опьянение / сопор (ШКГ 10–13)</option>
+                        <option value="coma1" data-kz="I дәрежелі алкогольдік кома (беткей, ГКШ 7–9)">Алкогольная кома I степени (поверхностная, ШКГ 7–9)</option>
+                        <option value="coma2" data-kz="II дәрежелі алкогольдік кома (терең, ГКШ 4–6)">Алкогольная кома II степени (глубокая, ШКГ 4–6)</option>
+                        <option value="coma3" data-kz="III дәрежелі алкогольдік кома (терминалды, ГКШ 3)">Алкогольная кома III степени (терминальная, ШКГ 3)</option>
+                        <option value="severe_intox" data-kz="Ауыр алкогольдік мас болу / сопор (ГКШ 10–13)">Тяжёлое алкогольное опьянение / сопор (ШКГ 10–13)</option>
                     </select>
                 </div>
             </div>
@@ -147,17 +147,17 @@
             <h2 id="s3-title" class="text-base sm:text-lg font-bold text-medical-600">3. Неврологический, дыхательный статус и травмоосмотр</h2>
 
             <div>
-                <label id="lbl-neuro" class="block text-xs font-semibold text-slate-600 mb-1.5">Сознание, зрачки, тонус и запах изо рта:</label>
+                <label id="lbl-neuro" data-kz="Сана, қарашықтар, тонус және ауыздағы иіс:" class="block text-xs font-semibold text-slate-600 mb-1.5">Сознание, зрачки, тонус и запах изо рта:</label>
                 <div class="flex flex-wrap gap-2" id="group-neuro"></div>
             </div>
 
             <div>
-                <label id="lbl-resp" class="block text-xs font-semibold text-slate-600 mb-1.5">Проходимость дыхательных путей и аускультация:</label>
+                <label id="lbl-resp" data-kz="Тыныс жолдарының өткізгіштігі және аускультация:" class="block text-xs font-semibold text-slate-600 mb-1.5">Проходимость дыхательных путей и аускультация:</label>
                 <div class="flex flex-wrap gap-2" id="group-resp"></div>
             </div>
 
             <div>
-                <label id="lbl-trauma" class="block text-xs font-semibold text-slate-600 mb-1.5">Осмотр головы и тела (исключение ЧМТ и переохлаждения):</label>
+                <label id="lbl-trauma" data-kz="Бас пен денені қарау (БМЖ мен үсуді жоққа шығару):" class="block text-xs font-semibold text-slate-600 mb-1.5">Осмотр головы и тела (исключение ЧМТ и переохлаждения):</label>
                 <div class="flex flex-wrap gap-2" id="group-trauma"></div>
             </div>
         </section>
@@ -167,26 +167,26 @@
             <h2 id="s4-title" class="text-base sm:text-lg font-bold text-medical-600">4. Проведённая терапия и тактика</h2>
 
             <div>
-                <label id="lbl-therapy" class="block text-xs font-semibold text-slate-600 mb-1.5">Нажмите на манипуляции / препараты для добавления в карту:</label>
+                <label id="lbl-therapy" data-kz="Картаға қосу үшін манипуляцияларды / препараттарды басыңыз:" class="block text-xs font-semibold text-slate-600 mb-1.5">Нажмите на манипуляции / препараты для добавления в карту:</label>
                 <div class="flex flex-wrap gap-1.5 mb-2.5" id="group-therapy-chips"></div>
-                <textarea id="therapyInput" rows="3" placeholder="Санация полости рта и ротоглотки, перевод в устойчивое боковое положение..." oninput="updateAll()"
+                <textarea id="therapyInput" rows="3" placeholder="Санация полости рта и ротоглотки, перевод в устойчивое боковое положение..." data-kz-placeholder="Ауыз қуысы мен ауыз-жұтқыншақты санациялау, тұрақты бүйір қалыпқа ауыстыру..." oninput="updateAll()"
                     class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:border-medical-600 outline-none transition resize-y"></textarea>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                    <label id="lbl-dyn" class="block text-xs font-semibold text-slate-600 mb-1">Динамика на фоне терапии:</label>
-                    <input type="text" id="dynamics" placeholder="SpO₂ 97%, дыхание ровное, гемодинамика стабильна" oninput="updateAll()"
+                    <label id="lbl-dyn" data-kz="Терапия аясындағы динамика:" class="block text-xs font-semibold text-slate-600 mb-1">Динамика на фоне терапии:</label>
+                    <input type="text" id="dynamics" placeholder="SpO₂ 97%, дыхание ровное, гемодинамика стабильна" data-kz-placeholder="SpO₂ 97%, тынысы бірқалыпты, гемодинамика тұрақты" oninput="updateAll()"
                         class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-medical-600 outline-none transition">
                 </div>
                 <div>
-                    <label id="lbl-outcome" class="block text-xs font-semibold text-slate-600 mb-1">Исход / госпитализация:</label>
+                    <label id="lbl-outcome" data-kz="Нәтиже / госпитализация:" class="block text-xs font-semibold text-slate-600 mb-1">Исход / госпитализация:</label>
                     <select id="outcomeSelect" onchange="updateAll()"
                         class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm bg-white focus:border-medical-600 outline-none transition">
-                        <option value="tox_hosp">Госпитализация в токсикологическое / терапевтическое отделение</option>
-                        <option value="icu">Экстренная госпитализация в ОРИТ (кома II–III / ОДН / гипотермия)</option>
-                        <option value="neuro_ct">Госпитализация в многопрофильный стационар (исключение ЧМТ / КТ ГМ)</option>
-                        <option value="home">Оставлен дома под присмотром родственников (сознание ясное, витальные в норме)</option>
+                        <option value="tox_hosp" data-kz="Токсикологиялық / терапиялық бөлімшеге госпитализация">Госпитализация в токсикологическое / терапевтическое отделение</option>
+                        <option value="icu" data-kz="АРҚТБ-ға шұғыл госпитализация (кома II–III / ЖТЖ / гипотермия)">Экстренная госпитализация в ОРИТ (кома II–III / ОДН / гипотермия)</option>
+                        <option value="neuro_ct" data-kz="Көпбейінді стационарға госпитализация (БМЖ / бас миы КТ жоққа шығару)">Госпитализация в многопрофильный стационар (исключение ЧМТ / КТ ГМ)</option>
+                        <option value="home" data-kz="Туыстарының бақылауымен үйде қалдырылды (санасы анық, витальды көрсеткіштер қалыпты)">Оставлен дома под присмотром родственников (сознание ясное, витальные в норме)</option>
                     </select>
                 </div>
             </div>
@@ -238,42 +238,43 @@
     <script>
         let lang = 'ru';
         try {
-            if (localStorage.getItem('alcohol_poisoning_lang') === 'kz' || localStorage.getItem('smp_portal_lang') === 'kz') lang = 'kz';
+            const p = localStorage.getItem('smp_portal_lang'), l = localStorage.getItem('alcohol_poisoning_lang');
+            if (p === 'kz' || (!p && l === 'kz')) lang = 'kz';
         } catch (e) {}
         const K = (ru, kz) => lang === 'kz' ? kz : ru;
 
         const OPTIONS = {
             circumstances: [
-                { id: 'chronic_alc', ru: 'Злоупотребление алкоголем / запой в анамнезе', kz: 'Анамнезінде алкогольді шамадан тыс тұтыну / салынып ішу', textRu: 'со слов окружающих, накануне длительно употреблял спиртные напитки' },
-                { id: 'vomiting', ru: 'Была многократная рвота до приезда СМП', kz: 'ЖМЖ келгенге дейін бірнеше рет құсу болған', textRu: 'до приезда бригады СМП отмечалась рвота съеденной пищей' },
-                { id: 'fall', ru: 'Падение с высоты собственного роста', kz: 'Өз бойы биіктігінен құлау', textRu: 'в анамнезе падение с высоты собственного роста' },
-                { id: 'cold_exp', ru: 'Длительное нахождение на холоде', kz: 'Суықта ұзақ болу', textRu: 'подвергался длительному воздействию низкой температуры окружающей среды' }
+                { id: 'chronic_alc', ru: 'Злоупотребление алкоголем / запой в анамнезе', kz: 'Анамнезінде алкогольді шамадан тыс тұтыну / салынып ішу', textRu: 'со слов окружающих, накануне длительно употреблял спиртные напитки', textKz: 'жанындағылардың айтуынша, қарсаңында ұзақ уақыт спирттік ішімдіктер ішкен' },
+                { id: 'vomiting', ru: 'Была многократная рвота до приезда СМП', kz: 'ЖМЖ келгенге дейін бірнеше рет құсу болған', textRu: 'до приезда бригады СМП отмечалась рвота съеденной пищей', textKz: 'ЖМЖ бригадасы келгенге дейін жеген тағаммен құсу байқалған' },
+                { id: 'fall', ru: 'Падение с высоты собственного роста', kz: 'Өз бойы биіктігінен құлау', textRu: 'в анамнезе падение с высоты собственного роста', textKz: 'анамнезінде өз бойы биіктігінен құлау болған' },
+                { id: 'cold_exp', ru: 'Длительное нахождение на холоде', kz: 'Суықта ұзақ болу', textRu: 'подвергался длительному воздействию низкой температуры окружающей среды', textKz: 'қоршаған ортаның төмен температурасының ұзақ әсерінде болған' }
             ],
             neuro: [
-                { id: 'smell', ru: 'Резкий запах алкоголя изо рта', kz: 'Аузынан алкогольдің өткір иісі шығады', textRu: 'Изо рта исходит резкий запах алкоголя' },
-                { id: 'pupils_narrow', ru: 'Зрачки сужены, реакция на свет вялая (кома I)', kz: 'Қарашықтар тарылған, жарыққа реакциясы әлсіз (кома I)', textRu: 'зрачки сужены, фотореакция ослаблена, на болевые раздражители реагирует защитными движениями' },
-                { id: 'pupils_wide', ru: 'Зрачки расширены, фотореакция отсутствует, атония (кома II–III)', kz: 'Қарашықтар кеңейген, фотореакция жоқ, атония (кома II–III)', textRu: 'зрачки расширены, реакция на свет резко угнетена/отсутствует, мышечная гипотония и арефлексия' },
-                { id: 'anisocoria', ru: 'Анизокория / очаговая симптоматика (исключить ЧМТ / ОНМК!)', kz: 'Анизокория / ошақты симптоматика (БМЖ / ЖМҚБ жоққа шығару!)', textRu: 'выявлена анизокория (требуется исключение травматического внутричерепного кровоизлияния)' },
-                { id: 'face_hyperemia', ru: 'Гиперемия лица, инъекция склер, гипергидроз', kz: 'Бет гиперемиясы, склера инъекциясы, гипергидроз', textRu: 'кожные покровы лица гиперемированы, склеры инъецированы, гипергидроз' }
+                { id: 'smell', ru: 'Резкий запах алкоголя изо рта', kz: 'Аузынан алкогольдің өткір иісі шығады', textRu: 'Изо рта исходит резкий запах алкоголя', textKz: 'Аузынан алкогольдің өткір иісі шығады' },
+                { id: 'pupils_narrow', ru: 'Зрачки сужены, реакция на свет вялая (кома I)', kz: 'Қарашықтар тарылған, жарыққа реакциясы әлсіз (кома I)', textRu: 'зрачки сужены, фотореакция ослаблена, на болевые раздражители реагирует защитными движениями', textKz: 'қарашықтар тарылған, фотореакция әлсіреген, ауырсыну тітіркендіргіштеріне қорғаныс қозғалыстарымен жауап береді' },
+                { id: 'pupils_wide', ru: 'Зрачки расширены, фотореакция отсутствует, атония (кома II–III)', kz: 'Қарашықтар кеңейген, фотореакция жоқ, атония (кома II–III)', textRu: 'зрачки расширены, реакция на свет резко угнетена/отсутствует, мышечная гипотония и арефлексия', textKz: 'қарашықтар кеңейген, жарыққа реакциясы күрт тежелген/жоқ, бұлшықет гипотониясы және арефлексия' },
+                { id: 'anisocoria', ru: 'Анизокория / очаговая симптоматика (исключить ЧМТ / ОНМК!)', kz: 'Анизокория / ошақты симптоматика (БМЖ / ЖМҚБ жоққа шығару!)', textRu: 'выявлена анизокория (требуется исключение травматического внутричерепного кровоизлияния)', textKz: 'анизокория анықталды (бас сүйек ішілік жарақаттық қан құйылуды жоққа шығару қажет)' },
+                { id: 'face_hyperemia', ru: 'Гиперемия лица, инъекция склер, гипергидроз', kz: 'Бет гиперемиясы, склера инъекциясы, гипергидроз', textRu: 'кожные покровы лица гиперемированы, склеры инъецированы, гипергидроз', textKz: 'бет терісі гиперемияланған, склералар инъекцияланған, гипергидроз' }
             ],
             resp: [
-                { id: 'resp_clear', ru: 'Дыхание самостоятельное, хрипов нет', kz: 'Тынысы өздігінен, сырылдар жоқ', textRu: 'Дыхание самостоятельное, проводится по всем лёгочным полям, хрипов нет' },
-                { id: 'tongue_fall', ru: 'Западение корня языка / гиперсаливация (угроза обструкции)', kz: 'Тіл түбінің артқа кетуі / гиперсаливация (обструкция қаупі)', textRu: 'отмечается гиперсаливация и склонность к западению корня языка в положении на спине' },
-                { id: 'aspiration', ru: 'Клокочущее дыхание / влажные хрипы (риск аспирации)', kz: 'Қырылдаған тыныс / ылғалды сырылдар (аспирация қаупі)', textRu: 'в полости рта остатки рвотных масс, аускультативно выслушиваются разнокалиберные влажные хрипы (аспирационный синдром)' }
+                { id: 'resp_clear', ru: 'Дыхание самостоятельное, хрипов нет', kz: 'Тынысы өздігінен, сырылдар жоқ', textRu: 'Дыхание самостоятельное, проводится по всем лёгочным полям, хрипов нет', textKz: 'Тынысы өздігінен, өкпенің барлық аймақтарына өтеді, сырылдар жоқ' },
+                { id: 'tongue_fall', ru: 'Западение корня языка / гиперсаливация (угроза обструкции)', kz: 'Тіл түбінің артқа кетуі / гиперсаливация (обструкция қаупі)', textRu: 'отмечается гиперсаливация и склонность к западению корня языка в положении на спине', textKz: 'шалқасынан жатқан қалыпта гиперсаливация және тіл түбінің артқа кетуіне бейімділік байқалады' },
+                { id: 'aspiration', ru: 'Клокочущее дыхание / влажные хрипы (риск аспирации)', kz: 'Қырылдаған тыныс / ылғалды сырылдар (аспирация қаупі)', textRu: 'в полости рта остатки рвотных масс, аускультативно выслушиваются разнокалиберные влажные хрипы (аспирационный синдром)', textKz: 'ауыз қуысында құсық қалдықтары бар, аускультацияда әртүрлі калибрлі ылғалды сырылдар естіледі (аспирациялық синдром)' }
             ],
             trauma: [
-                { id: 'no_trauma', ru: 'Видимых следов ЧМТ и переломов при осмотре не выявлено', kz: 'Қарау кезінде БМЖ және сынықтардың көрінетін белгілері анықталмады', textRu: 'При детальном осмотре волосистой части головы и туловища видимых повреждений и признаков ЧМТ не выявлено.' },
-                { id: 'head_hematoma', ru: 'Ссадины / гематома мягких тканей головы (нельзя исключить ЧМТ)', kz: 'Бастың жұмсақ тіндерінің сырылуы / гематомасы (БМЖ жоққа шығару мүмкін емес)', textRu: 'В теменно-затылочной области определяются ссадина и подкожная гематома (нельзя исключить сочетанную закрытую ЧМТ).' },
-                { id: 'hypothermia_skin', ru: 'Кожа холодная, мраморная (признаки переохлаждения)', kz: 'Терісі суық, мәрмәрланған (тоңазу белгілері)', textRu: 'Кожные покровы бледные, холодные на ощупь, отмечается акроцианоз и мраморность кожи.' }
+                { id: 'no_trauma', ru: 'Видимых следов ЧМТ и переломов при осмотре не выявлено', kz: 'Қарау кезінде БМЖ және сынықтардың көрінетін белгілері анықталмады', textRu: 'При детальном осмотре волосистой части головы и туловища видимых повреждений и признаков ЧМТ не выявлено.', textKz: 'Бастың шашты бөлігі мен денені мұқият қарау кезінде көрінетін зақымданулар мен БМЖ белгілері анықталған жоқ.' },
+                { id: 'head_hematoma', ru: 'Ссадины / гематома мягких тканей головы (нельзя исключить ЧМТ)', kz: 'Бастың жұмсақ тіндерінің сырылуы / гематомасы (БМЖ жоққа шығару мүмкін емес)', textRu: 'В теменно-затылочной области определяются ссадина и подкожная гематома (нельзя исключить сочетанную закрытую ЧМТ).', textKz: 'Төбе-шүйде аймағында сыдырылу және теріасты гематомасы анықталады (қосарлас жабық БМЖ жоққа шығару мүмкін емес).' },
+                { id: 'hypothermia_skin', ru: 'Кожа холодная, мраморная (признаки переохлаждения)', kz: 'Терісі суық, мәрмәрланған (тоңазу белгілері)', textRu: 'Кожные покровы бледные, холодные на ощупь, отмечается акроцианоз и мраморность кожи.', textKz: 'Тері жабындары бозғылт, сипап көргенде суық, акроцианоз және терінің мәрмәрлануы байқалады.' }
             ],
             therapyChips: [
-                'Санация ротоглотки, перевод в устойчивое боковое положение (положение Симса)',
-                'Установка орофарингеального воздуховода, оксигенотерапия O₂ 6–8 л/мин',
-                'Катетеризация периферической вены (катетер 18G)',
-                'Sol. Thiamini chloridi 5% — 2,0 ml (100 мг) в/в (профилактика энцефалопатии Вернике до введения глюкозы!)',
-                'Sol. Glucosae 40% — 40,0–60,0 ml в/в струйно (купирование алкогольной гипогликемии)',
-                'Sol. Natrii chloridi 0,9% — 500,0 ml в/в капельно',
-                'Согревание пациента изотермическим одеялом'
+                { ru: 'Санация ротоглотки, перевод в устойчивое боковое положение (положение Симса)', kz: 'Ауыз-жұтқыншақты санациялау, тұрақты бүйір қалыпқа (Симс қалпы) ауыстыру' },
+                { ru: 'Установка орофарингеального воздуховода, оксигенотерапия O₂ 6–8 л/мин', kz: 'Орофарингеальды ауа өткізгіш орнату, O₂ 6–8 л/мин оксигенотерапия' },
+                { ru: 'Катетеризация периферической вены (катетер 18G)', kz: 'Шеткері көктамырды катетерлеу (18G катетер)' },
+                { ru: 'Sol. Thiamini chloridi 5% — 2,0 ml (100 мг) в/в (профилактика энцефалопатии Вернике до введения глюкозы!)', kz: 'Sol. Thiamini chloridi 5% — 2,0 ml (100 мг) к/і (глюкоза енгізгенге дейін Вернике энцефалопатиясының алдын алу!)' },
+                { ru: 'Sol. Glucosae 40% — 40,0–60,0 ml в/в струйно (купирование алкогольной гипогликемии)', kz: 'Sol. Glucosae 40% — 40,0–60,0 ml к/і сорғалатып (алкогольдік гипогликемияны басу)' },
+                { ru: 'Sol. Natrii chloridi 0,9% — 500,0 ml в/в капельно', kz: 'Sol. Natrii chloridi 0,9% — 500,0 ml к/і тамшылатып' },
+                { ru: 'Согревание пациента изотермическим одеялом', kz: 'Науқасты изотермиялық көрпемен жылыту' }
             ]
         };
 
@@ -285,8 +286,8 @@
         };
 
         function setLang(l) {
-            lang = l;
-            try { localStorage.setItem('alcohol_poisoning_lang', l); localStorage.setItem('smp_portal_lang', l); } catch (e) {}
+            lang = l === 'kz' ? 'kz' : 'ru';
+            try { localStorage.setItem('alcohol_poisoning_lang', lang); localStorage.setItem('smp_portal_lang', lang); } catch (e) {}
             updateLangUI();
             renderGroups();
             renderCert();
@@ -294,6 +295,8 @@
         }
 
         function updateLangUI() {
+            document.documentElement.lang = lang === 'kz' ? 'kk' : 'ru';
+            document.title = K('Острое отравление алкоголем (этанолом) — Карта вызова СМП', 'Алкогольмен (этанолмен) жедел улану — ЖМЖ шақыру картасы');
             const cls = active => 'px-2.5 py-1.5 text-xs font-bold transition ' + (active ? 'bg-white text-medical-700' : 'text-white/85 hover:bg-white/10');
             document.getElementById('btn-lang-ru').className = cls(lang === 'ru');
             document.getElementById('btn-lang-kz').className = cls(lang === 'kz');
@@ -307,6 +310,14 @@
             document.getElementById('s6-title').textContent = K('Готовый текст для карты вызова (Status localis):', 'Шақыру картасына дайын мәтін (Status localis):');
             document.getElementById('btn-copy-small').textContent = K('Копировать', 'Көшіру');
             document.getElementById('btn-copy-main').textContent = K('Скопировать Status localis в карту', 'Status localis-ті картаға көшіру');
+            document.querySelectorAll('[data-kz]').forEach(el => {
+                if (el.dataset.ru === undefined) el.dataset.ru = el.textContent;
+                el.textContent = K(el.dataset.ru, el.dataset.kz);
+            });
+            document.querySelectorAll('[data-kz-placeholder]').forEach(el => {
+                if (el.dataset.ruPlaceholder === undefined) el.dataset.ruPlaceholder = el.placeholder;
+                el.placeholder = K(el.dataset.ruPlaceholder, el.dataset.kzPlaceholder);
+            });
         }
 
         function renderGroups() {
@@ -317,7 +328,8 @@
 
             const thBox = document.getElementById('group-therapy-chips');
             thBox.innerHTML = '';
-            OPTIONS.therapyChips.forEach(drug => {
+            OPTIONS.therapyChips.forEach(item => {
+                const drug = K(item.ru, item.kz);
                 const btn = document.createElement('button');
                 btn.type = 'button';
                 btn.className = 'px-2.5 py-1 rounded-lg text-xs font-medium bg-medical-50/80 hover:bg-medical-100 text-medical-800 border border-medical-600/20 transition active:scale-95 text-left';
@@ -395,7 +407,7 @@
             const tlTitle = document.getElementById('tl-title');
             const tlTactics = document.getElementById('tl-tactics');
 
-            tlVitals.textContent = `ШКГ: ${!isNaN(gcs) ? gcs : '—'} | Глюкоза: ${!isNaN(gluc) ? gluc + ' ммоль/л' : '—'} | SpO₂: ${!isNaN(spo2) ? spo2 + '%' : '—'}`;
+            tlVitals.textContent = `${K('ШКГ', 'ГКШ')}: ${!isNaN(gcs) ? gcs : '—'} | ${K('Глюкоза', 'Глюкоза')}: ${!isNaN(gluc) ? gluc + ' ммоль/л' : '—'} | SpO₂: ${!isNaN(spo2) ? spo2 + '%' : '—'}`;
 
             if (isCritical || isHypoGluc || isHypothermia) {
                 tlBox.className = 'rounded-2xl p-5 border-2 shadow-sm transition-colors duration-200 bg-red-50 border-red-500';
@@ -430,49 +442,49 @@
             const place = document.getElementById('placeInfo').value.trim();
 
             const stageIntro = {
-                coma1: 'Пациент обнаружен в бессознательном состоянии (поверхностная алкогольная кома I степени).',
-                coma2: 'Пациент обнаружен в бессознательном состоянии (глубокая алкогольная кома II степени).',
-                coma3: 'Пациент обнаружен в терминальной алкогольной коме III степени.',
-                severe_intox: 'При осмотре пациент в состоянии тяжёлого алкогольного опьянения, оглушён, критика снижена.'
+                coma1: K('Пациент обнаружен в бессознательном состоянии (поверхностная алкогольная кома I степени).', 'Науқас ес-түссіз күйде табылды (I дәрежелі беткей алкогольдік кома).'),
+                coma2: K('Пациент обнаружен в бессознательном состоянии (глубокая алкогольная кома II степени).', 'Науқас ес-түссіз күйде табылды (II дәрежелі терең алкогольдік кома).'),
+                coma3: K('Пациент обнаружен в терминальной алкогольной коме III степени.', 'Науқас III дәрежелі терминалды алкогольдік комада табылды.'),
+                severe_intox: K('При осмотре пациент в состоянии тяжёлого алкогольного опьянения, оглушён, критика снижена.', 'Қарау кезінде науқас ауыр алкогольдік мас болу күйінде, есеңгіреген, сыни бағалауы төмендеген.')
             };
             parts.push(stageIntro[stageSel.value]);
 
-            if (drink) parts.push(`Из анамнеза: употребил(а) ${drink}.`);
-            if (place) parts.push(`Обнаружен(а): ${place}.`);
+            if (drink) parts.push(`${K('Из анамнеза: употребил(а)', 'Анамнезінен: ішкені')}: ${drink}.`);
+            if (place) parts.push(`${K('Обнаружен(а)', 'Табылған орны')}: ${place}.`);
 
-            const circList = OPTIONS.circumstances.filter(c => selected.circumstances.has(c.id)).map(c => c.textRu);
+            const circList = OPTIONS.circumstances.filter(c => selected.circumstances.has(c.id)).map(c => K(c.textRu, c.textKz));
             if (circList.length) parts.push(`${circList.join('; ')}.`);
 
-            const neuroList = OPTIONS.neuro.filter(n => selected.neuro.has(n.id)).map(n => n.textRu);
+            const neuroList = OPTIONS.neuro.filter(n => selected.neuro.has(n.id)).map(n => K(n.textRu, n.textKz));
             if (neuroList.length) parts.push(`${neuroList.join('; ')}.`);
 
-            const respList = OPTIONS.resp.filter(r => selected.resp.has(r.id)).map(r => r.textRu);
+            const respList = OPTIONS.resp.filter(r => selected.resp.has(r.id)).map(r => K(r.textRu, r.textKz));
             if (respList.length) parts.push(`${respList.join('; ')}.`);
 
             const vitals = [];
-            if (!isNaN(gcs)) vitals.push(`уровень сознания по ШКГ ${gcs} баллов`);
-            if (!isNaN(gluc)) vitals.push(`глюкоза капиллярной крови ${gluc} ммоль/л`);
-            if (!isNaN(rr)) vitals.push(`ЧДД ${rr} в мин`);
+            if (!isNaN(gcs)) vitals.push(K(`уровень сознания по ШКГ ${gcs} баллов`, `ГКШ бойынша сана деңгейі ${gcs} балл`));
+            if (!isNaN(gluc)) vitals.push(K(`глюкоза капиллярной крови ${gluc} ммоль/л`, `капиллярлық қан глюкозасы ${gluc} ммоль/л`));
+            if (!isNaN(rr)) vitals.push(K(`ЧДД ${rr} в мин`, `ТАЖ ${rr} мин`));
             if (!isNaN(spo2)) vitals.push(`SpO₂ ${spo2}%`);
-            if (!isNaN(hr)) vitals.push(`ЧСС ${hr} уд/мин`);
-            if (bp) vitals.push(`АД ${bp} мм рт.ст.`);
-            if (!isNaN(temp)) vitals.push(`t° тела ${temp}°C`);
-            if (vitals.length) parts.push(`Объективно: ${vitals.join(', ')}.`);
+            if (!isNaN(hr)) vitals.push(K(`ЧСС ${hr} уд/мин`, `ЖСЖ ${hr} соққы/мин`));
+            if (bp) vitals.push(K(`АД ${bp} мм рт.ст.`, `ҚҚ ${bp} сын.бағ.мм`));
+            if (!isNaN(temp)) vitals.push(K(`t° тела ${temp}°C`, `дене t° ${temp}°C`));
+            if (vitals.length) parts.push(`${K('Объективно', 'Объективті')}: ${vitals.join(', ')}.`);
 
-            const traumaList = OPTIONS.trauma.filter(t => selected.trauma.has(t.id)).map(t => t.textRu);
+            const traumaList = OPTIONS.trauma.filter(t => selected.trauma.has(t.id)).map(t => K(t.textRu, t.textKz));
             if (traumaList.length) parts.push(traumaList.join(' '));
 
             const therapy = document.getElementById('therapyInput').value.trim();
-            if (therapy) parts.push(`Оказана помощь: ${therapy}.`);
+            if (therapy) parts.push(`${K('Оказана помощь', 'Көрсетілген көмек')}: ${therapy}.`);
 
             const dyn = document.getElementById('dynamics').value.trim();
-            if (dyn) parts.push(`В динамике на фоне проводимых мероприятий: ${dyn}.`);
+            if (dyn) parts.push(`${K('В динамике на фоне проводимых мероприятий', 'Жүргізілген іс-шаралар аясындағы динамикада')}: ${dyn}.`);
 
             const outMap = {
-                tox_hosp: 'Пациент транспортирован на носилках в устойчивом боковом положении в токсикологическое (терапевтическое) отделение стационара.',
-                icu: 'Учитывая глубину угнетения сознания и риск дыхательных нарушений, пациент экстренно госпитализирован в ОРИТ стационара.',
-                neuro_ct: 'Учитывая наличие повреждений головы и невозможность исключить ЧМТ на догоспитальном этапе, пациент госпитализирован в дежурный многопрофильный стационар (нейрохирургия / КТ ГМ).',
-                home: 'На фоне проведённой терапии пациент пришёл в ясное сознание, гемодинамика и дыхание стабильны, оставлен дома под наблюдением родственников.'
+                tox_hosp: K('Пациент транспортирован на носилках в устойчивом боковом положении в токсикологическое (терапевтическое) отделение стационара.', 'Науқас тұрақты бүйір қалыпта зембілмен стационардың токсикологиялық (терапиялық) бөлімшесіне тасымалданды.'),
+                icu: K('Учитывая глубину угнетения сознания и риск дыхательных нарушений, пациент экстренно госпитализирован в ОРИТ стационара.', 'Сана тежелуінің тереңдігі мен тыныс алу бұзылыстары қаупін ескере отырып, науқас стационардың АРҚТБ-ға шұғыл госпитализацияланды.'),
+                neuro_ct: K('Учитывая наличие повреждений головы и невозможность исключить ЧМТ на догоспитальном этапе, пациент госпитализирован в дежурный многопрофильный стационар (нейрохирургия / КТ ГМ).', 'Бас жарақаттарының болуын және госпитальға дейінгі кезеңде БМЖ жоққа шығару мүмкін еместігін ескере отырып, науқас кезекші көпбейінді стационарға (нейрохирургия / бас миы КТ) госпитализацияланды.'),
+                home: K('На фоне проведённой терапии пациент пришёл в ясное сознание, гемодинамика и дыхание стабильны, оставлен дома под наблюдением родственников.', 'Жүргізілген ем аясында науқас анық санаға келді, гемодинамикасы мен тынысы тұрақты, туыстарының бақылауымен үйде қалдырылды.')
             };
             parts.push(outMap[document.getElementById('outcomeSelect').value]);
 
@@ -530,8 +542,11 @@
             toastTimer = setTimeout(() => t.classList.add('opacity-0'), 2200);
         }
 
-        updateLangUI(); renderGroups(); renderCert(); updateAll();
-        window.addEventListener("message", e => { if (e.data?.type === "smp-reset-template") resetForm(); });
+        setLang(lang);
+        window.addEventListener("message", e => {
+            if (e.data?.type === "smp-set-language" && e.data.lang) setLang(e.data.lang);
+            else if (e.data?.type === "smp-reset-template") resetForm();
+        });
     </script>
 </body>
 </html>

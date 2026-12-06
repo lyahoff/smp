@@ -582,6 +582,7 @@
                         subRu: 'Оперативный учёт пострадавших, сортировка по степени тяжести, диагноз и госпитализация',
                         subKz: 'Зардап шегушілерді жедел есепке алу, ауырлық дәрежесі бойынша сұрыптау, диагноз және госпитализация',
                         file: 'trauma.html',
+                        langKey: 'trauma_smp_lang',
                         ready: true
                     },
                     {
@@ -802,7 +803,7 @@
                 document.getElementById('header-title').textContent = K(currentNosology.titleRu, currentNosology.titleKz);
                 document.getElementById('header-subtitle').textContent = K(currentNosology.subRu, currentNosology.subKz);
                 const frame = document.getElementById('template-frame');
-                if (currentNosology.file.startsWith('smp_card_')) {
+                if (currentNosology.file.startsWith('smp_card_') || currentNosology.file === 'trauma.html') {
                     frame.contentWindow.postMessage({ type: 'smp-set-language', lang: l }, '*');
                 } else {
                     frame.src = currentNosology.file + '?embed=1&card=' + encodeURIComponent(currentNosology.id);

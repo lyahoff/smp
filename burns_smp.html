@@ -39,8 +39,8 @@
             <div class="flex items-center gap-2.5 min-w-0">
                 <div class="w-8 h-8 rounded-xl bg-white/15 flex items-center justify-center shrink-0 text-lg">🔥</div>
                 <div class="min-w-0">
-                    <h1 id="hdr-title" class="text-base sm:text-lg font-bold tracking-tight leading-tight truncate">Термические и химические ожоги</h1>
-                    <p id="hdr-sub" class="text-[11px] text-sky-100/85 truncate">Правило девяток, индекс Франка, ожоговый шок, ТИТ, формула Паркланда и Status localis</p>
+                    <h1 id="hdr-title" data-kz="Термиялық және химиялық күйіктер" class="text-base sm:text-lg font-bold tracking-tight leading-tight truncate">Термические и химические ожоги</h1>
+                    <p id="hdr-sub" data-kz="Тоғыздық ережесі, Франк индексі, күйік шогы, ТИЖ, Паркланд формуласы және Status localis" class="text-[11px] text-sky-100/85 truncate">Правило девяток, индекс Франка, ожоговый шок, ТИТ, формула Паркланда и Status localis</p>
                 </div>
             </div>
             <div class="flex items-center gap-2 shrink-0">
@@ -49,7 +49,7 @@
                     <button type="button" id="btn-lang-kz" onclick="setLang('kz')">ҚАЗ</button>
                 </div>
                 <button type="button" onclick="resetForm()" class="bg-medical-700 hover:bg-medical-800 active:scale-95 transition px-3 py-1.5 rounded-lg text-sm font-medium shrink-0">
-                    <span id="btn-reset-text">Сброс</span>
+                    <span id="btn-reset-text" data-kz="Тазалау">Сброс</span>
                 </button>
             </div>
         </div>
@@ -60,32 +60,32 @@
         <!-- БЛОК 1: Этиология, обстоятельства и глубина ожога -->
         <section class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 space-y-4">
             <div class="flex items-center justify-between gap-2">
-                <h2 class="text-base sm:text-lg font-bold text-medical-600">1. Этиология ожога, обстоятельства и глубина поражения</h2>
+                <h2 data-kz="1. Күйік этиологиясы, мән-жайы және зақымдану тереңдігі" class="text-base sm:text-lg font-bold text-medical-600">1. Этиология ожога, обстоятельства и глубина поражения</h2>
                 <span id="icd-badge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-orange-50 text-orange-800 border border-orange-300">МКБ-10: T30.0</span>
             </div>
 
             <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1.5">Повреждающий агент:</label>
+                <label data-kz="Зақымдаушы агент:" class="block text-xs font-semibold text-slate-600 mb-1.5">Повреждающий агент:</label>
                 <div class="flex flex-wrap gap-2" id="group-agent"></div>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
                 <div>
-                    <label class="block text-xs font-semibold text-slate-600 mb-1">Обстоятельства и время травмы:</label>
-                    <input type="text" id="circumstances" placeholder="опрокинул кипяток 25 мин назад / пожар в квартире" oninput="updateAll()"
+                    <label data-kz="Жарақаттың мән-жайы және уақыты:" class="block text-xs font-semibold text-slate-600 mb-1">Обстоятельства и время травмы:</label>
+                    <input type="text" id="circumstances" placeholder="опрокинул кипяток 25 мин назад / пожар в квартире" data-kz-placeholder="25 мин бұрын қайнаған су төгіліп кетті / пәтерде өрт" oninput="updateAll()"
                         class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:border-medical-600 outline-none transition">
                 </div>
                 <div>
-                    <label class="block text-xs font-semibold text-slate-600 mb-1">Преобладающая степень ожога:</label>
+                    <label data-kz="Басым күйік дәрежесі:" class="block text-xs font-semibold text-slate-600 mb-1">Преобладающая степень ожога:</label>
                     <select id="degreeSelect" onchange="updateAll()"
                         class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-xs sm:text-sm bg-white focus:border-medical-600 outline-none transition">
-                        <option value="deg1_2">I–II степень (поверхностные: гиперемия, отёк, тонкостенные пузыри)</option>
-                        <option value="deg2_3a" selected>II–IIIА степень (смешанные: пузыри, деэпителизация, розовый влажный струп)</option>
-                        <option value="deg3b_4">IIIБ–IV степень (глубокие: плотный сухой/мраморный струп, отсутствие болевой чувствительности)</option>
+                        <option value="deg1_2" data-kz="I–II дәреже (беткей: гиперемия, ісіну, жұқа қабырғалы күлдіреуіктер)">I–II степень (поверхностные: гиперемия, отёк, тонкостенные пузыри)</option>
+                        <option value="deg2_3a" selected data-kz="II–IIIА дәреже (аралас: күлдіреуіктер, деэпителизация, қызғылт ылғалды қабыршақ)">II–IIIА степень (смешанные: пузыри, деэпителизация, розовый влажный струп)</option>
+                        <option value="deg3b_4" data-kz="IIIБ–IV дәреже (терең: тығыз құрғақ/мәрмәр қабыршақ, ауырсыну сезімталдығының болмауы)">IIIБ–IV степень (глубокие: плотный сухой/мраморный струп, отсутствие болевой чувствительности)</option>
                     </select>
                 </div>
                 <div>
-                    <label class="block text-xs font-semibold text-slate-600 mb-1">Вес пациента (кг — для Паркланда):</label>
+                    <label data-kz="Науқастың салмағы (кг — Паркланд үшін):" class="block text-xs font-semibold text-slate-600 mb-1">Вес пациента (кг — для Паркланда):</label>
                     <input type="number" id="weight" inputmode="numeric" placeholder="75" oninput="updateAll()"
                         class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-semibold focus:border-medical-600 outline-none transition">
                 </div>
@@ -95,7 +95,7 @@
         <!-- БЛОК 2: Калькулятор площади ожога ("Правило девяток") и Индекс Франка -->
         <section class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-2">
-                <h2 class="text-base sm:text-lg font-bold text-medical-600">2. Площадь ожога («Правило девяток») и индекс Франка</h2>
+                <h2 data-kz="2. Күйік ауданы («Тоғыздық ережесі») және Франк индексі" class="text-base sm:text-lg font-bold text-medical-600">2. Площадь ожога («Правило девяток») и индекс Франка</h2>
                 <div class="flex items-center gap-2">
                     <span id="area-badge" class="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-medical-100 text-medical-800">S общ: 0%</span>
                     <span id="frank-badge" class="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700">ИФ: 0 ед.</span>
@@ -106,8 +106,8 @@
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
                 <div>
-                    <label class="block text-xs font-semibold text-slate-600 mb-1">Уточнение S глубоких ожогов IIIБ–IV ст. (% — если известна):</label>
-                    <input type="number" id="deepAreaInput" min="0" max="100" inputmode="numeric" placeholder="авто по степени или укажите %" oninput="updateAll()"
+                    <label data-kz="IIIБ–IV дәр. терең күйіктердің S нақтылау (% — белгілі болса):" class="block text-xs font-semibold text-slate-600 mb-1">Уточнение S глубоких ожогов IIIБ–IV ст. (% — если известна):</label>
+                    <input type="number" id="deepAreaInput" min="0" max="100" inputmode="numeric" placeholder="авто по степени или укажите %" data-kz-placeholder="дәреже бойынша авто немесе % көрсетіңіз" oninput="updateAll()"
                         class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-medical-600 outline-none transition">
                 </div>
                 <div id="parkland-box" class="bg-sky-50 border border-sky-200 rounded-xl p-2.5 text-xs text-sky-950 flex flex-col justify-center"></div>
@@ -117,23 +117,23 @@
         <!-- БЛОК 3: Витальные показатели и Термоингаляционная травма (ТИТ) -->
         <section class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 space-y-4">
             <div class="flex items-center justify-between gap-2">
-                <h2 class="text-base sm:text-lg font-bold text-medical-600">3. Витальные показатели и термоингаляционная травма (ТИТ)</h2>
+                <h2 data-kz="3. Витальді көрсеткіштер және термоингаляциялық жарақат (ТИЖ)" class="text-base sm:text-lg font-bold text-medical-600">3. Витальные показатели и термоингаляционная травма (ТИТ)</h2>
                 <span id="shock-badge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600">ИШ Альговера: —</span>
             </div>
 
             <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
                 <div>
-                    <label class="block text-xs font-semibold text-slate-600 mb-1">ЧСС (уд/мин):</label>
+                    <label data-kz="ЖСЖ (соққы/мин):" class="block text-xs font-semibold text-slate-600 mb-1">ЧСС (уд/мин):</label>
                     <input type="number" id="hr" inputmode="numeric" placeholder="114" oninput="updateAll()"
                         class="w-full rounded-xl border-2 border-medical-600/50 bg-medical-50/40 px-3 py-2.5 text-base font-extrabold text-medical-800 focus:bg-white outline-none transition">
                 </div>
                 <div>
-                    <label class="block text-xs font-semibold text-slate-600 mb-1">АД (мм рт.ст.):</label>
+                    <label data-kz="ҚҚ (сын.бағ.мм):" class="block text-xs font-semibold text-slate-600 mb-1">АД (мм рт.ст.):</label>
                     <input type="text" id="bp" placeholder="105/65" oninput="updateAll()"
                         class="w-full rounded-xl border-2 border-medical-600/50 bg-medical-50/40 px-3 py-2.5 text-base font-extrabold text-medical-800 focus:bg-white outline-none transition">
                 </div>
                 <div>
-                    <label class="block text-xs font-semibold text-slate-600 mb-1">ЧДД (в мин):</label>
+                    <label data-kz="ТАЖ (мин ішінде):" class="block text-xs font-semibold text-slate-600 mb-1">ЧДД (в мин):</label>
                     <input type="number" id="rr" inputmode="numeric" placeholder="22" oninput="updateAll()"
                         class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-semibold focus:border-medical-600 outline-none transition">
                 </div>
@@ -143,43 +143,43 @@
                         class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-semibold focus:border-medical-600 outline-none transition">
                 </div>
                 <div class="col-span-2 sm:col-span-1">
-                    <label class="block text-xs font-semibold text-slate-600 mb-1">Боль (ВАШ 0–10):</label>
+                    <label data-kz="Ауырсыну (ВАШ 0–10):" class="block text-xs font-semibold text-slate-600 mb-1">Боль (ВАШ 0–10):</label>
                     <input type="number" id="vas" min="0" max="10" inputmode="numeric" placeholder="8" oninput="updateAll()"
                         class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-semibold focus:border-medical-600 outline-none transition">
                 </div>
             </div>
 
             <div>
-                <label class="block text-xs font-semibold text-rose-700 mb-1.5">Признаки термоингаляционной травмы (ТИТ) и особые локализации (+30 ед. к индексу Франка!):</label>
+                <label data-kz="Термоингаляциялық жарақат (ТИЖ) белгілері және ерекше оқшауланулар (Франк индексіне +30 бірл.!):" class="block text-xs font-semibold text-rose-700 mb-1.5">Признаки термоингаляционной травмы (ТИТ) и особые локализации (+30 ед. к индексу Франка!):</label>
                 <div class="flex flex-wrap gap-2" id="group-inhalation"></div>
             </div>
         </section>
 
         <!-- БЛОК 4: Оказанная помощь и тактика -->
         <section class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 space-y-4">
-            <h2 class="text-base sm:text-lg font-bold text-medical-600">4. Обезболивание, повязки, инфузия и маршрутизация</h2>
+            <h2 data-kz="4. Ауырсынуды басу, таңғыштар, инфузия және бағыттау" class="text-base sm:text-lg font-bold text-medical-600">4. Обезболивание, повязки, инфузия и маршрутизация</h2>
 
             <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1.5">Быстрый выбор манипуляций и препаратов:</label>
+                <label data-kz="Манипуляциялар мен препараттарды жылдам таңдау:" class="block text-xs font-semibold text-slate-600 mb-1.5">Быстрый выбор манипуляций и препаратов:</label>
                 <div class="flex flex-wrap gap-1.5 mb-2.5" id="group-therapy-chips"></div>
-                <textarea id="therapyInput" rows="3" placeholder="Обезболивание: Sol. Morphini 1% — 1,0 ml в/в; охлаждение ожоговой поверхности, асептическая противоожоговая повязка..." oninput="updateAll()"
+                <textarea id="therapyInput" rows="3" placeholder="Обезболивание: Sol. Morphini 1% — 1,0 ml в/в; охлаждение ожоговой поверхности, асептическая противоожоговая повязка..." data-kz-placeholder="Ауырсынуды басу: Sol. Morphini 1% — 1,0 ml к/і; күйік бетін салқындату, асептикалық күйікке қарсы таңғыш..." oninput="updateAll()"
                     class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:border-medical-600 outline-none transition resize-y"></textarea>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                    <label class="block text-xs font-semibold text-slate-600 mb-1">Динамика на фоне помощи:</label>
-                    <input type="text" id="dynamics" placeholder="болевой синдром купирован (ВАШ 2 балла), гемодинамика стабильна" oninput="updateAll()"
+                    <label data-kz="Көмек аясындағы динамика:" class="block text-xs font-semibold text-slate-600 mb-1">Динамика на фоне помощи:</label>
+                    <input type="text" id="dynamics" placeholder="болевой синдром купирован (ВАШ 2 балла), гемодинамика стабильна" data-kz-placeholder="ауырсыну синдромы басылды (ВАШ 2 балл), гемодинамика тұрақты" oninput="updateAll()"
                         class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-medical-600 outline-none transition">
                 </div>
                 <div>
-                    <label class="block text-xs font-semibold text-slate-600 mb-1">Маршрутизация / исход:</label>
+                    <label data-kz="Бағыттау / нәтиже:" class="block text-xs font-semibold text-slate-600 mb-1">Маршрутизация / исход:</label>
                     <select id="outcomeSelect" onchange="updateAll()"
                         class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm bg-white focus:border-medical-600 outline-none transition">
-                        <option value="burn_center">Госпитализация в ожоговое / комбустиологическое отделение</option>
-                        <option value="icu">Экстренная госпитализация в ОРИТ (ожоговый шок / ТИТ / угроза отёка гортани)</option>
-                        <option value="ambulatory">Амбулаторное лечение (S < 5%, I–II ст., без шоковых зон), актив в травмпункт / ПМСП</option>
-                        <option value="refusal">Отказ от госпитализации (письменно)</option>
+                        <option value="burn_center" data-kz="Күйік / комбустиология бөлімшесіне госпитализация">Госпитализация в ожоговое / комбустиологическое отделение</option>
+                        <option value="icu" data-kz="АРҚТБ-ға шұғыл госпитализация (күйік шогы / ТИЖ / көмей ісіну қаупі)">Экстренная госпитализация в ОРИТ (ожоговый шок / ТИТ / угроза отёка гортани)</option>
+                        <option value="ambulatory" data-kz="Амбулаторлық ем (S < 5%, I–II дәр., шок аймақтарсыз), жарақат пунктіне / АМСК актив">Амбулаторное лечение (S < 5%, I–II ст., без шоковых зон), актив в травмпункт / ПМСП</option>
+                        <option value="refusal" data-kz="Госпитализациядан бас тарту (жазбаша)">Отказ от госпитализации (письменно)</option>
                     </select>
                 </div>
             </div>
@@ -203,8 +203,8 @@
         <!-- БЛОК 6: МОНОЛИТНЫЙ STATUS LOCALIS -->
         <section class="bg-medical-50 rounded-2xl p-5 border border-medical-600/25 shadow-sm">
             <div class="flex items-center justify-between gap-2 mb-2.5">
-                <h3 class="text-sm font-bold text-medical-700">Готовый текст для карты вызова (Status localis):</h3>
-                <button type="button" onclick="copyText('report-preview')" class="shrink-0 text-xs font-semibold text-medical-700 bg-white hover:bg-medical-100 px-3 py-1.5 rounded-lg border border-medical-600/30 transition">
+                <h3 data-kz="Шақыру картасына дайын мәтін (Status localis):" class="text-sm font-bold text-medical-700">Готовый текст для карты вызова (Status localis):</h3>
+                <button type="button" data-kz="Көшіру" onclick="copyText('report-preview')" class="shrink-0 text-xs font-semibold text-medical-700 bg-white hover:bg-medical-100 px-3 py-1.5 rounded-lg border border-medical-600/30 transition">
                     Копировать
                 </button>
             </div>
@@ -216,7 +216,7 @@
 
     <div class="fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur-md border-t border-slate-200 p-3.5 z-20 shadow-lg">
         <div class="max-w-3xl mx-auto">
-            <button type="button" onclick="copyText('report-preview')" class="w-full bg-medical-600 hover:bg-medical-700 active:scale-[0.99] text-white font-semibold py-3.5 px-6 rounded-xl shadow-md flex items-center justify-center gap-2 transition text-base">
+            <button type="button" data-kz="Status localis-ті картаға көшіру" onclick="copyText('report-preview')" class="w-full bg-medical-600 hover:bg-medical-700 active:scale-[0.99] text-white font-semibold py-3.5 px-6 rounded-xl shadow-md flex items-center justify-center gap-2 transition text-base">
                 Скопировать Status localis в карту
             </button>
         </div>
@@ -228,41 +228,44 @@
 
     <script>
         let lang = 'ru';
-        try { if (localStorage.getItem('burns_smp_lang') === 'kz' || localStorage.getItem('smp_portal_lang') === 'kz') lang = 'kz'; } catch (e) {}
+        try {
+            const p = localStorage.getItem('smp_portal_lang'), l = localStorage.getItem('burns_smp_lang');
+            if (p === 'kz' || (!p && l === 'kz')) lang = 'kz';
+        } catch (e) {}
         const K = (ru, kz) => lang === 'kz' ? kz : ru;
 
         const OPTIONS = {
             agents: [
-                { id: 'flame', icd: 'T30.0', ru: 'Пламя / открытый огонь', kz: 'Жалын / ашық от', textRu: 'термический ожог пламенем' },
-                { id: 'hot_liquid', icd: 'T30.0', ru: 'Кипяток / горячая жидкость / пар', kz: 'Қайнаған су / ыстық сұйықтық / бу', textRu: 'термический ожог горячей жидкостью (кипятком) / паром' },
-                { id: 'contact', icd: 'T30.0', ru: 'Контактный ожог (раскалённый предмет)', kz: 'Байланыстық күйік (қызған зат)', textRu: 'контактный термический ожог' },
-                { id: 'chem_acid', icd: 'T30.4', ru: 'Химический ожог кислотой', kz: 'Қышқылмен химиялық күйік', textRu: 'химический ожог кислотой' },
-                { id: 'chem_alkali', icd: 'T30.4', ru: 'Химический ожог щёлочью / бытовой химией', kz: 'Сілтімен / тұрмыстық химиямен химиялық күйік', textRu: 'химический ожог щелочным агентом' }
+                { id: 'flame', icd: 'T30.0', ru: 'Пламя / открытый огонь', kz: 'Жалын / ашық от', textRu: 'термический ожог пламенем', textKz: 'жалыннан термиялық күйік' },
+                { id: 'hot_liquid', icd: 'T30.0', ru: 'Кипяток / горячая жидкость / пар', kz: 'Қайнаған су / ыстық сұйықтық / бу', textRu: 'термический ожог горячей жидкостью (кипятком) / паром', textKz: 'ыстық сұйықтықпен (қайнаған сумен) / бумен термиялық күйік' },
+                { id: 'contact', icd: 'T30.0', ru: 'Контактный ожог (раскалённый предмет)', kz: 'Байланыстық күйік (қызған зат)', textRu: 'контактный термический ожог', textKz: 'байланыстық термиялық күйік' },
+                { id: 'chem_acid', icd: 'T30.4', ru: 'Химический ожог кислотой', kz: 'Қышқылмен химиялық күйік', textRu: 'химический ожог кислотой', textKz: 'қышқылмен химиялық күйік' },
+                { id: 'chem_alkali', icd: 'T30.4', ru: 'Химический ожог щёлочью / бытовой химией', kz: 'Сілтімен / тұрмыстық химиямен химиялық күйік', textRu: 'химический ожог щелочным агентом', textKz: 'сілтілі агентпен химиялық күйік' }
             ],
             zones: [
-                { id: 'head', pct: 9, ru: 'Голова и шея (9%)', kz: 'Бас және мойын (9%)', locRu: 'головы и шеи' },
-                { id: 'chest_abd', pct: 18, ru: 'Передняя поверхность туловища (18%)', kz: 'Дененің алдыңғы беті (18%)', locRu: 'передней поверхности грудной клетки и живота' },
-                { id: 'back', pct: 18, ru: 'Задняя поверхность туловища (18%)', kz: 'Дененің артқы беті (18%)', locRu: 'задней поверхности грудной клетки и поясничной области' },
-                { id: 'arm_r', pct: 9, ru: 'Правая верхняя конечность (9%)', kz: 'Оң жақ жоғарғы аяқ-қол (9%)', locRu: 'правой верхней конечности' },
-                { id: 'arm_l', pct: 9, ru: 'Левая верхняя конечность (9%)', kz: 'Сол жақ жоғарғы аяқ-қол (9%)', locRu: 'левой верхней конечности' },
-                { id: 'leg_r', pct: 18, ru: 'Правая нижняя конечность (18%)', kz: 'Оң жақ төменгі аяқ-қол (18%)', locRu: 'правой нижней конечности' },
-                { id: 'leg_l', pct: 18, ru: 'Левая нижняя конечность (18%)', kz: 'Сол жақ төменгі аяқ-қол (18%)', locRu: 'левой нижней конечности' },
-                { id: 'perineum', pct: 1, ru: 'Промежность / кисти (1%)', kz: 'Бұтаралық / қол басы (1%)', locRu: 'области промежности / кистей' }
+                { id: 'head', pct: 9, ru: 'Голова и шея (9%)', kz: 'Бас және мойын (9%)', locRu: 'головы и шеи', locKz: 'бас пен мойын' },
+                { id: 'chest_abd', pct: 18, ru: 'Передняя поверхность туловища (18%)', kz: 'Дененің алдыңғы беті (18%)', locRu: 'передней поверхности грудной клетки и живота', locKz: 'кеуде қуысы мен іштің алдыңғы беті' },
+                { id: 'back', pct: 18, ru: 'Задняя поверхность туловища (18%)', kz: 'Дененің артқы беті (18%)', locRu: 'задней поверхности грудной клетки и поясничной области', locKz: 'кеуде қуысы мен бел аймағының артқы беті' },
+                { id: 'arm_r', pct: 9, ru: 'Правая верхняя конечность (9%)', kz: 'Оң жақ жоғарғы аяқ-қол (9%)', locRu: 'правой верхней конечности', locKz: 'оң жақ жоғарғы аяқ-қол' },
+                { id: 'arm_l', pct: 9, ru: 'Левая верхняя конечность (9%)', kz: 'Сол жақ жоғарғы аяқ-қол (9%)', locRu: 'левой верхней конечности', locKz: 'сол жақ жоғарғы аяқ-қол' },
+                { id: 'leg_r', pct: 18, ru: 'Правая нижняя конечность (18%)', kz: 'Оң жақ төменгі аяқ-қол (18%)', locRu: 'правой нижней конечности', locKz: 'оң жақ төменгі аяқ-қол' },
+                { id: 'leg_l', pct: 18, ru: 'Левая нижняя конечность (18%)', kz: 'Сол жақ төменгі аяқ-қол (18%)', locRu: 'левой нижней конечности', locKz: 'сол жақ төменгі аяқ-қол' },
+                { id: 'perineum', pct: 1, ru: 'Промежность / кисти (1%)', kz: 'Бұтаралық / қол басы (1%)', locRu: 'области промежности / кистей', locKz: 'бұтаралық / қол басы аймағы' }
             ],
             inhalation: [
-                { id: 'tit_signs', frankAdd: 30, ru: 'Ожог лица, опаление волос в носу, копоть в зеве, осиплость голоса (ТИТ!)', kz: 'Бет күйігі, мұрын түктерінің күюі, дауыстың қарлығуы (ТИЖ!)', textRu: 'выявлены признаки термоингаляционной травмы (опаление волос носовых ходов, гиперемия и копоть на слизистой ротоглотки, осиплость голоса)' },
-                { id: 'shock_zones', frankAdd: 0, ru: 'Поражение «шокогенных» зон (лицо, кисти, стопы, промежность, крупные суставы)', kz: '«Шоктық» аймақтардың зақымдануы (бет, қол басы, табан, бұтаралық)', textRu: 'ожоги локализуются в функционально значимых («шокогенных») зонах' },
-                { id: 'circular_limb', frankAdd: 0, ru: 'Циркулярный глубокий ожог конечности / грудной клетки (риск ишемии)', kz: 'Аяқ-қолдың / кеуденің циркулярлы терең күйігі (ишемия қаупі)', textRu: 'определяется циркулярный ожог конечности с риском сдавления и ишемии' }
+                { id: 'tit_signs', frankAdd: 30, ru: 'Ожог лица, опаление волос в носу, копоть в зеве, осиплость голоса (ТИТ!)', kz: 'Бет күйігі, мұрын түктерінің күюі, дауыстың қарлығуы (ТИЖ!)', textRu: 'выявлены признаки термоингаляционной травмы (опаление волос носовых ходов, гиперемия и копоть на слизистой ротоглотки, осиплость голоса)', textKz: 'термоингаляциялық жарақат белгілері анықталды (мұрын жолдары түктерінің күюі, ауыз-жұтқыншақ шырышты қабатының гиперемиясы мен күйесі, дауыстың қарлығуы)' },
+                { id: 'shock_zones', frankAdd: 0, ru: 'Поражение «шокогенных» зон (лицо, кисти, стопы, промежность, крупные суставы)', kz: '«Шоктық» аймақтардың зақымдануы (бет, қол басы, табан, бұтаралық)', textRu: 'ожоги локализуются в функционально значимых («шокогенных») зонах', textKz: 'күйіктер функционалды маңызды («шоктық») аймақтарда орналасқан' },
+                { id: 'circular_limb', frankAdd: 0, ru: 'Циркулярный глубокий ожог конечности / грудной клетки (риск ишемии)', kz: 'Аяқ-қолдың / кеуденің циркулярлы терең күйігі (ишемия қаупі)', textRu: 'определяется циркулярный ожог конечности с риском сдавления и ишемии', textKz: 'қысылу және ишемия қаупі бар аяқ-қолдың циркулярлы күйігі анықталады' }
             ],
             therapyChips: [
-                'Прекращение действия термического/химического агента, удаление тлеющей одежды (не отрывая прилипшие ткани!)',
-                'Промывание области химического ожога большим объёмом проточной воды (15–20 мин)',
-                'Обезболивание: Sol. Morphini hydrochloridi 1% — 1,0 ml (10 мг) в/в дробно',
-                'Обезболивание: Sol. Fentanyli 0,005% — 1,0–2,0 ml в/в медленно',
-                'Обезболивание: Sol. Ketorolaci 30 mg в/в / в/м (при поверхностных ожогах малой площади)',
-                'Катетеризация периферической вены (18G), Sol. Natrii chloridi 0,9% — 500,0–1000,0 ml в/в капельно',
-                'Наложение стерильных асептических / противоожоговых гидрогелевых повязок без масел и спирта',
-                'Оксигенотерапия увлажнённым 100% O₂ 8–10 л/мин (при ТИТ / пожаре в помещении)'
+                { ru: 'Прекращение действия термического/химического агента, удаление тлеющей одежды (не отрывая прилипшие ткани!)', kz: 'Термиялық/химиялық агенттің әсерін тоқтату, бықсыған киімді шешу (жабысқан тіндерді жұлмай!)' },
+                { ru: 'Промывание области химического ожога большим объёмом проточной воды (15–20 мин)', kz: 'Химиялық күйік аймағын көп мөлшерде ағынды сумен жуу (15–20 мин)' },
+                { ru: 'Обезболивание: Sol. Morphini hydrochloridi 1% — 1,0 ml (10 мг) в/в дробно', kz: 'Ауырсынуды басу: Sol. Morphini hydrochloridi 1% — 1,0 ml (10 мг) к/і бөлшектеп' },
+                { ru: 'Обезболивание: Sol. Fentanyli 0,005% — 1,0–2,0 ml в/в медленно', kz: 'Ауырсынуды басу: Sol. Fentanyli 0,005% — 1,0–2,0 ml к/і баяу' },
+                { ru: 'Обезболивание: Sol. Ketorolaci 30 mg в/в / в/м (при поверхностных ожогах малой площади)', kz: 'Ауырсынуды басу: Sol. Ketorolaci 30 mg к/і / б/е (ауданы шағын беткей күйіктерде)' },
+                { ru: 'Катетеризация периферической вены (18G), Sol. Natrii chloridi 0,9% — 500,0–1000,0 ml в/в капельно', kz: 'Шеткері көктамырды катетерлеу (18G), Sol. Natrii chloridi 0,9% — 500,0–1000,0 ml к/і тамшылатып' },
+                { ru: 'Наложение стерильных асептических / противоожоговых гидрогелевых повязок без масел и спирта', kz: 'Майсыз және спиртсіз стерильді асептикалық / күйікке қарсы гидрогельді таңғыш салу' },
+                { ru: 'Оксигенотерапия увлажнённым 100% O₂ 8–10 л/мин (при ТИТ / пожаре в помещении)', kz: 'Ылғалдандырылған 100% O₂ 8–10 л/мин оксигенотерапия (ТИЖ / үй-жайдағы өрт кезінде)' }
             ]
         };
 
@@ -272,13 +275,26 @@
             inhalation: new Set()
         };
 
+        function applyStaticLang() {
+            document.documentElement.lang = lang === 'kz' ? 'kk' : 'ru';
+            document.title = K('Термические и химические ожоги — Карта вызова СМП', 'Термиялық және химиялық күйіктер — ЖМЖ шақыру картасы');
+            document.querySelectorAll('[data-kz]').forEach(el => {
+                if (el.dataset.ru === undefined) el.dataset.ru = el.textContent;
+                el.textContent = K(el.dataset.ru, el.dataset.kz);
+            });
+            document.querySelectorAll('[data-kz-placeholder]').forEach(el => {
+                if (el.dataset.ruPlaceholder === undefined) el.dataset.ruPlaceholder = el.placeholder;
+                el.placeholder = K(el.dataset.ruPlaceholder, el.dataset.kzPlaceholder);
+            });
+        }
+
         function setLang(l) {
-            lang = l;
-            try { localStorage.setItem('burns_smp_lang', l); localStorage.setItem('smp_portal_lang', l); } catch (e) {}
+            lang = l === 'kz' ? 'kz' : 'ru';
+            try { localStorage.setItem('burns_smp_lang', lang); localStorage.setItem('smp_portal_lang', lang); } catch (e) {}
             const cls = active => 'px-2.5 py-1.5 text-xs font-bold transition ' + (active ? 'bg-white text-medical-700' : 'text-white/85 hover:bg-white/10');
             document.getElementById('btn-lang-ru').className = cls(lang === 'ru');
             document.getElementById('btn-lang-kz').className = cls(lang === 'kz');
-            renderGroups(); renderCert(); updateAll();
+            applyStaticLang(); renderGroups(); renderCert(); updateAll();
         }
 
         function renderGroups() {
@@ -323,7 +339,8 @@
 
             const thBox = document.getElementById('group-therapy-chips');
             thBox.innerHTML = '';
-            OPTIONS.therapyChips.forEach(drug => {
+            OPTIONS.therapyChips.forEach(item => {
+                const drug = K(item.ru, item.kz);
                 const btn = document.createElement('button');
                 btn.type = 'button';
                 btn.className = 'px-2.5 py-1 rounded-lg text-xs font-medium bg-medical-50/80 hover:bg-medical-100 text-medical-800 border border-medical-600/20 transition active:scale-95 text-left';
@@ -341,7 +358,7 @@
 
         function updateAll() {
             const agObj = OPTIONS.agents.find(a => a.id === selected.agent);
-            document.getElementById('icd-badge').textContent = `МКБ-10: ${agObj.icd}`;
+            document.getElementById('icd-badge').textContent = `${K('МКБ-10', 'АХЖ-10')}: ${agObj.icd}`;
 
             let totalArea = 0;
             OPTIONS.zones.forEach(z => { if (selected.zones.has(z.id)) totalArea += z.pct; });
@@ -355,16 +372,25 @@
             let frankIndex = supArea * 1 + deepArea * 3;
             if (selected.inhalation.has('tit_signs')) frankIndex += 30;
 
-            document.getElementById('area-badge').textContent = `S общ: ${totalArea}% (${deepArea > 0 ? 'глуб. ' + deepArea + '%' : 'поверхн.'})`;
-            document.getElementById('frank-badge').textContent = `ИФ: ${frankIndex} ед.`;
+            document.getElementById('area-badge').textContent = K(
+                `S общ: ${totalArea}% (${deepArea > 0 ? 'глуб. ' + deepArea + '%' : 'поверхн.'})`,
+                `S жалпы: ${totalArea}% (${deepArea > 0 ? 'терең ' + deepArea + '%' : 'беткей'})`
+            );
+            document.getElementById('frank-badge').textContent = K(`ИФ: ${frankIndex} ед.`, `ФИ: ${frankIndex} бірл.`);
 
             const w = parseFloat(document.getElementById('weight').value) || 70;
             const park24 = 4 * w * totalArea;
             const park8h = Math.round(park24 / 2);
             const parkPerHour = Math.round(park8h / 8);
             document.getElementById('parkland-box').innerHTML = totalArea >= 15
-                ? `<strong>💧 Формула Паркланда (вес ${w} кг, S=${totalArea}%):</strong><br>За первые 8 ч: <b>${park8h} мл</b> (~${parkPerHour} мл/ч кристаллоидов Рингера / NaCl 0,9%).`
-                : `<strong>💧 Инфузионная нагрузка:</strong><br>При S < 15–20% у взрослых — стандартная инфузия 500 мл кристаллоидов в/в при боли/тахикардии.`;
+                ? K(
+                    `<strong>💧 Формула Паркланда (вес ${w} кг, S=${totalArea}%):</strong><br>За первые 8 ч: <b>${park8h} мл</b> (~${parkPerHour} мл/ч кристаллоидов Рингера / NaCl 0,9%).`,
+                    `<strong>💧 Паркланд формуласы (салмақ ${w} кг, S=${totalArea}%):</strong><br>Алғашқы 8 сағатта: <b>${park8h} мл</b> (~${parkPerHour} мл/сағ Рингер / NaCl 0,9% кристаллоидтары).`
+                )
+                : K(
+                    `<strong>💧 Инфузионная нагрузка:</strong><br>При S < 15–20% у взрослых — стандартная инфузия 500 мл кристаллоидов в/в при боли/тахикардии.`,
+                    `<strong>💧 Инфузиялық жүктеме:</strong><br>Ересектерде S < 15–20% болғанда — ауырсыну/тахикардия кезінде 500 мл кристаллоидтар к/і стандартты инфузиясы.`
+                );
 
             const hr = parseInt(document.getElementById('hr').value, 10);
             const bp = document.getElementById('bp').value.trim();
@@ -375,7 +401,7 @@
             const sbp = sbpMatch ? parseInt(sbpMatch[1], 10) : NaN;
             const shockIdx = (!isNaN(hr) && !isNaN(sbp) && sbp > 0) ? +(hr / sbp).toFixed(2) : NaN;
 
-            document.getElementById('shock-badge').textContent = `ИШ Альговера: ${!isNaN(shockIdx) ? shockIdx : '—'}`;
+            document.getElementById('shock-badge').textContent = `${K('ИШ Альговера', 'Альговер ШИ')}: ${!isNaN(shockIdx) ? shockIdx : '—'}`;
 
             const isSevere = totalArea >= 15 || deepArea >= 10 || frankIndex >= 60 ||
                 selected.inhalation.has('tit_signs') || (!isNaN(sbp) && sbp < 95) || (!isNaN(shockIdx) && shockIdx >= 1.0);
@@ -387,69 +413,76 @@
             const tlTitle = document.getElementById('tl-title');
             const tlTactics = document.getElementById('tl-tactics');
 
-            tlSummary.textContent = `S: ${totalArea}% | ИФ: ${frankIndex} ед. | АД: ${bp || '—'}`;
+            tlSummary.textContent = K(`S: ${totalArea}% | ИФ: ${frankIndex} ед. | АД: ${bp || '—'}`, `S: ${totalArea}% | ФИ: ${frankIndex} бірл. | ҚҚ: ${bp || '—'}`);
 
             if (isSevere) {
                 tlBox.className = 'rounded-2xl p-5 border-2 shadow-sm bg-red-50 border-red-500';
                 tlIcon.className = 'w-10 h-10 rounded-xl bg-red-600 text-white flex items-center justify-center font-extrabold text-lg shrink-0';
                 tlIcon.textContent = '!';
                 tlBadge.className = 'text-xs font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-red-600 text-white';
-                tlBadge.textContent = 'КРАСНЫЙ — ОЖОГОВЫЙ ШОК / УГРОЗА ОДН (ТИТ)';
-                tlTitle.textContent = 'Наркотическое обезболивание, инфузия кристаллоидов и экстренная госпитализация в ожоговый центр / ОРИТ';
-                tlTactics.textContent =
-                    'Тактика: 1) При ТИТ и осиплости голоса — 100% O₂, готовность к ранней интубации трахеи до нарастания отёка гортани; 2) Адекватная анальгезия в/в (морфин / фентанил); 3) Катетеризация вены вне зоны ожога, старт инфузии тёплых кристаллоидов по Паркланду; 4) Сухие стерильные / гидрогелевые повязки, согревание пациента (профилактика гипотермии!).';
+                tlBadge.textContent = K('КРАСНЫЙ — ОЖОГОВЫЙ ШОК / УГРОЗА ОДН (ТИТ)', 'ҚЫЗЫЛ — КҮЙІК ШОГЫ / ЖТЖ ҚАУПІ (ТИЖ)');
+                tlTitle.textContent = K('Наркотическое обезболивание, инфузия кристаллоидов и экстренная госпитализация в ожоговый центр / ОРИТ', 'Есірткілік ауырсынуды басу, кристаллоидтар инфузиясы және күйік орталығына / АРҚТБ-ға шұғыл госпитализация');
+                tlTactics.textContent = K(
+                    'Тактика: 1) При ТИТ и осиплости голоса — 100% O₂, готовность к ранней интубации трахеи до нарастания отёка гортани; 2) Адекватная анальгезия в/в (морфин / фентанил); 3) Катетеризация вены вне зоны ожога, старт инфузии тёплых кристаллоидов по Паркланду; 4) Сухие стерильные / гидрогелевые повязки, согревание пациента (профилактика гипотермии!).',
+                    'Тактика: 1) ТИЖ және дауыс қарлығуы кезінде — 100% O₂, көмей ісінуі өршігенге дейін кеңірдекті ерте интубациялауға дайындық; 2) К/і адекватты анальгезия (морфин / фентанил); 3) Күйік аймағынан тыс көктамырды катетерлеу, Паркланд бойынша жылы кристаллоидтар инфузиясын бастау; 4) Құрғақ стерильді / гидрогельді таңғыштар, науқасты жылыту (гипотермия профилактикасы!).'
+                );
             } else {
                 tlBox.className = 'rounded-2xl p-5 border-2 shadow-sm bg-amber-50 border-amber-500';
                 tlIcon.className = 'w-10 h-10 rounded-xl bg-amber-500 text-white flex items-center justify-center font-extrabold text-lg shrink-0';
                 tlIcon.textContent = '⚠';
                 tlBadge.className = 'text-xs font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-amber-600 text-white';
-                tlBadge.textContent = 'ЖЁЛТЫЙ / ЗЕЛЁНЫЙ — ОГРАНИЧЕННЫЙ ОЖОГ БЕЗ ШОКА';
-                tlTitle.textContent = 'Охлаждение, обезболивание, асептическая повязка и доставка в ожоговое отделение / травмпункт';
-                tlTactics.textContent =
-                    'Тактика: бережное охлаждение в первые 20–30 мин, не вскрывать пузыри, не наносить масла, мази и пантенол на свежий глубокий ожог, наложить стерильную повязку. При поражении лица, кистей, стоп, промежности или химических ожогах — обязательна госпитализация.';
+                tlBadge.textContent = K('ЖЁЛТЫЙ / ЗЕЛЁНЫЙ — ОГРАНИЧЕННЫЙ ОЖОГ БЕЗ ШОКА', 'САРЫ / ЖАСЫЛ — ШОКСЫЗ ШЕКТЕУЛІ КҮЙІК');
+                tlTitle.textContent = K('Охлаждение, обезболивание, асептическая повязка и доставка в ожоговое отделение / травмпункт', 'Салқындату, ауырсынуды басу, асептикалық таңғыш және күйік бөлімшесіне / жарақат пунктіне жеткізу');
+                tlTactics.textContent = K(
+                    'Тактика: бережное охлаждение в первые 20–30 мин, не вскрывать пузыри, не наносить масла, мази и пантенол на свежий глубокий ожог, наложить стерильную повязку. При поражении лица, кистей, стоп, промежности или химических ожогах — обязательна госпитализация.',
+                    'Тактика: алғашқы 20–30 минутта ұқыпты салқындату, күлдіреуіктерді жармау, жаңа терең күйікке май, жақпамай және пантенол жақпау, стерильді таңғыш салу. Бет, қол басы, табан, бұтаралық зақымданғанда немесе химиялық күйіктерде — міндетті госпитализация.'
+                );
             }
 
             const parts = [];
             const circ = document.getElementById('circumstances').value.trim();
             const degMap = {
-                deg1_2: 'I–II степени (гиперемия, отёк кожи, тонкостенные напряжённые пузыри с серозным содержимым)',
-                deg2_3a: 'II–IIIА степени (пузыри с серозно-геморрагическим содержимым, участки деэпителизации с влажным розовым дном, болевая чувствительность сохранена)',
-                deg3b_4: 'IIIБ–IV степени (плотный сухой белесовато-мраморный/обугленный струп, болевая и тактильная чувствительность в зоне поражения отсутствует)'
+                deg1_2: K('I–II степени (гиперемия, отёк кожи, тонкостенные напряжённые пузыри с серозным содержимым)', 'I–II дәрежелі (гиперемия, тері ісінуі, серозды сұйықтығы бар жұқа қабырғалы кернелген күлдіреуіктер)'),
+                deg2_3a: K('II–IIIА степени (пузыри с серозно-геморрагическим содержимым, участки деэпителизации с влажным розовым дном, болевая чувствительность сохранена)', 'II–IIIА дәрежелі (серозды-геморрагиялық күлдіреуіктер, ылғалды қызғылт түбі бар деэпителизация ошақтары, ауырсыну сезімталдығы сақталған)'),
+                deg3b_4: K('IIIБ–IV степени (плотный сухой белесовато-мраморный/обугленный струп, болевая и тактильная чувствительность в зоне поражения отсутствует)', 'IIIБ–IV дәрежелі (тығыз құрғақ ақшыл-мәрмәр/күйік шалған қабыршақ, зақымдану аймағында ауырсыну және тактильді сезімталдық жоқ)')
             };
-            const zoneNames = OPTIONS.zones.filter(z => selected.zones.has(z.id)).map(z => z.locRu);
+            const zoneNames = OPTIONS.zones.filter(z => selected.zones.has(z.id)).map(z => K(z.locRu, z.locKz));
 
-            let intro = `Status localis: При осмотре выявлен ${agObj.textRu}`;
+            let intro = K(`Status localis: При осмотре выявлен ${agObj.textRu}`, `Status localis: Қарау кезінде ${agObj.textKz} анықталды`);
             if (circ) intro += ` (${circ})`;
-            if (zoneNames.length) intro += ` в области ${zoneNames.join(', ')}`;
+            if (zoneNames.length) intro += K(` в области ${zoneNames.join(', ')}`, ` — орналасуы: ${zoneNames.join(', ')}`);
             intro += `.`;
             parts.push(intro);
 
-            parts.push(`Ожоговая поверхность представлена поражением ${degMap[deg]}.`);
-            parts.push(`Общая площадь ожога по «правилу девяток» составляет ${totalArea}% поверхности тела${deepArea > 0 ? ` (из них глубоких ожогов IIIБ–IV ст. — ${deepArea}%)` : ''}, индекс тяжести поражения Франка — ${frankIndex} ед.`);
+            parts.push(K(`Ожоговая поверхность представлена поражением ${degMap[deg]}.`, `Күйік беті ${degMap[deg]} зақымдануымен көрінеді.`));
+            parts.push(K(
+                `Общая площадь ожога по «правилу девяток» составляет ${totalArea}% поверхности тела${deepArea > 0 ? ` (из них глубоких ожогов IIIБ–IV ст. — ${deepArea}%)` : ''}, индекс тяжести поражения Франка — ${frankIndex} ед.`,
+                `«Тоғыздық ережесі» бойынша жалпы күйік ауданы дене бетінің ${totalArea}% құрайды${deepArea > 0 ? ` (оның ішінде IIIБ–IV дәр. терең күйіктер — ${deepArea}%)` : ''}, Франк ауырлық индексі — ${frankIndex} бірл.`
+            ));
 
-            const inhList = OPTIONS.inhalation.filter(i => selected.inhalation.has(i.id)).map(i => i.textRu);
-            if (inhList.length) parts.push(`Дополнительно: ${inhList.join('; ')}.`);
-            else parts.push('Признаков термоингаляционной травмы дыхательных путей (опаления волос носа, копоти в зеве, стридора) не выявлено.');
+            const inhList = OPTIONS.inhalation.filter(i => selected.inhalation.has(i.id)).map(i => K(i.textRu, i.textKz));
+            if (inhList.length) parts.push(`${K('Дополнительно', 'Қосымша')}: ${inhList.join('; ')}.`);
+            else parts.push(K('Признаков термоингаляционной травмы дыхательных путей (опаления волос носа, копоти в зеве, стридора) не выявлено.', 'Тыныс жолдарының термоингаляциялық жарақаты белгілері (мұрын түктерінің күюі, жұтқыншақта күйе, стридор) анықталған жоқ.'));
 
             const vitals = [];
-            if (!isNaN(hr)) vitals.push(`ЧСС ${hr} уд/мин`);
-            if (bp) vitals.push(`АД ${bp} мм рт.ст.`);
-            if (rr) vitals.push(`ЧДД ${rr} в мин`);
+            if (!isNaN(hr)) vitals.push(K(`ЧСС ${hr} уд/мин`, `ЖСЖ ${hr} соққы/мин`));
+            if (bp) vitals.push(K(`АД ${bp} мм рт.ст.`, `ҚҚ ${bp} сын.бағ.мм`));
+            if (rr) vitals.push(K(`ЧДД ${rr} в мин`, `ТАЖ ${rr} мин`));
             if (spo2) vitals.push(`SpO₂ ${spo2}%`);
-            if (vas) vitals.push(`интенсивность боли по ВАШ ${vas}/10 баллов`);
-            if (vitals.length) parts.push(`Объективно: ${vitals.join(', ')}.`);
+            if (vas) vitals.push(K(`интенсивность боли по ВАШ ${vas}/10 баллов`, `ВАШ бойынша ауырсыну қарқындылығы ${vas}/10 балл`));
+            if (vitals.length) parts.push(`${K('Объективно', 'Объективті')}: ${vitals.join(', ')}.`);
 
             const therapy = document.getElementById('therapyInput').value.trim();
-            if (therapy) parts.push(`Оказана помощь: ${therapy}.`);
+            if (therapy) parts.push(`${K('Оказана помощь', 'Көрсетілген көмек')}: ${therapy}.`);
 
             const dyn = document.getElementById('dynamics').value.trim();
-            if (dyn) parts.push(`В динамике: ${dyn}.`);
+            if (dyn) parts.push(`${K('В динамике', 'Динамикада')}: ${dyn}.`);
 
             const outMap = {
-                burn_center: 'Пациент транспортирован и госпитализирован в ожоговое (комбустиологическое) отделение стационара.',
-                icu: 'Учитывая площадь поражения, риск ожогового шока и термоингаляционной травмы, пациент экстренно госпитализирован в ОРИТ стационара.',
-                ambulatory: 'Учитывая малую площадь поверхностного ожога и стабильное состояние, пациент оставлен для амбулаторного лечения, передан актив в травмпункт / поликлинику.',
-                refusal: 'От предложенной госпитализации пациент категорически отказался, оформлен письменный отказ, разъяснены риски инфицирования и ожоговой болезни.'
+                burn_center: K('Пациент транспортирован и госпитализирован в ожоговое (комбустиологическое) отделение стационара.', 'Науқас тасымалданып, стационардың күйік (комбустиология) бөлімшесіне госпитализацияланды.'),
+                icu: K('Учитывая площадь поражения, риск ожогового шока и термоингаляционной травмы, пациент экстренно госпитализирован в ОРИТ стационара.', 'Зақымдану ауданын, күйік шогы мен термоингаляциялық жарақат қаупін ескере отырып, науқас стационардың АРҚТБ-ға шұғыл госпитализацияланды.'),
+                ambulatory: K('Учитывая малую площадь поверхностного ожога и стабильное состояние, пациент оставлен для амбулаторного лечения, передан актив в травмпункт / поликлинику.', 'Беткей күйіктің шағын ауданын және жағдайының тұрақтылығын ескере отырып, науқас амбулаторлық емге қалдырылды, жарақат пунктіне / емханаға актив берілді.'),
+                refusal: K('От предложенной госпитализации пациент категорически отказался, оформлен письменный отказ, разъяснены риски инфицирования и ожоговой болезни.', 'Ұсынылған госпитализациядан науқас үзілді-кесілді бас тартты, жазбаша бас тарту рәсімделді, инфекциялану және күйік ауруы қауіптері түсіндірілді.')
             };
             parts.push(outMap[document.getElementById('outcomeSelect').value]);
 
@@ -460,7 +493,7 @@
         function renderCert() {
             const c = '#006684', c2 = '#005068', bg = '#f0f7fa';
             const uid = 'cs' + Math.random().toString(36).slice(2, 7);
-            document.getElementById('cert-badge').innerHTML = `<svg width="78" height="78" viewBox="0 0 120 120" style="flex-shrink:0"><defs><path id="${uid}t" d="M19.9,80.43 A45,45 0 1,1 100.1,80.43" /><path id="${uid}b" d="M19.32,86.41 A48.5,48.5 0 0,0 100.68,86.41" /></defs><circle cx="60" cy="60" r="58" fill="${bg}" stroke="${c}" stroke-width="2.5"/><circle cx="60" cy="60" r="37" fill="none" stroke="${c}" stroke-width="1.2"/><text font-family="Inter, Arial" font-size="7.6" font-weight="700" fill="${c2}"><textPath href="#${uid}t" startOffset="50%" text-anchor="middle">УЧЕБНО-СИМУЛЯЦИОННЫЙ ЦЕНТР</textPath></text><text font-family="Inter, Arial" font-size="8.6" font-weight="800" fill="${c2}"><textPath href="#${uid}b" startOffset="50%" text-anchor="middle">${CERT_ORG}</textPath></text><path d="M53 40 h14 v13 h13 v14 h-13 v13 h-14 v-13 h-13 v-14 h13 z" fill="${c}"/><path d="M51 60 l6 6 l12 -13" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><text x="60" y="91" text-anchor="middle" font-family="Inter, Arial" font-size="8" font-weight="800" fill="${c2}">СМП</text></svg><div class="min-w-0"><div class="text-[11px] font-semibold text-medical-600">Сертифицировано</div><div class="text-sm sm:text-base font-bold text-slate-800">Учебно-симуляционный центр<br>${CERT_ORG}</div><div class="text-xs text-slate-500 mt-0.5">Травматология: Термические и химические ожоги</div></div>`;
+            document.getElementById('cert-badge').innerHTML = `<svg width="78" height="78" viewBox="0 0 120 120" style="flex-shrink:0"><defs><path id="${uid}t" d="M19.9,80.43 A45,45 0 1,1 100.1,80.43" /><path id="${uid}b" d="M19.32,86.41 A48.5,48.5 0 0,0 100.68,86.41" /></defs><circle cx="60" cy="60" r="58" fill="${bg}" stroke="${c}" stroke-width="2.5"/><circle cx="60" cy="60" r="37" fill="none" stroke="${c}" stroke-width="1.2"/><text font-family="Inter, Arial" font-size="${lang === 'kz' ? 8 : 7.6}" font-weight="700" fill="${c2}"><textPath href="#${uid}t" startOffset="50%" text-anchor="middle">${K('УЧЕБНО-СИМУЛЯЦИОННЫЙ ЦЕНТР', 'ОҚУ-СИМУЛЯЦИЯЛЫҚ ОРТАЛЫҒЫ')}</textPath></text><text font-family="Inter, Arial" font-size="8.6" font-weight="800" fill="${c2}"><textPath href="#${uid}b" startOffset="50%" text-anchor="middle">${CERT_ORG}</textPath></text><path d="M53 40 h14 v13 h13 v14 h-13 v13 h-14 v-13 h-13 v-14 h13 z" fill="${c}"/><path d="M51 60 l6 6 l12 -13" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><text x="60" y="91" text-anchor="middle" font-family="Inter, Arial" font-size="8" font-weight="800" fill="${c2}">${K('СМП', 'ЖМЖ')}</text></svg><div class="min-w-0"><div class="text-[11px] font-semibold text-medical-600">${K('Сертифицировано', 'Сертификатталған')}</div><div class="text-sm sm:text-base font-bold text-slate-800">${K('Учебно-симуляционный центр', 'Оқу-симуляциялық орталығы')}<br>${CERT_ORG}</div><div class="text-xs text-slate-500 mt-0.5">${K('Травматология: Термические и химические ожоги', 'Травматология: Термиялық және химиялық күйіктер')}</div></div>`;
         }
 
         function copyText(id) {
@@ -468,7 +501,7 @@
             ta.value = document.getElementById(id).textContent;
             ta.style.position = 'fixed'; ta.style.opacity = '0';
             document.body.appendChild(ta); ta.select();
-            try { document.execCommand('copy'); showToast('Status localis скопирован в карту!'); } catch (e) {}
+            try { document.execCommand('copy'); showToast(K('Status localis скопирован в карту!', 'Status localis картаға көшірілді!')); } catch (e) {}
             document.body.removeChild(ta);
         }
 
@@ -477,7 +510,7 @@
             document.getElementById('degreeSelect').value = 'deg2_3a';
             document.getElementById('outcomeSelect').value = 'burn_center';
             selected = { agent: 'hot_liquid', zones: new Set(['arm_r', 'chest_abd']), inhalation: new Set() };
-            renderGroups(); updateAll(); showToast('Форма сброшена');
+            renderGroups(); updateAll(); showToast(K('Форма сброшена', 'Пішін тазартылды'));
         }
 
         let toastTimer;
@@ -490,7 +523,10 @@
         }
 
         setLang(lang);
-        window.addEventListener("message", e => { if (e.data?.type === "smp-reset-template") resetForm(); });
+        window.addEventListener("message", e => {
+            if (e.data?.type === "smp-set-language" && e.data.lang) setLang(e.data.lang);
+            else if (e.data?.type === "smp-reset-template") resetForm();
+        });
     </script>
 </body>
 </html>
