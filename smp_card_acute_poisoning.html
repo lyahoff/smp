@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Острое экзогенное отравление (медикаментозное / бытовое / CO) — Карта вызова СМП</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: {
+                        medical: {
+                            50: '#f0f7fa',
+                            100: '#d9ecf4',
+                            600: '#006684',
+                            700: '#005068',
+                            800: '#003c4e',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        input[type='number']::-webkit-inner-spin-button,
+        input[type='number']::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+        input[type='number'] { -moz-appearance: textfield; }
+        html.smp-embedded body > header { display: none !important; }
+    </style>
+    <script>if (new URLSearchParams(location.search).has("embed")) document.documentElement.classList.add("smp-embedded");</script>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased pb-28">
+
+    <header class="bg-medical-600 text-white sticky top-0 z-20 shadow-md">
+        <div class="max-w-3xl mx-auto px-4 py-3.5 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-8 h-8 rounded-xl bg-white/15 flex items-center justify-center shrink-0 text-lg">🧪</div>
+                <div class="min-w-0">
+                    <h1 id="hdr-title" class="text-base sm:text-lg font-bold tracking-tight leading-tight truncate">Острое экзогенное отравление (медикаментозное / бытовое / CO)</h1>
+                    <p id="hdr-sub" class="text-[11px] text-sky-100/85 truncate">Токсический анамнез, экспозиция, токсидром, антидотная терапия и детоксикация</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+                <div class="flex rounded-lg overflow-hidden border border-white/40" role="group">
+                    <button type="button" id="btn-lang-ru" onclick="setLang('ru')">RU</button>
+                    <button type="button" id="btn-lang-kz" onclick="setLang('kz')">ҚАЗ</button>
+                </div>
+                <button type="button" onclick="resetForm()" class="bg-medical-700 hover:bg-medical-800 active:scale-95 transition px-3 py-1.5 rounded-lg text-sm font-medium shrink-0">
+                    <span id="btn-reset-text">Сброс</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-3xl mx-auto px-4 pt-5 space-y-5">
+
+        <!-- БЛОК 1: Группа токсиканта и экспозиция -->
+        <section class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 space-y-4">
+            <div class="flex items-center justify-between gap-2">
+                <h2 id="s1-title" class="text-base sm:text-lg font-bold text-medical-600">1. Токсический агент, путь поступления и экспозиция</h2>
+                <span id="icd-badge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-lime-50 text-lime-800 border border-lime-300">МКБ-10: T36–T65</span>
+            </div>
+
+            <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1.5">Категория отравления:</label>
+                <div class="flex flex-wrap gap-2" id="group-category"></div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Наименование вещества / препарата:</label>
+                    <input type="text" id="agentName" placeholder="угарный газ (CO) / феназепам / уксусная эссенция" oninput="updateAll()"
+                        class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:border-medical-600 outline-none transition">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Доза и время экспозиции:</label>
+                    <input type="text" id="exposureTime" placeholder="около 20 таблеток, 1,5 часа назад" oninput="updateAll()"
+                        class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:border-medical-600 outline-none transition">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Цель / обстоятельства приёма:</label>
+                    <select id="intentSelect" onchange="updateAll()"
+                        class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-xs sm:text-sm bg-white focus:border-medical-600 outline-none transition">
+                        <option value="accidental">Случайное (бытовое / производственное / ошибка дозировки)</option>
+                        <option value="suicidal">Суицидальная попытка (преднамеренное самоотравление)</option>
+                        <option value="unknown">Обстоятельства не уточнены (обнаружен без сознания)</option>
+                    </select>
+                </div>
+            </div>
+        </section>
+
+        <!-- БЛОК 2: Витальные показатели -->
+        <section class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 space-y-4">
+            <div class="flex items-center justify-between gap-2">
+                <h2 id="s2-title" class="text-base sm:text-lg font-bold text-medical-600">2. Витальные показатели и уровень сознания</h2>
+                <span id="gcs-badge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700">ШКГ: 15 баллов</span>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-6 gap-3">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">ШКГ (баллы):</label>
+                    <input type="number" id="gcs" min="3" max="15" inputmode="numeric" placeholder="14" oninput="updateAll()"
+                        class="w-full rounded-xl border-2 border-medical-600/50 bg-medical-50/40 px-3 py-2.5 text-base font-extrabold text-medical-800 focus:bg-white outline-none transition">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">ЧДД (в мин):</label>
+                    <input type="number" id="rr" inputmode="numeric" placeholder="18" oninput="updateAll()"
+                        class="w-full rounded-xl border-2 border-medical-600/50 bg-medical-50/40 px-3 py-2.5 text-base font-extrabold text-medical-800 focus:bg-white outline-none transition">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">SpO₂ (%):</label>
+                    <input type="number" id="spo2" inputmode="numeric" placeholder="96" oninput="updateAll()"
+                        class="w-full rounded-xl border-2 border-medical-600/50 bg-medical-50/40 px-3 py-2.5 text-base font-extrabold text-medical-800 focus:bg-white outline-none transition">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">ЧСС (уд/мин):</label>
+                    <input type="number" id="hr" inputmode="numeric" placeholder="96" oninput="updateAll()"
+                        class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-semibold focus:border-medical-600 outline-none transition">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">АД (мм рт.ст.):</label>
+                    <input type="text" id="bp" placeholder="115/70" oninput="updateAll()"
+                        class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-semibold focus:border-medical-600 outline-none transition">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Глюкоза:</label>
+                    <input type="number" id="glucose" step="0.1" inputmode="decimal" placeholder="5.3" oninput="updateAll()"
+                        class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-semibold focus:border-medical-600 outline-none transition">
+                </div>
+            </div>
+        </section>
+
+        <!-- БЛОК 3: Ведущий токсидром и клиника -->
+        <section class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 space-y-4">
+            <h2 id="s3-title" class="text-base sm:text-lg font-bold text-medical-600">3. Ведущий токсидром и клиническая картина</h2>
+
+            <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1.5">Клинико-токсикологический синдром (токсидром):</label>
+                <div class="flex flex-wrap gap-2" id="group-toxidrome"></div>
+            </div>
+
+            <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1.5">Объективные симптомы при осмотре:</label>
+                <div class="flex flex-wrap gap-2" id="group-symptoms"></div>
+            </div>
+
+            <!-- Подсказка по антидотам для выбранного токсидрома -->
+            <div id="antidote-hint" class="bg-sky-50 border border-sky-200 rounded-xl p-3.5 text-xs sm:text-sm text-sky-950 leading-relaxed"></div>
+        </section>
+
+        <!-- БЛОК 4: Детоксикация, антидоты и тактика -->
+        <section class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 space-y-4">
+            <h2 id="s4-title" class="text-base sm:text-lg font-bold text-medical-600">4. Детоксикация, антидоты и оказанная помощь</h2>
+
+            <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1.5">Быстрый выбор манипуляций и препаратов:</label>
+                <div class="flex flex-wrap gap-1.5 mb-2.5" id="group-therapy-chips"></div>
+                <textarea id="therapyInput" rows="3" placeholder="Оксигенотерапия 100% O₂, катетеризация периферической вены (18G), инфузия Sol. Natrii chloridi 0,9%..." oninput="updateAll()"
+                    class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:border-medical-600 outline-none transition resize-y"></textarea>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Динамика на фоне помощи:</label>
+                    <input type="text" id="dynamics" placeholder="состояние стабилизировано, SpO₂ 98%, гемодинамика стабильна" oninput="updateAll()"
+                        class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-medical-600 outline-none transition">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Маршрутизация / исход:</label>
+                    <select id="outcomeSelect" onchange="updateAll()"
+                        class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm bg-white focus:border-medical-600 outline-none transition">
+                        <option value="tox_hosp">Госпитализация в токсикологическое / терапевтическое отделение</option>
+                        <option value="icu">Экстренная госпитализация в ОРИТ (кома / ОДН / кардиотоксичность / ожог ВДП)</option>
+                        <option value="burn_surg">Госпитализация в хирургический / ожоговый стационар (химический ожог пищевода/желудка)</option>
+                        <option value="refusal">Отказ от госпитализации (оформлен письменно, оповещён ст. врач СМП)</option>
+                    </select>
+                </div>
+            </div>
+        </section>
+
+        <!-- БЛОК 5: СВЕТОФОР -->
+        <section id="traffic-light-box" class="rounded-2xl p-5 border-2 shadow-sm bg-red-50 border-red-500">
+            <div class="flex items-start gap-3">
+                <div class="w-10 h-10 rounded-xl bg-red-600 text-white flex items-center justify-center font-extrabold text-lg shrink-0">!</div>
+                <div class="space-y-1.5 min-w-0 flex-1">
+                    <span id="tl-badge" class="inline-block text-xs font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-red-600 text-white"></span>
+                    <h3 id="tl-title" class="text-base font-bold text-slate-900"></h3>
+                    <p id="tl-tactics" class="text-xs sm:text-sm text-slate-700 leading-relaxed"></p>
+                </div>
+            </div>
+        </section>
+
+        <!-- БЛОК 6: МОНОЛИТНЫЙ STATUS LOCALIS -->
+        <section class="bg-medical-50 rounded-2xl p-5 border border-medical-600/25 shadow-sm">
+            <div class="flex items-center justify-between gap-2 mb-2.5">
+                <h3 class="text-sm font-bold text-medical-700">Готовый текст для карты вызова (Status localis):</h3>
+                <button type="button" onclick="copyText('report-preview')" class="shrink-0 text-xs font-semibold text-medical-700 bg-white hover:bg-medical-100 px-3 py-1.5 rounded-lg border border-medical-600/30 transition">
+                    Копировать
+                </button>
+            </div>
+            <div id="report-preview" class="font-sans text-sm text-slate-800 leading-relaxed bg-white p-4 rounded-xl border border-slate-200/80 select-all"></div>
+        </section>
+
+        <!-- БЛОК 7: ДОКЛАД SBAR -->
+        <section class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+                <h3 class="text-sm sm:text-base font-bold text-slate-800">Доклад SBAR в токсикологическое отделение / ОРИТ</h3>
+                <button type="button" onclick="copyText('sbar-preview')" class="shrink-0 text-xs font-semibold text-medical-700 bg-medical-50 hover:bg-medical-100 px-3 py-1.5 rounded-lg border border-medical-600/30 transition">
+                    Копировать SBAR
+                </button>
+            </div>
+            <div id="sbar-preview" class="font-sans text-xs sm:text-sm text-slate-700 leading-relaxed bg-slate-50 p-3.5 rounded-xl border border-slate-200 select-all"></div>
+        </section>
+
+        <section id="cert-badge" class="flex items-center gap-4 bg-white rounded-2xl p-4 border border-medical-600/25 shadow-sm"></section>
+    </main>
+
+    <div class="fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur-md border-t border-slate-200 p-3.5 z-20 shadow-lg">
+        <div class="max-w-3xl mx-auto">
+            <button type="button" onclick="copyText('report-preview')" class="w-full bg-medical-600 hover:bg-medical-700 active:scale-[0.99] text-white font-semibold py-3.5 px-6 rounded-xl shadow-md flex items-center justify-center gap-2 transition text-base">
+                Скопировать Status localis в карту
+            </button>
+        </div>
+    </div>
+
+    <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-sm font-medium px-4 py-2.5 rounded-xl shadow-xl opacity-0 pointer-events-none transition-opacity duration-200 z-50">
+        <span id="toast-message"></span>
+    </div>
+
+    <script>
+        let lang = 'ru';
+        try { if (localStorage.getItem('smp_missing_cards_lang') === 'kz' || localStorage.getItem('smp_portal_lang') === 'kz') lang = 'kz'; } catch (e) {}
+        const K = (ru, kz) => lang === 'kz' ? kz : ru;
+
+        const OPTIONS = {
+            categories: [
+                { id: 'meds', icd: 'T36–T50', ru: 'Медикаментозное отравление (таблетки / психотропные / кардиопрепараты)', kz: 'Дәрі-дәрмектік улану (таблеткалар / психотропты / кардиопрепараттар)', textRu: 'острое пероральное медикаментозное отравление' },
+                { id: 'co_gas', icd: 'T58', ru: 'Отравление угарным газом (CO) / продуктами горения', kz: 'Иіс газымен (CO) / жану өнімдерімен улану', textRu: 'острое ингаляционное отравление угарным газом (оксидом углерода)' },
+                { id: 'caustic', icd: 'T54', ru: 'Прижигающие жидкости (кислоты, щёлочи, уксус, бытовая химия)', kz: 'Күйдіргіш сұйықтықтар (қышқылдар, сілтілер, сірке суы, тұрмыстық химия)', textRu: 'острое пероральное отравление прижигающей жидкостью' },
+                { id: 'pesticides', icd: 'T60 / T65', ru: 'Инсектициды (ФОС) / бытовые токсиканты / неуточнённое вещество', kz: 'Инсектицидтер (ФОҚ) / тұрмыстық токсиканттар / белгісіз зат', textRu: 'острое экзогенное отравление бытовым/неуточнённым токсическим веществом' }
+            ],
+            toxidromes: [
+                {
+                    id: 'co_hypoxic',
+                    ru: 'Гипоксический (угарный газ CO)',
+                    kz: 'Гипоксиялық (иіс газы CO)',
+                    hint: '💨 Антидот при отравлении CO: немедленная подача 100% увлажнённого кислорода с высоким потоком (10–15 л/мин через маску с расходным мешком)! Помните: обычный пульсоксиметр при карбоксигемоглобине может показывать ложно-нормальную SpO₂ (97–99%)!'
+                },
+                {
+                    id: 'sedative',
+                    ru: 'Седативно-гипнотический (бензодиазепины, барбитураты)',
+                    kz: 'Седативті-гипноздық (бензодиазепиндер, барбитураттар)',
+                    hint: '💊 Седативно-гипнотический токсидром: защита дыхательных путей, санация ротоглотки, оксигенотерапия, инфузия кристаллоидов. Флумазенил на СМП применяется с осторожностью (риск судорог при смешанных отравлениях ТЦА).'
+                },
+                {
+                    id: 'anticholinergic',
+                    ru: 'Антихолинергический (циклодол, димедрол, ТЦА, атропин)',
+                    kz: 'Антихолинергиялық (циклодол, димедрол, ТЦА, атропин)',
+                    hint: '🔥 Антихолинергический токсидром («сухой как лист, красный как свекла, слепой как летучая мышь, безумный как шляпник»): мидриаз, сухость кожи, тахикардия, делирий. Купирование ажитации — Диазепам 10 мг в/в; при расширении QRS > 100 мс (ТЦА) — Натрия гидрокарбонат 4% 100–200 мл в/в!'
+                },
+                {
+                    id: 'cholinergic',
+                    ru: 'Холинергический (ФОС, карбаматы, грибы)',
+                    kz: 'Холинергиялық (ФОҚ, карбаматтар, саңырауқұлақтар)',
+                    hint: '💧 Холинергический токсидром (миоз, бронхорея, гиперсаливация, брадикардия, фасцикуляции): антидот — Атропин 0,1% 1–2 мл в/в дробно каждые 3–5 мин до подсушивания бронхов (купирования бронхореи) + защита персонала от контакта с одеждой/рвотными массами!'
+                },
+                {
+                    id: 'caustic_burn',
+                    ru: 'Химический ожог слизистых / ЖКТ (кислоты, щёлочи)',
+                    kz: 'Шырышты қабаттардың / АІЖ химиялық күйігі (қышқылдар, сілтілер)',
+                    hint: '🚫 ВНИМАНИЕ при прижигающих жидкостях: категорически ЗАПРЕЩЕНО вызывать рвоту и нейтрализовать кислоту содой! Промывание желудка — только через толстый зонд, обильно смазанный вазелиновым маслом, после адекватного обезболивания (Фентанил / Морфин в/в) и атропинизации!'
+                }
+            ],
+            symptoms: [
+                { id: 'drowsiness_coma', ru: 'Оглушение / сопор / угнетение сознания', kz: 'Есеңгіреу / сопор / есінің тежелуі', textRu: 'отмечается угнетение сознания, заторможенность, дизартрия' },
+                { id: 'headache_nausea', ru: 'Головная боль, головокружение, тошнота, рвота', kz: 'Бас ауруы, бас айналу, жүрек айну, құсу', textRu: 'жалобы на выраженную головную боль, головокружение, тошноту и повторную рвоту' },
+                { id: 'mydriasis_dry', ru: 'Мидриаз, сухость слизистых, гиперемия кожи', kz: 'Мидриаз, шырышты қабаттардың құрғауы, тері гиперемиясы', textRu: 'зрачки расширены, слизистые полости рта сухие, кожные покровы гиперемированы' },
+                { id: 'miosis_wet', ru: 'Миоз, гиперсаливация, влажные хрипы (бронхорея)', kz: 'Миоз, гиперсаливация, ылғалды сырылдар (бронхорея)', textRu: 'выраженный миоз, гиперсаливация, в лёгких влажные разнокалиберные хрипы' },
+                { id: 'oral_burn', ru: 'Гиперемия, отёк и химический ожог слизистой полости рта, слюнотечение', kz: 'Ауыз қуысы шырышты қабатының гиперемиясы, ісінуі және химиялық күйігі', textRu: 'слизистая оболочка губ, языка и ротоглотки гиперемирована, отёчна, с участками некроза/налёта (химический ожог), выраженная гиперсаливация и дисфагия' },
+                { id: 'co_pink_cherry', ru: 'Пребывание в задымлённом помещении / неисправное печное отопление', kz: 'Түтіндеген бөлмеде болу / ақаулы пеш жылытуы', textRu: 'извлечён из загазованного/задымлённого помещения с неисправным печным отоплением, в лёгких жестковатое дыхание' }
+            ],
+            therapyChips: [
+                'Прекращение контакта с токсикантом, обеспечение доступа свежего воздуха',
+                'Оксигенотерапия 100% увлажнённым O₂ 10–15 л/мин через лицевую маску с расходным мешком',
+                'Катетеризация периферической вены (катетер 18G), мониторинг ЭКГ и SpO₂',
+                'Зондовое промывание желудка до чистых промывных вод + энтеросорбент (активированный уголь 50 г)',
+                'Sol. Natrii chloridi 0,9% — 500,0 ml в/в капельно (дезинтоксикация)',
+                'Sol. Atropini sulfatis 0,1% — 1,0–2,0 ml в/в струйно (антидот при холинергическом синдроме)',
+                'Sol. Diazepami 0,5% — 2,0 ml (10 мг) в/в медленно (при возбуждении / судорогах)',
+                'Обезболивание перед зондированием: Sol. Morphini 1% — 1,0 ml + Sol. Atropini 0,1% — 0,5 ml в/в'
+            ]
+        };
+
+        let selected = {
+            category: 'meds',
+            toxidrome: 'sedative',
+            symptoms: new Set(['drowsiness_coma', 'headache_nausea'])
+        };
+
+        function setLang(l) {
+            lang = l;
+            try { localStorage.setItem('smp_missing_cards_lang', l); localStorage.setItem('smp_portal_lang', l); } catch (e) {}
+            const cls = active => 'px-2.5 py-1.5 text-xs font-bold transition ' + (active ? 'bg-white text-medical-700' : 'text-white/85 hover:bg-white/10');
+            document.getElementById('btn-lang-ru').className = cls(lang === 'ru');
+            document.getElementById('btn-lang-kz').className = cls(lang === 'kz');
+            renderGroups(); renderCert(); updateAll();
+        }
+
+        function renderGroups() {
+            renderSingle('group-category', OPTIONS.categories, selected.category, val => {
+                selected.category = val;
+                if (val === 'co_gas') {
+                    selected.toxidrome = 'co_hypoxic';
+                    selected.symptoms = new Set(['headache_nausea', 'co_pink_cherry']);
+                } else if (val === 'caustic') {
+                    selected.toxidrome = 'caustic_burn';
+                    selected.symptoms = new Set(['oral_burn']);
+                    document.getElementById('outcomeSelect').value = 'burn_surg';
+                }
+                renderGroups(); updateAll();
+            });
+
+            renderSingle('group-toxidrome', OPTIONS.toxidromes, selected.toxidrome, val => {
+                selected.toxidrome = val;
+                renderGroups(); updateAll();
+            });
+
+            const symBox = document.getElementById('group-symptoms');
+            symBox.innerHTML = '';
+            OPTIONS.symptoms.forEach(opt => {
+                const active = selected.symptoms.has(opt.id);
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium border transition cursor-pointer active:scale-95 text-left ' +
+                    (active ? 'bg-medical-100 text-medical-800 border-medical-600 shadow-sm' : 'bg-white text-slate-600 border-slate-300 hover:bg-slate-50');
+                btn.innerHTML = `${active ? '✓ ' : ''}<span>${K(opt.ru, opt.kz)}</span>`;
+                btn.onclick = () => { if (active) selected.symptoms.delete(opt.id); else selected.symptoms.add(opt.id); renderGroups(); updateAll(); };
+                symBox.appendChild(btn);
+            });
+
+            const thBox = document.getElementById('group-therapy-chips');
+            thBox.innerHTML = '';
+            OPTIONS.therapyChips.forEach(drug => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'px-2.5 py-1 rounded-lg text-xs font-medium bg-medical-50/80 hover:bg-medical-100 text-medical-800 border border-medical-600/20 transition active:scale-95 text-left';
+                btn.textContent = `+ ${drug}`;
+                btn.onclick = () => {
+                    const ta = document.getElementById('therapyInput');
+                    const cur = ta.value.trim();
+                    if (!cur) ta.value = drug;
+                    else if (!cur.includes(drug)) ta.value = `${cur}; ${drug}`;
+                    updateAll();
+                };
+                thBox.appendChild(btn);
+            });
+        }
+
+        function renderSingle(id, items, activeId, onSelect) {
+            const box = document.getElementById(id);
+            box.innerHTML = '';
+            items.forEach(opt => {
+                const active = opt.id === activeId;
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium border transition cursor-pointer active:scale-95 text-left ' +
+                    (active ? 'bg-medical-100 text-medical-800 border-medical-600 shadow-sm' : 'bg-white text-slate-600 border-slate-300 hover:bg-slate-50');
+                btn.innerHTML = `${active ? '✓ ' : ''}<span>${K(opt.ru, opt.kz)}</span>`;
+                btn.onclick = () => onSelect(opt.id);
+                box.appendChild(btn);
+            });
+        }
+
+        function updateAll() {
+            const catObj = OPTIONS.categories.find(c => c.id === selected.category);
+            const toxObj = OPTIONS.toxidromes.find(t => t.id === selected.toxidrome);
+            document.getElementById('icd-badge').textContent = `МКБ-10: ${catObj.icd}`;
+            document.getElementById('antidote-hint').textContent = toxObj.hint;
+
+            const gcs = parseInt(document.getElementById('gcs').value, 10);
+            const rr = parseInt(document.getElementById('rr').value, 10);
+            const spo2 = parseInt(document.getElementById('spo2').value, 10);
+            const hr = parseInt(document.getElementById('hr').value, 10);
+            const bp = document.getElementById('bp').value.trim();
+            const gluc = document.getElementById('glucose').value.trim();
+
+            document.getElementById('gcs-badge').textContent = `ШКГ: ${!isNaN(gcs) ? gcs : 15} баллов`;
+
+            const isSevere = (!isNaN(gcs) && gcs <= 11) || (!isNaN(spo2) && spo2 < 92) ||
+                selected.category === 'caustic' || selected.category === 'co_gas' ||
+                selected.toxidrome === 'cholinergic';
+
+            const tlBox = document.getElementById('traffic-light-box');
+            const tlBadge = document.getElementById('tl-badge');
+            const tlTitle = document.getElementById('tl-title');
+            const tlTactics = document.getElementById('tl-tactics');
+
+            if (isSevere) {
+                tlBox.className = 'rounded-2xl p-5 border-2 shadow-sm bg-red-50 border-red-500';
+                tlBadge.className = 'inline-block text-xs font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-red-600 text-white';
+                tlBadge.textContent = 'КРАСНЫЙ — ВЫСОКИЙ РИСК ДЕКОМПЕНСАЦИИ / ТОКСИЧЕСКОЙ КОМЫ';
+                tlTitle.textContent = 'Стабилизация витальных функций (ABCDE), антидотная терапия и экстренная госпитализация';
+                tlTactics.textContent =
+                    'Тактика: 1) Оценка и защита проходимости дыхательных путей (при ШКГ ≤ 8 — воздуховод / готовность к интубации); 2) Высокопоточная оксигенотерапия (при CO — строго 100% O₂ 10–15 л/мин); 3) Венозный доступ, мониторинг ЭКГ (контроль интервала QT и QRS!), глюкометрия; 4) Специфический антидот по токсидрому; 5) При суицидальной попытке — обязательная госпитализация и уведомление полиции.';
+            } else {
+                tlBox.className = 'rounded-2xl p-5 border-2 shadow-sm bg-amber-50 border-amber-500';
+                tlBadge.className = 'inline-block text-xs font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-amber-600 text-white';
+                tlBadge.textContent = 'ЖЁЛТЫЙ — ОСТРОЕ ЭКЗОГЕННОЕ ОТРАВЛЕНИЕ';
+                tlTitle.textContent = 'Детоксикация на догоспитальном этапе и госпитализация в токсикологический стационар';
+                tlTactics.textContent =
+                    'Тактика: зондовое промывание желудка (при пероральном приёме < 1–2 часов и сохранённых глоточных рефлексах, если вещество не прижигающее!), энтеросорбент, инфузионная терапия, регистрация ЭКГ и доставка в токсикологическое отделение для наблюдения и лабораторного токсикологического скрининга.';
+            }
+
+            const parts = [];
+            const agent = document.getElementById('agentName').value.trim();
+            const exp = document.getElementById('exposureTime').value.trim();
+            const intentMap = {
+                accidental: 'по неосторожности / в бытовых условиях',
+                suicidal: 'с суицидальной целью',
+                unknown: 'при неуточнённых обстоятельствах'
+            };
+
+            let intro = `При осмотре клиническая картина соответствует диагнозу: ${catObj.textRu}`;
+            if (agent) intro += ` (${agent})`;
+            intro += `, ${intentMap[document.getElementById('intentSelect').value]}`;
+            if (exp) intro += `, экспозиция: ${exp}`;
+            intro += '.';
+            parts.push(intro);
+
+            parts.push(`Ведущий токсидром: ${toxObj.ru.toLowerCase()}.`);
+
+            const symList = OPTIONS.symptoms.filter(s => selected.symptoms.has(s.id)).map(s => s.textRu);
+            if (symList.length) parts.push(`При осмотре: ${symList.join('; ')}.`);
+
+            const vitals = [];
+            if (!isNaN(gcs)) vitals.push(`ШКГ ${gcs} баллов`);
+            if (!isNaN(rr)) vitals.push(`ЧДД ${rr} в мин`);
+            if (!isNaN(spo2)) vitals.push(`SpO₂ ${spo2}%`);
+            if (!isNaN(hr)) vitals.push(`ЧСС ${hr} уд/мин`);
+            if (bp) vitals.push(`АД ${bp} мм рт.ст.`);
+            if (gluc) vitals.push(`глюкоза ${gluc} ммоль/л`);
+            if (vitals.length) parts.push(`Объективно: ${vitals.join(', ')}.`);
+
+            const therapy = document.getElementById('therapyInput').value.trim();
+            if (therapy) parts.push(`Оказана помощь: ${therapy}.`);
+
+            const dyn = document.getElementById('dynamics').value.trim();
+            if (dyn) parts.push(`В динамике на фоне терапии: ${dyn}.`);
+
+            const outMap = {
+                tox_hosp: 'Пациент транспортирован и госпитализирован в токсикологическое (терапевтическое) отделение стационара.',
+                icu: 'Учитывая тяжесть интоксикации и риск декомпенсации витальных функций, пациент экстренно госпитализирован в ОРИТ стационара.',
+                burn_surg: 'Учитывая химический ожог верхних отделов ЖКТ и угрозу перфорации/кровотечения, пациент госпитализирован в дежурный хирургический (токсикологический) стационар.',
+                refusal: 'От предложенной госпитализации пациент категорически отказался, оформлен письменный отказ, разъяснены возможные отсроченные токсические осложнения, информация передана старшему врачу СМП.'
+            };
+            parts.push(outMap[document.getElementById('outcomeSelect').value]);
+
+            document.getElementById('report-preview').textContent = parts.join(' ').replace(/\s+/g, ' ').trim();
+
+            document.getElementById('sbar-preview').textContent =
+                `S (Ситуация): Везём пациента с диагнозом: ${catObj.ru} (${catObj.icd}), токсидром — ${toxObj.ru}.\n` +
+                `B (Анамнез): Агент — ${agent || 'уточняется'}, экспозиция — ${exp || 'неизвестна'}.\n` +
+                `A (Оценка): ШКГ ${!isNaN(gcs) ? gcs : '—'}, ЧДД ${!isNaN(rr) ? rr : '—'}/мин, SpO₂ ${!isNaN(spo2) ? spo2 + '%' : '—'}, ЧСС ${!isNaN(hr) ? hr : '—'} уд/мин, АД ${bp || '—'}.\n` +
+                `R (Рекомендации): Проведено: ${therapy || 'венозный доступ, оксигенотерапия'}. Требуется осмотр токсиколога / реаниматолога.`;
+        }
+
+        const CERT_ORG = 'КГП «ОССМП» УЗКО';
+        function renderCert() {
+            const c = '#006684', c2 = '#005068', bg = '#f0f7fa';
+            const uid = 'cs' + Math.random().toString(36).slice(2, 7);
+            document.getElementById('cert-badge').innerHTML = `<svg width="78" height="78" viewBox="0 0 120 120" style="flex-shrink:0"><defs><path id="${uid}t" d="M19.9,80.43 A45,45 0 1,1 100.1,80.43" /><path id="${uid}b" d="M19.32,86.41 A48.5,48.5 0 0,0 100.68,86.41" /></defs><circle cx="60" cy="60" r="58" fill="${bg}" stroke="${c}" stroke-width="2.5"/><circle cx="60" cy="60" r="37" fill="none" stroke="${c}" stroke-width="1.2"/><text font-family="Inter, Arial" font-size="7.6" font-weight="700" fill="${c2}"><textPath href="#${uid}t" startOffset="50%" text-anchor="middle">УЧЕБНО-СИМУЛЯЦИОННЫЙ ЦЕНТР</textPath></text><text font-family="Inter, Arial" font-size="8.6" font-weight="800" fill="${c2}"><textPath href="#${uid}b" startOffset="50%" text-anchor="middle">${CERT_ORG}</textPath></text><path d="M53 40 h14 v13 h13 v14 h-13 v13 h-14 v-13 h-13 v-14 h13 z" fill="${c}"/><path d="M51 60 l6 6 l12 -13" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><text x="60" y="91" text-anchor="middle" font-family="Inter, Arial" font-size="8" font-weight="800" fill="${c2}">СМП</text></svg><div class="min-w-0"><div class="text-[11px] font-semibold text-medical-600">Сертифицировано</div><div class="text-sm sm:text-base font-bold text-slate-800">Учебно-симуляционный центр<br>${CERT_ORG}</div><div class="text-xs text-slate-500 mt-0.5">Токсикология: Острое экзогенное отравление (T36–T65)</div></div>`;
+        }
+
+        function copyText(id) {
+            const ta = document.createElement('textarea');
+            ta.value = document.getElementById(id).textContent;
+            ta.style.position = 'fixed'; ta.style.opacity = '0';
+            document.body.appendChild(ta); ta.select();
+            try { document.execCommand('copy'); showToast('Скопировано в буфер обмена!'); } catch (e) {}
+            document.body.removeChild(ta);
+        }
+
+        function resetForm() {
+            ['agentName', 'exposureTime', 'gcs', 'rr', 'spo2', 'hr', 'bp', 'glucose', 'therapyInput', 'dynamics'].forEach(id => document.getElementById(id).value = '');
+            document.getElementById('intentSelect').value = 'accidental';
+            document.getElementById('outcomeSelect').value = 'tox_hosp';
+            selected = { category: 'meds', toxidrome: 'sedative', symptoms: new Set(['drowsiness_coma', 'headache_nausea']) };
+            renderGroups(); updateAll(); showToast('Форма сброшена');
+        }
+
+        let toastTimer;
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            document.getElementById('toast-message').textContent = msg;
+            t.classList.remove('opacity-0');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => t.classList.add('opacity-0'), 2200);
+        }
+
+        setLang(lang);
+        window.addEventListener("message", e => { if (e.data?.type === "smp-reset-template") resetForm(); });
+    </script>
+</body>
+</html>

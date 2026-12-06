@@ -1,0 +1,1157 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Внебольничная пневмония / Острый бронхит — Карта вызова СМП</title>
+    <!-- Подключение Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Шрифт Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: {
+                        medical: {
+                            50: '#f0f7fa',
+                            100: '#d9ecf4',
+                            600: '#006684',
+                            700: '#005068',
+                            800: '#003c4e',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        input[type='number']::-webkit-inner-spin-button,
+        input[type='number']::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type='number'] {
+            -moz-appearance: textfield;
+        }
+        html.smp-embedded body > header { display: none !important; }
+    </style>
+    <script>if (new URLSearchParams(location.search).has("embed")) document.documentElement.classList.add("smp-embedded");</script>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased pb-28">
+
+    <!-- 1. Верхняя шапка -->
+    <header class="bg-medical-600 text-white sticky top-0 z-20 shadow-md">
+        <div class="max-w-3xl mx-auto px-4 py-3.5 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-8 h-8 rounded-xl bg-white/15 flex items-center justify-center shrink-0">
+                    <svg class="w-5 h-5 text-sky-100" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 4v9m0 0l-4 4m4-4l4 4M7 11a4 4 0 00-4 4v2a2 2 0 002 2h4m8-8a4 4 0 014 4v2a2 2 0 01-2 2h-4"></path>
+                    </svg>
+                </div>
+                <div class="min-w-0">
+                    <h1 id="hdr-title" class="text-base sm:text-lg font-bold tracking-tight leading-tight truncate">Внебольничная пневмония / Острый бронхит</h1>
+                    <p id="hdr-sub" class="text-[11px] text-sky-100/85 truncate">Шкала CRB-65, оценка ДН, физикальный статус лёгких, тактика и Status localis</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 shrink-0">
+                <div class="flex rounded-lg overflow-hidden border border-white/40" role="group" aria-label="Язык / Тіл">
+                    <button type="button" id="btn-lang-ru" onclick="setLang('ru')">RU</button>
+                    <button type="button" id="btn-lang-kz" onclick="setLang('kz')">ҚАЗ</button>
+                </div>
+                <button type="button" onclick="resetForm()" title="Сбросить все поля" class="flex items-center gap-1.5 bg-medical-700 hover:bg-medical-800 active:scale-95 transition px-3 py-1.5 rounded-lg text-sm font-medium shrink-0">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                    </svg>
+                    <span id="btn-reset-text" class="hidden sm:inline">Сброс</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Основной контейнер -->
+    <main class="max-w-3xl mx-auto px-4 pt-5 space-y-5">
+
+        <!-- БЛОК 1: Нозологический профиль, жалобы и анамнез -->
+        <section class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 space-y-4">
+            <div class="flex items-center justify-between gap-2">
+                <h2 id="s1-title" class="text-base sm:text-lg font-bold text-medical-600">1. Нозология, жалобы и анамнез заболевания</h2>
+                <span id="disease-badge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-medical-50 text-medical-700 border border-medical-600/20">Внебольничная пневмония (J18)</span>
+            </div>
+
+            <!-- Выбор рабочего диагноза -->
+            <div>
+                <label id="lbl-nosology" class="block text-xs font-semibold text-slate-600 mb-1.5">Предполагаемая нозология (МКБ-10):</label>
+                <div class="flex flex-wrap gap-2" id="group-nosology"></div>
+            </div>
+
+            <!-- Длительность заболевания и самостоятельное лечение -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div>
+                    <label id="lbl-duration" class="block text-xs font-semibold text-slate-600 mb-1">Длительность заболевания / лихорадки:</label>
+                    <input type="text" id="duration" placeholder="4 суток / остро со вчерашнего вечера" oninput="updateAll()"
+                        class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:border-medical-600 focus:ring-2 focus:ring-medical-600/20 outline-none transition">
+                </div>
+                <div>
+                    <label id="lbl-selftreat" class="block text-xs font-semibold text-slate-600 mb-1">Самостоятельный приём препаратов до СМП:</label>
+                    <input type="text" id="selfTreatment" placeholder="Парацетамол 500 мг, Амоксициллин — без стойкого эффекта" oninput="updateAll()"
+                        class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:border-medical-600 focus:ring-2 focus:ring-medical-600/20 outline-none transition">
+                </div>
+            </div>
+
+            <!-- Жалобы -->
+            <div>
+                <label id="lbl-complaints" class="block text-xs font-semibold text-slate-600 mb-1.5">Ведущие клинические жалобы:</label>
+                <div class="flex flex-wrap gap-2" id="group-complaints"></div>
+            </div>
+
+            <!-- Факторы риска и анамнез -->
+            <div>
+                <label id="lbl-history" class="block text-xs font-semibold text-slate-600 mb-1.5">Эпиданамнез и коморбидный фон (факторы риска осложнений):</label>
+                <div class="flex flex-wrap gap-2" id="group-history"></div>
+            </div>
+        </section>
+
+        <!-- БЛОК 2: Витальные показатели и автоматическая шкала CRB-65 -->
+        <section class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 space-y-4">
+            <div class="flex items-center justify-between gap-2">
+                <h2 id="s2-title" class="text-base sm:text-lg font-bold text-medical-600">2. Витальные показатели и шкала CRB-65</h2>
+                <span id="crb-badge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600">CRB-65: 0 баллов</span>
+            </div>
+
+            <!-- ЧДД, SpO2, АД, ЧСС, Температура, Возраст -->
+            <div class="grid grid-cols-2 sm:grid-cols-6 gap-3">
+                <div>
+                    <label id="lbl-rr" class="block text-xs font-semibold text-slate-600 mb-1">ЧДД (в мин):</label>
+                    <input type="number" id="rr" inputmode="numeric" placeholder="24" oninput="updateAll()"
+                        class="w-full rounded-xl border-2 border-medical-600/50 bg-medical-50/40 px-3 py-2.5 text-base font-extrabold text-medical-800 focus:bg-white focus:border-medical-600 outline-none transition">
+                </div>
+                <div>
+                    <label id="lbl-spo2" class="block text-xs font-semibold text-slate-600 mb-1">SpO₂ (% воздух):</label>
+                    <input type="number" id="spo2" inputmode="numeric" placeholder="93" oninput="updateAll()"
+                        class="w-full rounded-xl border-2 border-medical-600/50 bg-medical-50/40 px-3 py-2.5 text-base font-extrabold text-medical-800 focus:bg-white focus:border-medical-600 outline-none transition">
+                </div>
+                <div>
+                    <label id="lbl-bp" class="block text-xs font-semibold text-slate-600 mb-1">АД (мм рт.ст.):</label>
+                    <input type="text" id="bp" placeholder="115/70" oninput="updateAll()"
+                        class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-semibold focus:border-medical-600 outline-none transition">
+                </div>
+                <div>
+                    <label id="lbl-hr" class="block text-xs font-semibold text-slate-600 mb-1">ЧСС (уд/мин):</label>
+                    <input type="number" id="hr" inputmode="numeric" placeholder="104" oninput="updateAll()"
+                        class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-semibold focus:border-medical-600 outline-none transition">
+                </div>
+                <div>
+                    <label id="lbl-temp" class="block text-xs font-semibold text-slate-600 mb-1">t° тела (°C):</label>
+                    <input type="number" id="temp" step="0.1" inputmode="decimal" placeholder="38.6" oninput="updateAll()"
+                        class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-semibold focus:border-medical-600 outline-none transition">
+                </div>
+                <div>
+                    <label id="lbl-age" class="block text-xs font-semibold text-slate-600 mb-1">Возраст (лет):</label>
+                    <input type="number" id="age" inputmode="numeric" placeholder="54" oninput="updateAll()"
+                        class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-semibold focus:border-medical-600 outline-none transition">
+                </div>
+            </div>
+
+            <!-- Критерии CRB-65 -->
+            <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200/80 space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                    <span id="lbl-crb-title" class="text-xs font-bold text-slate-700 uppercase tracking-wide">Критерии шкалы CRB-65 (авторасчёт по показателям):</span>
+                    <span id="crb-risk-text" class="text-xs font-semibold text-slate-500"></span>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2" id="group-crb"></div>
+            </div>
+        </section>
+
+        <!-- БЛОК 3: Физикальный статус органов дыхания -->
+        <section class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 space-y-4">
+            <h2 id="s3-title" class="text-base sm:text-lg font-bold text-medical-600">3. Физикальный статус органов дыхания (Status localis)</h2>
+
+            <!-- Локализация изменений -->
+            <div>
+                <label id="lbl-loc" class="block text-xs font-semibold text-slate-600 mb-1.5">Сторона и локализация поражения (при пневмонии / очаговых изменениях):</label>
+                <div class="flex flex-wrap gap-2" id="group-localization"></div>
+            </div>
+
+            <!-- Перкуссия лёгких -->
+            <div>
+                <label id="lbl-percussion" class="block text-xs font-semibold text-slate-600 mb-1.5">Перкуторный звук над лёгкими:</label>
+                <div class="flex flex-wrap gap-2" id="group-percussion"></div>
+            </div>
+
+            <!-- Характер дыхания -->
+            <div>
+                <label id="lbl-breath" class="block text-xs font-semibold text-slate-600 mb-1.5">Характер основного дыхания при аускультации:</label>
+                <div class="flex flex-wrap gap-2" id="group-breath"></div>
+            </div>
+
+            <!-- Побочные дыхательные шумы -->
+            <div>
+                <label id="lbl-rales" class="block text-xs font-semibold text-slate-600 mb-1.5">Побочные дыхательные шумы (хрипы, крепитация, шум трения плевры):</label>
+                <div class="flex flex-wrap gap-2" id="group-rales"></div>
+            </div>
+
+            <!-- Кожные покровы и механика дыхания -->
+            <div>
+                <label id="lbl-skin" class="block text-xs font-semibold text-slate-600 mb-1.5">Кожные покровы, зев и механика дыхания:</label>
+                <div class="flex flex-wrap gap-2" id="group-skin"></div>
+            </div>
+        </section>
+
+        <!-- БЛОК 4: «Красные флаги» -->
+        <section class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 space-y-3.5">
+            <div>
+                <h2 id="s4-title" class="text-base sm:text-lg font-bold text-rose-700">4. Признаки тяжёлого течения и осложнений («Красные флаги»)</h2>
+                <p id="s4-sub" class="text-xs text-slate-500 mt-0.5">Отметьте при выявлении критериев тяжёлой пневмонии, сепсиса или плевральных осложнений</p>
+            </div>
+            <div class="flex flex-wrap gap-2" id="group-redflags"></div>
+        </section>
+
+        <!-- БЛОК 5: Оказанная помощь и тактика -->
+        <section class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 space-y-4">
+            <h2 id="s5-title" class="text-base sm:text-lg font-bold text-medical-600">5. Оказанная помощь на догоспитальном этапе и исход</h2>
+
+            <div>
+                <label id="lbl-therapy" class="block text-xs font-semibold text-slate-600 mb-1.5">Быстрый выбор препаратов и манипуляций:</label>
+                <div class="flex flex-wrap gap-1.5 mb-2.5" id="group-therapy-chips"></div>
+                <textarea id="therapyInput" rows="3" placeholder="Оксигенотерапия увлажнённым O₂ 4–6 л/мин через носовые канюли; Sol. Paracetamoli 1000 mg в/в капельно..." oninput="updateAll()"
+                    class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:border-medical-600 focus:ring-2 focus:ring-medical-600/20 outline-none transition resize-y"></textarea>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div>
+                    <label id="lbl-spo2-after" class="block text-xs font-semibold text-slate-600 mb-1">SpO₂ после оксигенотерапии (%):</label>
+                    <input type="number" id="spo2After" inputmode="numeric" placeholder="97" oninput="updateAll()"
+                        class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-bold text-emerald-800 bg-emerald-50/40 focus:bg-white focus:border-medical-600 outline-none transition">
+                </div>
+                <div>
+                    <label id="lbl-temp-after" class="block text-xs font-semibold text-slate-600 mb-1">t° тела / АД в динамике:</label>
+                    <input type="text" id="vitalsAfter" placeholder="t° 37,6°C, АД 120/75" oninput="updateAll()"
+                        class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold focus:border-medical-600 outline-none transition">
+                </div>
+                <div>
+                    <label id="lbl-outcome" class="block text-xs font-semibold text-slate-600 mb-1">Тактика и исход вызова:</label>
+                    <select id="outcomeSelect" onchange="updateAll()"
+                        class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm bg-white focus:border-medical-600 outline-none transition">
+                        <option value="hosp">Госпитализация в терапевтическое / пульмонологическое отделение</option>
+                        <option value="icu">Экстренная госпитализация в ОРИТ (тяжёлая пневмония / ОДН)</option>
+                        <option value="home">Оставлен на дому (лёгкое течение), актив в ПМСП</option>
+                        <option value="refusal">Отказ от госпитализации (оформлен письменно)</option>
+                    </select>
+                </div>
+            </div>
+        </section>
+
+        <!-- БЛОК 6: СВЕТОФОР ТЯЖЕСТИ И ПОКАЗАНИЙ К ГОСПИТАЛИЗАЦИИ -->
+        <section id="traffic-light-box" class="rounded-2xl p-5 border-2 shadow-sm transition-colors duration-200 bg-amber-50 border-amber-500">
+            <div class="flex items-start gap-3">
+                <div id="tl-icon" class="w-10 h-10 rounded-xl bg-amber-500 text-white flex items-center justify-center font-extrabold text-lg shrink-0">
+                    ⚠
+                </div>
+                <div class="space-y-1.5 min-w-0 flex-1">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span id="tl-badge" class="text-xs font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-amber-600 text-white"></span>
+                        <span id="tl-crb-summary" class="text-xs font-bold text-slate-800 bg-white/90 px-2.5 py-0.5 rounded-lg border border-black/10"></span>
+                    </div>
+                    <h3 id="tl-title" class="text-base font-bold text-slate-900"></h3>
+                    <p id="tl-tactics" class="text-xs sm:text-sm text-slate-700 leading-relaxed"></p>
+                </div>
+            </div>
+        </section>
+
+        <!-- БЛОК 7: МОНОЛИТНЫЙ STATUS LOCALIS ДЛЯ КАРТЫ ВЫЗОВА (ОДИН СПЛОШНОЙ АБЗАЦ) -->
+        <section class="bg-medical-50 rounded-2xl p-5 border border-medical-600/25 shadow-sm">
+            <div class="flex items-center justify-between gap-2 mb-2.5">
+                <h3 id="s7-title" class="text-sm font-bold text-medical-700">Готовый текст для карты вызова (Status localis):</h3>
+                <button type="button" onclick="copyText('report-preview', 'status')" class="shrink-0 text-xs font-semibold text-medical-700 bg-white hover:bg-medical-100 px-3 py-1.5 rounded-lg border border-medical-600/30 transition flex items-center gap-1.5">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2"></path>
+                    </svg>
+                    <span id="btn-copy-small">Копировать</span>
+                </button>
+            </div>
+            <div id="report-preview" class="font-sans text-sm text-slate-800 leading-relaxed bg-white p-4 rounded-xl border border-slate-200/80 select-all"></div>
+        </section>
+
+        <!-- БЛОК 8: ОТДЕЛЬНЫЙ БЛОК РЕКОМЕНДАЦИЙ ДЛЯ ПАЦИЕНТА / РОДСТВЕННИКОВ -->
+        <section id="patient-advice-section" class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm space-y-3">
+            <div class="flex items-center justify-between gap-2">
+                <div>
+                    <h3 id="s8-title" class="text-base font-bold text-medical-600">Памятка и рекомендации для пациента (наблюдение на дому)</h3>
+                    <p id="s8-sub" class="text-xs text-slate-500">Формируется автоматически по выбранной нозологии, температуре и степени риска</p>
+                </div>
+                <button type="button" onclick="copyText('patient-advice-preview', 'advice')" class="shrink-0 text-xs font-semibold text-medical-700 bg-medical-50 hover:bg-medical-100 px-3 py-1.5 rounded-lg border border-medical-600/30 transition flex items-center gap-1.5">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2"></path>
+                    </svg>
+                    <span id="btn-copy-advice">Копировать памятку</span>
+                </button>
+            </div>
+            <div id="patient-advice-preview" class="text-sm text-slate-800 leading-relaxed bg-slate-50 p-4 rounded-xl border border-slate-200 whitespace-pre-line select-all"></div>
+        </section>
+
+        <!-- БЛОК 9: Сертификационный знак учебного центра -->
+        <section id="cert-badge" class="flex items-center gap-4 bg-white rounded-2xl p-4 border border-medical-600/25 shadow-sm"></section>
+
+    </main>
+
+    <!-- Закреплённая нижняя панель -->
+    <div class="fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur-md border-t border-slate-200 p-3.5 z-20 shadow-lg">
+        <div class="max-w-3xl mx-auto">
+            <button type="button" onclick="copyText('report-preview', 'status')" class="w-full bg-medical-600 hover:bg-medical-700 active:scale-[0.99] text-white font-semibold py-3.5 px-6 rounded-xl shadow-md flex items-center justify-center gap-2 transition text-base">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"></path>
+                </svg>
+                <span id="btn-copy-main">Скопировать Status localis в карту</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Toast уведомление -->
+    <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-sm font-medium px-4 py-2.5 rounded-xl shadow-xl opacity-0 pointer-events-none transition-opacity duration-200 z-50 flex items-center gap-2">
+        <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path>
+        </svg>
+        <span id="toast-message">Скопировано в буфер обмена</span>
+    </div>
+
+    <script>
+        // ═══════════════════════════════════════════════════════════
+        // ЯЗЫК И СПРАВОЧНИКИ (RU / ҚАЗ)
+        // ═══════════════════════════════════════════════════════════
+        let lang = 'ru';
+        try {
+            if (localStorage.getItem('pneumonia_bronchitis_lang') === 'kz' || localStorage.getItem('smp_portal_lang') === 'kz') {
+                lang = 'kz';
+            }
+        } catch (e) {}
+
+        const K = (ru, kz) => lang === 'kz' ? kz : ru;
+
+        const OPTIONS = {
+            nosology: [
+                {
+                    id: 'cap',
+                    ru: 'Внебольничная пневмония (J18.9)',
+                    kz: 'Ауруханадан тыс пневмония (J18.9)',
+                    badgeRu: 'Внебольничная пневмония (J18)',
+                    badgeKz: 'Ауруханадан тыс пневмония (J18)'
+                },
+                {
+                    id: 'bronchitis',
+                    ru: 'Острый бронхит (J20.9)',
+                    kz: 'Жедел бронхит (J20.9)',
+                    badgeRu: 'Острый бронхит (J20)',
+                    badgeKz: 'Жедел бронхит (J20)'
+                },
+                {
+                    id: 'cap_pleurisy',
+                    ru: 'Внебольничная пневмония, осложнённая плевритом (J18 / J90)',
+                    kz: 'Плевритпен асқынған ауруханадан тыс пневмония (J18 / J90)',
+                    badgeRu: 'Пневмония + Плеврит',
+                    badgeKz: 'Пневмония + Плеврит'
+                }
+            ],
+            complaints: [
+                { id: 'fever', ru: 'Повышение температуры тела, озноб', kz: 'Дене қызуының көтерілуі, қалтырау', textRu: 'повышение температуры тела с ознобом' },
+                { id: 'cough_dry', ru: 'Сухой надсадный кашель', kz: 'Құрғақ мазалайтын жөтел', textRu: 'сухой надсадный кашель' },
+                { id: 'cough_sputum', ru: 'Кашель со слизисто-гнойной / «ржавой» мокротой', kz: 'Шырышты-іріңді / «тат түсті» қақырықты жөтел', textRu: 'кашель с отделением слизисто-гнойной мокроты' },
+                { id: 'dyspnea', ru: 'Одышка при небольшой нагрузке / в покое', kz: 'Аз жүктемеде / тыныштықта ентігу', textRu: 'одышку смешанного характера, усиливающуюся при минимальной физической нагрузке' },
+                { id: 'chest_pain', ru: 'Боль в грудной клетке при дыхании и кашле', kz: 'Тыныс алғанда және жөтелгенде кеудедегі ауырсыну', textRu: 'плевральную боль в грудной клетке, усиливающуюся на высоте вдоха и при кашле' },
+                { id: 'weakness', ru: 'Выраженная общая слабость, потливость, интоксикация', kz: 'Айқын жалпы әлсіздік, тершеңдік, интоксикация', textRu: 'выраженную общую слабость, ломоту в теле и профузную потливость' }
+            ],
+            history: [
+                { id: 'arvi_onset', ru: 'Заболел остро после переохлаждения / ОРВИ', kz: 'Суық тиюден / ЖРВИ-ден кейін жедел ауырған', textRu: 'заболевание связывает с переохлаждением и перенесённой ОРВИ' },
+                { id: 'two_wave', ru: '«Вторая волна» лихорадки после мнимого улучшения', kz: 'Жалған жақсарудан кейінгі қызбаның «екінші толқыны»', textRu: 'отмечается повторный подъём температуры («вторая волна» лихорадки) после кратковременного улучшения' },
+                { id: 'comorbid', ru: 'Тяжёлый фон (ХОБЛ, ХСН, СД, онкология, иммунодефицит)', kz: 'Ауыр фон (ӨСОА, СЖЖ, ҚД, онкология, иммун тапшылығы)', textRu: 'отягощённый коморбидный фон' },
+                { id: 'pregnant', ru: 'Беременность / послеродовой период', kz: 'Жүктілік / босанғаннан кейінгі кезең', textRu: 'пациентка беременна (группа высокого риска осложнений)' }
+            ],
+            localization: [
+                { id: 'diffuse', ru: 'Диффузно с обеих сторон (без чёткой очаговости)', kz: 'Екі жақтан диффузды (айқын ошақсыз)', textRu: 'изменения носят диффузный двусторонний характер' },
+                { id: 'right_lower', ru: 'Справа в нижних отделах', kz: 'Оң жақ төменгі бөліктерде', textRu: 'патологические изменения локализуются в нижних отделах правого лёгкого' },
+                { id: 'left_lower', ru: 'Слева в нижних отделах', kz: 'Сол жақ төменгі бөліктерде', textRu: 'патологические изменения локализуются в нижних отделах левого лёгкого' },
+                { id: 'right_mid_up', ru: 'Справа в верхних / средних отделах', kz: 'Оң жақ жоғарғы / ортаңғы бөліктерде', textRu: 'патологические изменения определяются в верхних/средних отделах справа' },
+                { id: 'left_up', ru: 'Слева в верхних отделах', kz: 'Сол жақ жоғарғы бөліктерде', textRu: 'патологические изменения определяются в верхних отделах слева' },
+                { id: 'bilateral_lower', ru: 'Двусторонняя нижнедолевая локализация', kz: 'Екі жақты төменгі бөліктік орналасу', textRu: 'выявлены двусторонние очагово-инфильтративные изменения в нижних отделах лёгких' }
+            ],
+            percussion: [
+                { id: 'clear', ru: 'Ясный лёгочный звук по всем полям', kz: 'Барлық өрістерде анық өкпелік дыбыс', textRu: 'Перкуторно над лёгкими определяется ясный лёгочный звук по всем полям' },
+                { id: 'dullness', ru: 'Укорочение / притупление перкуторного звука в зоне поражения', kz: 'Зақымдану аймағында перкуторлық дыбыстың қысқаруы / тұйықталуы', textRu: 'Перкуторно определяется локальное укорочение (притупление) перкуторного звука в проекции поражения' },
+                { id: 'stony_dull', ru: 'Тупой перкуторный звук в нижних отделах (выпот)', kz: 'Төменгі бөліктерде тұйық перкуторлық дыбыс (жалқық)', textRu: 'Перкуторно в нижних отделах определяется тупой перкуторный звук с косой верхней границей' }
+            ],
+            breath: [
+                { id: 'vesicular', ru: 'Везикулярное дыхание', kz: 'Везикулярлы тыныс', textRu: 'Аускультативно дыхание везикулярное' },
+                { id: 'hard', ru: 'Жёсткое дыхание', kz: 'Қатаң тыныс', textRu: 'Аускультативно дыхание жёсткое' },
+                { id: 'weakened', ru: 'Локально ослабленное везикулярное дыхание', kz: 'Жергілікті әлсіреген везикулярлы тыныс', textRu: 'Аускультативно отмечается локальное ослабление везикулярного дыхания над зоной инфильтрации' },
+                { id: 'bronchial', ru: 'Дыхание с бронхиальным оттенком', kz: 'Бронхтық реңкті тыныс', textRu: 'Аускультативно выслушивается дыхание с бронхиальным оттенком' }
+            ],
+            rales: [
+                { id: 'no_rales', ru: 'Хрипов и крепитации нет', kz: 'Сырылдар мен крепитация жоқ', textRu: 'побочные дыхательные шумы не выслушиваются' },
+                { id: 'crepitation', ru: 'Локальная крепитация (звучная)', kz: 'Жергілікті крепитация (дыбысты)', textRu: 'на высоте вдоха выслушивается локальная звучная крепитация' },
+                { id: 'fine_moist', ru: 'Влажные мелкопузырчатые звонкие хрипы', kz: 'Ылғалды ұсақ көпіршікті сыңғырлаған сырылдар', textRu: 'выслушиваются локальные влажные мелкопузырчатые звучные хрипы' },
+                { id: 'dry_scattered', ru: 'Рассеянные сухие свистящие / жужжащие хрипы', kz: 'Шашыраңқы құрғақ ысқырықты / ызыңдаған сырылдар', textRu: 'выслушиваются рассеянные сухие жужжащие и свистящие хрипы' },
+                { id: 'pleural_rub', ru: 'Шум трения плевры', kz: 'Плевра үйкеліс шуы', textRu: 'определяется шум трения плевры на вдохе и выдохе' }
+            ],
+            skin: [
+                { id: 'skin_norm', ru: 'Кожа обычной окраски, влажная; зев спокоен', kz: 'Терісі қалыпты түсті, ылғалды; жұтқыншағы тыныш', textRu: 'Кожные покровы обычной окраски, влажные на ощупь' },
+                { id: 'pale_sweat', ru: 'Бледность кожи, гипергидроз, румянец на щеке', kz: 'Терінің бозаруы, гипергидроз, бет ұшының қызаруы', textRu: 'Кожные покровы бледные, влажные, отмечается лихорадочный румянец' },
+                { id: 'acrocyanosis', ru: 'Акроцианоз / цианоз губ', kz: 'Акроцианоз / ерін цианозы', textRu: 'Отмечается умеренный акроцианоз и цианоз губ' },
+                { id: 'aux_muscles', ru: 'Участие вспомогательной мускулатуры в акте дыхания', kz: 'Тыныс алу актісіне қосалқы бұлшықеттердің қатысуы', textRu: 'В акте дыхания участвует вспомогательная дыхательная мускулатура' }
+            ],
+            redFlags: [
+                {
+                    id: 'confusion',
+                    ru: 'Спутанность сознания / выраженная заторможенность (C в CRB-65)',
+                    kz: 'Есінің шатасуы / айқын тежелу (CRB-65-тегі C)',
+                    textRu: 'впервые возникшая спутанность сознания / дезориентация'
+                },
+                {
+                    id: 'severe_hypoxia',
+                    ru: 'Тяжёлая гипоксемия (SpO₂ ≤ 90% на воздухе)',
+                    kz: 'Ауыр гипоксемия (бөлме ауасында SpO₂ ≤ 90%)',
+                    textRu: 'выраженная артериальная гипоксемия (SpO₂ ≤ 90%)'
+                },
+                {
+                    id: 'septic_shock',
+                    ru: 'Признаки сепсиса / гипотензии (САД < 90 или ДАД ≤ 60 мм рт.ст.)',
+                    kz: 'Сепсис / гипотензия белгілері (СҚҚ < 90 немесе ДҚҚ ≤ 60 мм с.б.)',
+                    textRu: 'артериальная гипотензия и признаки системной гипоперфузии'
+                },
+                {
+                    id: 'multilobar',
+                    ru: 'Признаки двустороннего / многодолевого поражения лёгких',
+                    kz: 'Өкпенің екі жақты / көп бөлікті зақымдану белгілері',
+                    textRu: 'физикальные признаки распространённого двустороннего поражения лёгких'
+                },
+                {
+                    id: 'hemoptysis',
+                    ru: 'Кровохарканье / выраженная плевральная боль (исключить ТЭЛА!)',
+                    kz: 'Қан түкіру / айқын плевралық ауырсыну (ӨАТЭ жоққа шығару!)',
+                    textRu: 'кровохарканье и интенсивный болевой синдром в грудной клетке'
+                }
+            ],
+            therapyChips: [
+                'Оксигенотерапия увлажнённым O₂ 4–6 л/мин через носовые канюли под контролем SpO₂',
+                'Sol. Paracetamoli 1000 mg (100 ml) в/в капельно',
+                'Tab. Ibuprofeni 400 mg per os',
+                'Sol. Natrii chloridi 0,9% — 250,0 ml в/в капельно (дезинтоксикация)',
+                'Ингаляция через небулайзер: Sol. Ipratropii bromidi + Fenoteroli (Беродуал) 20 кап. + NaCl 0,9% 3,0 ml (при бронхообструкции)',
+                'ЭКГ в 12 отведениях снята и проанализирована (исключён ОКС / перегрузка правых отделов)'
+            ]
+        };
+
+        // Состояние формы
+        let selected = {
+            nosology: 'cap',
+            complaints: new Set(['fever', 'cough_sputum', 'weakness']),
+            history: new Set(['arvi_onset']),
+            localization: 'right_lower',
+            percussion: 'dullness',
+            breath: 'weakened',
+            rales: new Set(['fine_moist']),
+            skin: new Set(['pale_sweat']),
+            redFlags: new Set(),
+            manualConfusion: false
+        };
+
+        // ═══════════════════════════════════════════════════════════
+        // УПРАВЛЕНИЕ ЯЗЫКОМ И ИНТЕРФЕЙСОМ
+        // ═══════════════════════════════════════════════════════════
+        function setLang(l) {
+            lang = l;
+            try {
+                localStorage.setItem('pneumonia_bronchitis_lang', l);
+                localStorage.setItem('smp_portal_lang', l);
+            } catch (e) {}
+
+            updateLangUI();
+            renderAllGroups();
+            renderCert();
+            updateAll();
+        }
+
+        function updateLangUI() {
+            const cls = active => 'px-2.5 py-1.5 text-xs font-bold transition ' + (active ? 'bg-white text-medical-700' : 'text-white/85 hover:bg-white/10');
+            document.getElementById('btn-lang-ru').className = cls(lang === 'ru');
+            document.getElementById('btn-lang-kz').className = cls(lang === 'kz');
+
+            document.getElementById('hdr-title').textContent = K('Внебольничная пневмония / Острый бронхит', 'Ауруханадан тыс пневмония / Жедел бронхит');
+            document.getElementById('hdr-sub').textContent = K('Шкала CRB-65, оценка ДН, физикальный статус лёгких, тактика и Status localis', 'CRB-65 шкаласы, ТЖ бағалау, өкпенің физикалық статусы, тактика және Status localis');
+            document.getElementById('btn-reset-text').textContent = K('Сброс', 'Тазалау');
+
+            document.getElementById('s1-title').textContent = K('1. Нозология, жалобы и анамнез заболевания', '1. Нозология, шағымдар және ауру анамнезі');
+            document.getElementById('lbl-nosology').textContent = K('Предполагаемая нозология (МКБ-10):', 'Болжамды нозология (АХЖ-10):');
+            document.getElementById('lbl-duration').textContent = K('Длительность заболевания / лихорадки:', 'Ауру / қызба ұзақтығы:');
+            document.getElementById('lbl-selftreat').textContent = K('Самостоятельный приём препаратов до СМП:', 'ЖМЖ келгенге дейін өз бетінше қабылдаған дәрілер:');
+            document.getElementById('lbl-complaints').textContent = K('Ведущие клинические жалобы:', 'Негізгі клиникалық шағымдар:');
+            document.getElementById('lbl-history').textContent = K('Эпиданамнез и коморбидный фон (факторы риска осложнений):', 'Эпиданамнез және коморбидті фон (асқыну қауіп факторлары):');
+
+            document.getElementById('s2-title').textContent = K('2. Витальные показатели и шкала CRB-65', '2. Витальды көрсеткіштер және CRB-65 шкаласы');
+            document.getElementById('lbl-rr').textContent = K('ЧДД (в мин):', 'ТАЖ (минутына):');
+            document.getElementById('lbl-spo2').textContent = K('SpO₂ (% воздух):', 'SpO₂ (% ауада):');
+            document.getElementById('lbl-bp').textContent = K('АД (мм рт.ст.):', 'ҚҚ (сын.бағ.мм):');
+            document.getElementById('lbl-hr').textContent = K('ЧСС (уд/мин):', 'ЖСЖ (соққы/мин):');
+            document.getElementById('lbl-temp').textContent = K('t° тела (°C):', 'Дене t° (°C):');
+            document.getElementById('lbl-age').textContent = K('Возраст (лет):', 'Жасы (жыл):');
+            document.getElementById('lbl-crb-title').textContent = K('Критерии шкалы CRB-65 (авторасчёт по показателям):', 'CRB-65 шкаласының критерийлері (автоматты есептеу):');
+
+            document.getElementById('s3-title').textContent = K('3. Физикальный статус органов дыхания (Status localis)', '3. Тыныс алу ағзаларының физикалық статусы (Status localis)');
+            document.getElementById('lbl-loc').textContent = K('Сторона и локализация поражения (при пневмонии / очаговых изменениях):', 'Зақымдану жағы мен орналасуы (пневмония / ошақты өзгерістер кезінде):');
+            document.getElementById('lbl-percussion').textContent = K('Перкуторный звук над лёгкими:', 'Өкпе үстіндегі перкуторлық дыбыс:');
+            document.getElementById('lbl-breath').textContent = K('Характер основного дыхания при аускультации:', 'Аускультациядағы негізгі тыныс сипаты:');
+            document.getElementById('lbl-rales').textContent = K('Побочные дыхательные шумы (хрипы, крепитация, шум трения плевры):', 'Қосымша тыныс шулары (сырылдар, крепитация, плевра үйкеліс шуы):');
+            document.getElementById('lbl-skin').textContent = K('Кожные покровы, зев и механика дыхания:', 'Тері жабындары, жұтқыншақ және тыныс алу механикасы:');
+
+            document.getElementById('s4-title').textContent = K('4. Признаки тяжёлого течения и осложнений («Красные флаги»)', '4. Ауыр ағым мен асқынулар белгілері («Қызыл жалаушалар»)');
+            document.getElementById('s4-sub').textContent = K('Отметьте при выявлении критериев тяжёлой пневмонии, сепсиса или плевральных осложнений', 'Ауыр пневмония, сепсис немесе плевралық асқыну критерийлері анықталса белгілеңіз');
+
+            document.getElementById('s5-title').textContent = K('5. Оказанная помощь на догоспитальном этапе и исход', '5. Госпитальға дейінгі кезеңде көрсетілген көмек және нәтиже');
+            document.getElementById('lbl-therapy').textContent = K('Быстрый выбор препаратов и манипуляций:', 'Дәрілер мен емшараларды жылдам таңдау:');
+            document.getElementById('lbl-spo2-after').textContent = K('SpO₂ после оксигенотерапии (%):', 'Оксигенотерапиядан кейінгі SpO₂ (%):');
+            document.getElementById('lbl-temp-after').textContent = K('t° тела / АД в динамике:', 'Динамикадағы дене t° / ҚҚ:');
+            document.getElementById('lbl-outcome').textContent = K('Тактика и исход вызова:', 'Шақыру тактикасы және нәтижесі:');
+
+            document.getElementById('s7-title').textContent = K('Готовый текст для карты вызова (Status localis):', 'Шақыру картасына дайын мәтін (Status localis):');
+            document.getElementById('btn-copy-small').textContent = K('Копировать', 'Көшіру');
+            document.getElementById('btn-copy-main').textContent = K('Скопировать Status localis в карту', 'Status localis-ті картаға көшіру');
+
+            document.getElementById('s8-title').textContent = K('Памятка и рекомендации для пациента (наблюдение на дому)', 'Пациентке арналған жадынама мен ұсыныстар (үйде бақылау)');
+            document.getElementById('s8-sub').textContent = K('Формируется автоматически по выбранной нозологии, температуре и степени риска', 'Таңдалған нозология, дене қызуы және қауіп дәрежесі бойынша автоматты түрде құрылады');
+            document.getElementById('btn-copy-advice').textContent = K('Копировать памятку', 'Жадынаманы көшіру');
+        }
+
+        function renderAllGroups() {
+            renderSingleGroup('group-nosology', OPTIONS.nosology, selected.nosology, val => {
+                selected.nosology = val;
+                if (val === 'bronchitis') {
+                    selected.localization = 'diffuse';
+                    selected.percussion = 'clear';
+                    selected.breath = 'hard';
+                    selected.rales = new Set(['dry_scattered']);
+                    document.getElementById('outcomeSelect').value = 'home';
+                } else if (val === 'cap_pleurisy') {
+                    selected.percussion = 'stony_dull';
+                    selected.breath = 'weakened';
+                    selected.rales = new Set(['pleural_rub']);
+                    document.getElementById('outcomeSelect').value = 'hosp';
+                } else {
+                    selected.localization = 'right_lower';
+                    selected.percussion = 'dullness';
+                    selected.breath = 'weakened';
+                    selected.rales = new Set(['fine_moist']);
+                    document.getElementById('outcomeSelect').value = 'hosp';
+                }
+                renderAllGroups();
+                updateAll();
+            });
+
+            renderMultiGroup('group-complaints', OPTIONS.complaints, selected.complaints);
+            renderMultiGroup('group-history', OPTIONS.history, selected.history);
+
+            renderSingleGroup('group-localization', OPTIONS.localization, selected.localization, val => {
+                selected.localization = val;
+                renderAllGroups();
+                updateAll();
+            });
+
+            renderSingleGroup('group-percussion', OPTIONS.percussion, selected.percussion, val => {
+                selected.percussion = val;
+                renderAllGroups();
+                updateAll();
+            });
+
+            renderSingleGroup('group-breath', OPTIONS.breath, selected.breath, val => {
+                selected.breath = val;
+                renderAllGroups();
+                updateAll();
+            });
+
+            renderMultiGroup('group-rales', OPTIONS.rales, selected.rales);
+            renderMultiGroup('group-skin', OPTIONS.skin, selected.skin);
+
+            // Red flags
+            const rfBox = document.getElementById('group-redflags');
+            rfBox.innerHTML = '';
+            OPTIONS.redFlags.forEach(opt => {
+                const active = selected.redFlags.has(opt.id);
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium border transition cursor-pointer select-none active:scale-95 text-left ' +
+                    (active
+                        ? 'bg-red-100 text-red-900 border-red-500 shadow-sm'
+                        : 'bg-white text-slate-700 border-slate-300 hover:bg-red-50/50 hover:border-red-300');
+                btn.innerHTML = `${active ? checkIconSvg() : ''}<span class="text-rose-600 font-bold">!</span><span>${K(opt.ru, opt.kz)}</span>`;
+                btn.onclick = () => {
+                    if (active) selected.redFlags.delete(opt.id);
+                    else selected.redFlags.add(opt.id);
+                    if (opt.id === 'confusion') selected.manualConfusion = selected.redFlags.has('confusion');
+                    renderAllGroups();
+                    updateAll();
+                };
+                rfBox.appendChild(btn);
+            });
+
+            // Therapy chips
+            const thBox = document.getElementById('group-therapy-chips');
+            thBox.innerHTML = '';
+            OPTIONS.therapyChips.forEach(drug => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'px-2.5 py-1 rounded-lg text-xs font-medium bg-medical-50/80 hover:bg-medical-100 text-medical-800 border border-medical-600/20 transition active:scale-95 text-left';
+                btn.textContent = `+ ${drug}`;
+                btn.onclick = () => {
+                    const ta = document.getElementById('therapyInput');
+                    const cur = ta.value.trim();
+                    if (!cur) ta.value = drug;
+                    else if (!cur.includes(drug)) ta.value = `${cur}; ${drug}`;
+                    updateAll();
+                };
+                thBox.appendChild(btn);
+            });
+        }
+
+        function renderSingleGroup(containerId, items, activeId, onSelect) {
+            const box = document.getElementById(containerId);
+            box.innerHTML = '';
+            items.forEach(opt => {
+                const active = opt.id === activeId;
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium border transition cursor-pointer select-none active:scale-95 text-left ' +
+                    (active ? 'bg-medical-100 text-medical-800 border-medical-600 shadow-sm' : 'bg-white text-slate-600 border-slate-300 hover:bg-slate-50');
+                btn.innerHTML = `${active ? checkIconSvg() : ''}<span>${K(opt.ru, opt.kz)}</span>`;
+                btn.onclick = () => onSelect(opt.id);
+                box.appendChild(btn);
+            });
+        }
+
+        function renderMultiGroup(containerId, items, activeSet) {
+            const box = document.getElementById(containerId);
+            box.innerHTML = '';
+            items.forEach(opt => {
+                const active = activeSet.has(opt.id);
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium border transition cursor-pointer select-none active:scale-95 text-left ' +
+                    (active ? 'bg-medical-100 text-medical-800 border-medical-600 shadow-sm' : 'bg-white text-slate-600 border-slate-300 hover:bg-slate-50');
+                btn.innerHTML = `${active ? checkIconSvg() : ''}<span>${K(opt.ru, opt.kz)}</span>`;
+                btn.onclick = () => {
+                    if (active) {
+                        activeSet.delete(opt.id);
+                    } else {
+                        if (opt.id === 'no_rales') activeSet.clear();
+                        else activeSet.delete('no_rales');
+                        activeSet.add(opt.id);
+                    }
+                    renderAllGroups();
+                    updateAll();
+                };
+                box.appendChild(btn);
+            });
+        }
+
+        // ═══════════════════════════════════════════════════════════
+        // РАСЧЁТ ШКАЛЫ CRB-65, СВЕТОФОРА, STATUS LOCALIS И ПАМЯТКИ
+        // ═══════════════════════════════════════════════════════════
+        function parseBP(bpStr) {
+            const match = bpStr.match(/(\d{2,3})\s*[\/\\-]\s*(\d{2,3})/);
+            if (!match) return { sbp: NaN, dbp: NaN };
+            return { sbp: parseInt(match[1], 10), dbp: parseInt(match[2], 10) };
+        }
+
+        function updateAll() {
+            const rr = parseInt(document.getElementById('rr').value, 10);
+            const spo2 = parseInt(document.getElementById('spo2').value, 10);
+            const hr = parseInt(document.getElementById('hr').value, 10);
+            const age = parseInt(document.getElementById('age').value, 10);
+            const bpStr = document.getElementById('bp').value.trim();
+            const tempStr = document.getElementById('temp').value.trim();
+            const { sbp, dbp } = parseBP(bpStr);
+
+            const nosObj = OPTIONS.nosology.find(n => n.id === selected.nosology);
+            document.getElementById('disease-badge').textContent = K(nosObj.badgeRu, nosObj.badgeKz);
+
+            // Автоматический расчёт CRB-65
+            const cFlag = selected.manualConfusion || selected.redFlags.has('confusion');
+            const rFlag = !isNaN(rr) && rr >= 30;
+            const bFlag = (!isNaN(sbp) && sbp < 90) || (!isNaN(dbp) && dbp <= 60);
+            const ageFlag = !isNaN(age) && age >= 65;
+
+            const crbScore = (cFlag ? 1 : 0) + (rFlag ? 1 : 0) + (bFlag ? 1 : 0) + (ageFlag ? 1 : 0);
+
+            // Отрисовка плашек CRB-65
+            const crbItems = [
+                {
+                    code: 'C',
+                    active: cFlag,
+                    clickable: true,
+                    ru: 'Confusion — впервые возникшая спутанность сознания',
+                    kz: 'Confusion — алғаш пайда болған есінің шатасуы'
+                },
+                {
+                    code: 'R',
+                    active: rFlag,
+                    clickable: false,
+                    ru: `Respiratory rate — ЧДД ≥ 30 в мин ${!isNaN(rr) ? `(${rr})` : ''}`,
+                    kz: `Respiratory rate — ТАЖ ≥ 30/мин ${!isNaN(rr) ? `(${rr})` : ''}`
+                },
+                {
+                    code: 'B',
+                    active: bFlag,
+                    clickable: false,
+                    ru: `Blood pressure — САД < 90 или ДАД ≤ 60 мм рт.ст. ${bpStr ? `(${bpStr})` : ''}`,
+                    kz: `Blood pressure — СҚҚ < 90 немесе ДҚҚ ≤ 60 ${bpStr ? `(${bpStr})` : ''}`
+                },
+                {
+                    code: '65',
+                    active: ageFlag,
+                    clickable: false,
+                    ru: `Возраст ≥ 65 лет ${!isNaN(age) ? `(${age} л.)` : ''}`,
+                    kz: `Жасы ≥ 65 жас ${!isNaN(age) ? `(${age} ж.)` : ''}`
+                }
+            ];
+
+            const crbBox = document.getElementById('group-crb');
+            crbBox.innerHTML = '';
+            crbItems.forEach(item => {
+                const el = document.createElement(item.clickable ? 'button' : 'div');
+                if (item.clickable) {
+                    el.type = 'button';
+                    el.onclick = () => {
+                        selected.manualConfusion = !selected.manualConfusion;
+                        if (selected.manualConfusion) selected.redFlags.add('confusion');
+                        else selected.redFlags.delete('confusion');
+                        renderAllGroups();
+                        updateAll();
+                    };
+                }
+                el.className = 'flex items-center gap-2 px-3 py-2 rounded-lg border text-xs font-medium text-left transition ' +
+                    (item.active
+                        ? 'bg-red-100 border-red-400 text-red-950 font-bold'
+                        : 'bg-white border-slate-200 text-slate-600') +
+                    (item.clickable ? ' cursor-pointer hover:border-medical-600' : '');
+                el.innerHTML = `<span class="w-6 h-6 rounded-md flex items-center justify-center text-[11px] font-extrabold shrink-0 ${item.active ? 'bg-red-600 text-white' : 'bg-slate-200 text-slate-700'}">${item.code}</span>
+                    <span class="leading-snug">${K(item.ru, item.kz)}</span>`;
+                crbBox.appendChild(el);
+            });
+
+            // Бейдж CRB-65
+            const crbBadge = document.getElementById('crb-badge');
+            const crbRisk = document.getElementById('crb-risk-text');
+            if (crbScore >= 3) {
+                crbBadge.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-red-100 text-red-800 border border-red-300';
+                crbBadge.textContent = `CRB-65: ${crbScore} ${K('балла (Высокий риск)', 'балл (Жоғары қауіп)')}`;
+                crbRisk.textContent = K('Неотложная госпитализация (ОРИТ)', 'Шұғыл госпитализация (ЖРБ)');
+                crbRisk.className = 'text-xs font-bold text-red-700';
+            } else if (crbScore >= 1) {
+                crbBadge.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300';
+                crbBadge.textContent = `CRB-65: ${crbScore} ${K('балл(а) (Умеренный риск)', 'балл (Орташа қауіп)')}`;
+                crbRisk.textContent = K('Показана госпитализация в стационар', 'Стационарға госпитализация көрсетілген');
+                crbRisk.className = 'text-xs font-bold text-amber-700';
+            } else {
+                crbBadge.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300';
+                crbBadge.textContent = `CRB-65: 0 ${K('баллов (Низкий риск)', 'балл (Төмен қауіп)')}`;
+                crbRisk.textContent = K('Возможно амбулаторное ведение (при SpO₂ ≥ 95%)', 'Амбулаториялық емдеу мүмкін (SpO₂ ≥ 95% болса)');
+                crbRisk.className = 'text-xs font-semibold text-emerald-700';
+            }
+
+            // Светофор тяжести и тактики
+            const hasRedFlags = selected.redFlags.size > 0;
+            const isSevere = hasRedFlags || crbScore >= 3 || (!isNaN(spo2) && spo2 <= 90) || (!isNaN(rr) && rr >= 30);
+            const isModerate = !isSevere && (
+                crbScore >= 1 ||
+                (!isNaN(spo2) && spo2 < 95) ||
+                (!isNaN(rr) && rr > 22) ||
+                selected.nosology === 'cap_pleurisy' ||
+                selected.localization === 'bilateral_lower' ||
+                selected.history.has('comorbid') ||
+                selected.history.has('pregnant')
+            );
+
+            const severityLevel = isSevere ? 'RED' : (isModerate ? 'YELLOW' : 'GREEN');
+
+            const tlBox = document.getElementById('traffic-light-box');
+            const tlIcon = document.getElementById('tl-icon');
+            const tlBadge = document.getElementById('tl-badge');
+            const tlSummary = document.getElementById('tl-crb-summary');
+            const tlTitle = document.getElementById('tl-title');
+            const tlTactics = document.getElementById('tl-tactics');
+
+            tlSummary.textContent = `CRB-65: ${crbScore} | SpO₂: ${!isNaN(spo2) ? spo2 + '%' : '—'} | ЧДД: ${!isNaN(rr) ? rr : '—'}`;
+
+            if (isSevere) {
+                tlBox.className = 'rounded-2xl p-5 border-2 shadow-sm transition-colors duration-200 bg-red-50 border-red-500';
+                tlIcon.className = 'w-10 h-10 rounded-xl bg-red-600 text-white flex items-center justify-center font-extrabold text-lg shrink-0';
+                tlIcon.textContent = '!';
+                tlBadge.className = 'text-xs font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-red-600 text-white';
+                tlBadge.textContent = K('КРАСНЫЙ — ТЯЖЁЛАЯ ПНЕВМОНИЯ / ВЫСОКИЙ РИСК', 'ҚЫЗЫЛ — АУЫР ПНЕВМОНИЯ / ЖОҒАРЫ ҚАУІП');
+                tlTitle.textContent = K('Экстренная госпитализация в стационар (при признаках сепсиса / ОДН III — в ОРИТ)', 'Стационарға шұғыл госпитализация (сепсис / ТЖ III белгілерінде — ЖРБ-ға)');
+                tlTactics.textContent = K(
+                    'Тактика: немедленная ингаляция кислорода (целевая SpO₂ 94–98%, при ХОБЛ — 88–92%), венозный доступ, при гипотензии — инфузия кристаллоидов 250–500 мл под контролем аускультации, жаропонижающее при t° > 38,5°C, регистрация ЭКГ. Транспортировка на носилках с приподнятым головным концом.',
+                    'Тактикасы: дереу оттегі ингаляциясы (мақсатты SpO₂ 94–98%, ӨСОА кезінде — 88–92%), көктамырға қолжетімділік, гипотензияда — кристаллоидтар инфузиясы, t° > 38,5°C кезінде қызу түсіретін дәрі, ЭКГ түсіру. Бас жағы көтеріңкі зембілмен тасымалдау.'
+                );
+            } else if (isModerate) {
+                tlBox.className = 'rounded-2xl p-5 border-2 shadow-sm transition-colors duration-200 bg-amber-50 border-amber-500';
+                tlIcon.className = 'w-10 h-10 rounded-xl bg-amber-500 text-white flex items-center justify-center font-extrabold text-lg shrink-0';
+                tlIcon.textContent = '⚠';
+                tlBadge.className = 'text-xs font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-amber-600 text-white';
+                tlBadge.textContent = K('ЖЁЛТЫЙ — ПОКАЗАНА ГОСПИТАЛИЗАЦИЯ В СТАЦИОНАР', 'САРЫ — СТАЦИОНАРҒА ГОСПИТАЛИЗАЦИЯ КӨРСЕТІЛГЕН');
+                tlTitle.textContent = K('Госпитализация в терапевтическое / пульмонологическое отделение', 'Терапиялық / пульмонологиялық бөлімшеге госпитализация');
+                tlTactics.textContent = K(
+                    'Тактика: оценка сатурации (при SpO₂ < 94% — оксигенотерапия), купирование гипертермии при плохой переносимости (парацетамол 1000 мг в/в или ибупрофен 400 мг), ЭКГ для исключения кардиальной патологии. Транспортировка в стационар.',
+                    'Тактикасы: сатурацияны бағалау (SpO₂ < 94% кезінде — оксигенотерапия), гипертермияны басу (парацетамол 1000 мг в/і немесе ибупрофен 400 мг), кардиалды патологияны жоққа шығару үшін ЭКГ. Стационарға тасымалдау.'
+                );
+            } else {
+                tlBox.className = 'rounded-2xl p-5 border-2 shadow-sm transition-colors duration-200 bg-emerald-50 border-emerald-500/60';
+                tlIcon.className = 'w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-extrabold text-lg shrink-0';
+                tlIcon.textContent = '✓';
+                tlBadge.className = 'text-xs font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-600 text-white';
+                tlBadge.textContent = K('ЗЕЛЁНЫЙ — НЕОСЛОЖНЁННОЕ ТЕЧЕНИЕ (CRB-65 = 0)', 'ЖАСЫЛ — АСҚЫНБАҒАН АҒЫМ (CRB-65 = 0)');
+                tlTitle.textContent = K('Возможно амбулаторное лечение под наблюдением участкового врача ПМСП', 'МСАК учаскелік дәрігерінің бақылауымен амбулаториялық емдеу мүмкін');
+                tlTactics.textContent = K(
+                    'Тактика: при стабильной гемодинамике, отсутствии ДН (SpO₂ ≥ 95%, ЧДД ≤ 22) и тяжёлой сопутствующей патологии пациент может быть оставлен на дому с обязательной передачей актива в поликлинику для проведения R-графии ОГК и назначения стартовой антибактериальной терапии (при подозрении на пневмонию).',
+                    'Тактикасы: гемодинамика тұрақты болса, ТЖ (SpO₂ ≥ 95%, ТАЖ ≤ 22) және ауыр қосарлас патология болмаса, науқасты КҚА R-графиясын жүргізу және бастапқы антибактериалды ем тағайындау үшін емханаға міндетті түрде актив бере отырып үйде қалдыруға болады.'
+                );
+            }
+
+            buildStatusLocalis({ rr, spo2, hr, bpStr, tempStr, age, crbScore, hasRedFlags });
+            updatePatientRecommendations(severityLevel, tempStr);
+        }
+
+        // ═══════════════════════════════════════════════════════════
+        // МОНОЛИТНЫЙ STATUS LOCALIS (ОДИН СПЛОШНОЙ АБЗАЦ)
+        // ═══════════════════════════════════════════════════════════
+        function buildStatusLocalis({ rr, spo2, hr, bpStr, tempStr, age, crbScore, hasRedFlags }) {
+            const parts = [];
+            const dur = document.getElementById('duration').value.trim();
+            const selfTr = document.getElementById('selfTreatment').value.trim();
+
+            // 1. Жалобы
+            const compList = OPTIONS.complaints.filter(c => selected.complaints.has(c.id)).map(c => c.textRu);
+            let compStr = compList.length > 0
+                ? `При осмотре предъявляет жалобы на ${compList.join(', ')}`
+                : 'При осмотре предъявляет жалобы на недомогание и катаральные явления';
+            if (dur) compStr += ` (болеет в течение ${dur})`;
+            compStr += '.';
+            parts.push(compStr);
+
+            // 2. Анамнез
+            const histList = OPTIONS.history.filter(h => selected.history.has(h.id)).map(h => h.textRu);
+            if (histList.length > 0) {
+                parts.push(`Из анамнеза: ${histList.join('; ')}.`);
+            }
+            if (selfTr) {
+                parts.push(`До приезда бригады СМП самостоятельно принимал(а): ${selfTr}.`);
+            }
+
+            // 3. Кожные покровы и механика дыхания
+            const skinList = OPTIONS.skin.filter(s => selected.skin.has(s.id)).map(s => s.textRu);
+            if (skinList.length > 0) {
+                parts.push(`${skinList.join('. ')}.`);
+            }
+
+            // 4. Физикальный статус лёгких
+            const locObj = OPTIONS.localization.find(l => l.id === selected.localization);
+            const percObj = OPTIONS.percussion.find(p => p.id === selected.percussion);
+            const breathObj = OPTIONS.breath.find(b => b.id === selected.breath);
+            const ralesList = OPTIONS.rales.filter(r => selected.rales.has(r.id)).map(r => r.textRu);
+
+            const lungDetails = [];
+            if (percObj) lungDetails.push(percObj.textRu);
+            if (breathObj) {
+                let ausc = breathObj.textRu;
+                if (ralesList.length > 0) ausc += `, ${ralesList.join(', ')}`;
+                lungDetails.push(ausc);
+            }
+            if (locObj && selected.nosology !== 'bronchitis') {
+                lungDetails.push(locObj.textRu);
+            }
+            if (lungDetails.length > 0) {
+                parts.push(`${lungDetails.join('; ')}.`);
+            }
+
+            // 5. Витальные показатели и CRB-65
+            const vitals = [];
+            if (!isNaN(rr)) vitals.push(`ЧДД ${rr} в мин`);
+            if (!isNaN(spo2)) vitals.push(`SpO₂ ${spo2}% (на атмосферном воздухе)`);
+            if (!isNaN(hr)) vitals.push(`ЧСС ${hr} уд/мин`);
+            if (bpStr) vitals.push(`АД ${bpStr} мм рт.ст.`);
+            if (tempStr) vitals.push(`t° тела ${tempStr}°C`);
+            if (!isNaN(age)) vitals.push(`возраст ${age} лет`);
+            if (vitals.length > 0) {
+                parts.push(`Объективно при осмотре: ${vitals.join(', ')}.`);
+            }
+
+            parts.push(`Оценка тяжести по шкале CRB-65: ${crbScore} балл(ов).`);
+
+            // 6. Красные флаги
+            if (hasRedFlags) {
+                const rfList = OPTIONS.redFlags.filter(r => selected.redFlags.has(r.id)).map(r => r.textRu);
+                parts.push(`Выявлены критерии тяжёлого течения / осложнений: ${rfList.join('; ')}.`);
+            } else {
+                parts.push('Нарушения сознания, признаков септического шока и критической гипоксемии на момент осмотра не выявлено.');
+            }
+
+            // 7. Терапия и динамика
+            const therapy = document.getElementById('therapyInput').value.trim();
+            if (therapy) {
+                parts.push(`Оказана помощь: ${therapy}.`);
+            }
+
+            const spo2After = document.getElementById('spo2After').value.trim();
+            const vitalsAfter = document.getElementById('vitalsAfter').value.trim();
+            if (spo2After || vitalsAfter) {
+                const dyn = [];
+                if (spo2After) dyn.push(`SpO₂ повысилась до ${spo2After}%`);
+                if (vitalsAfter) dyn.push(vitalsAfter);
+                parts.push(`В динамике на фоне проведённой терапии: ${dyn.join(', ')}.`);
+            }
+
+            const outcome = document.getElementById('outcomeSelect').value;
+            const outMap = {
+                hosp: 'Пациент транспортирован в терапевтическое (пульмонологическое) отделение стационара в стабильном состоянии.',
+                icu: 'Учитывая тяжесть состояния и дыхательную недостаточность, пациент экстренно госпитализирован в ОРИТ стационара на фоне оксигенотерапии.',
+                home: 'Учитывая лёгкое течение (CRB-65 = 0 баллов, SpO₂ ≥ 95%) и отсутствие показаний к экстренной госпитализации, пациент оставлен на дому, передан актив в поликлинику для дообследования и назначения этиотропной терапии.',
+                refusal: 'От предложенной госпитализации пациент категорически отказался, оформлен письменный отказ, разъяснены риски прогрессирования дыхательной недостаточности, передан актив в поликлинику.'
+            };
+            if (outMap[outcome]) parts.push(outMap[outcome]);
+
+            // Объединяем всё в один сплошной абзац без переносов строк
+            document.getElementById('report-preview').textContent = parts.join(' ').replace(/\s+/g, ' ').trim();
+        }
+
+        // ═══════════════════════════════════════════════════════════
+        // ОТДЕЛЬНЫЙ БЛОК РЕКОМЕНДАЦИЙ ДЛЯ ПАЦИЕНТА / РОДСТВЕННИКОВ
+        // ═══════════════════════════════════════════════════════════
+        function updatePatientRecommendations(severityLevel, tempStr) {
+            const tempNum = parseFloat(tempStr.replace(',', '.'));
+            const hasFever = !isNaN(tempNum) && tempNum >= 37.5;
+            const isBronchitis = selected.nosology === 'bronchitis';
+            const hasProductiveCough = selected.complaints.has('cough_sputum');
+            const hasDryCough = selected.complaints.has('cough_dry');
+            const outcome = document.getElementById('outcomeSelect').value;
+
+            const lines = [];
+
+            if (severityLevel === 'RED' || outcome === 'icu') {
+                lines.push(K(
+                    "⚠️ ВНИМАНИЕ: Выявлены признаки тяжёлого течения заболевания / дыхательной недостаточности — показана СРОЧНАЯ ГОСПИТАЛИЗАЦИЯ в стационар.",
+                    "⚠️ НАЗАР АУДАРЫҢЫЗ: Аурудың ауыр ағымы / тыныс жеткіліксіздігі белгілері анықталды — стационарға ШҰҒЫЛ ГОСПИТАЛИЗАЦИЯ көрсетілген."
+                ));
+                lines.push(K(
+                    "До завершения транспортировки в стационар:",
+                    "Стационарға тасымалдау аяқталғанға дейін:"
+                ));
+                lines.push(K(
+                    "• Находиться в полусидячем положении с приподнятым изголовьем (облегчает работу дыхательной мускулатуры).",
+                    "• Бас жағы көтеріңкі жартылай отырған қалыпта болу (тыныс алу бұлшықеттерінің жұмысын жеңілдетеді)."
+                ));
+                lines.push(K(
+                    "• Исключить любую физическую нагрузку и резкие вставания.",
+                    "• Кез келген физикалық жүктеме мен күрт тұруды болдырмау."
+                ));
+            } else {
+                if (severityLevel === 'YELLOW' || outcome === 'refusal') {
+                    lines.push(K(
+                        "⚠️ ВНИМАНИЕ: Имеются показания для стационарного лечения (или оформлен отказ от госпитализации). При малейшем ухудшении самочувствия немедленно повторно вызовите «103»!",
+                        "⚠️ НАЗАР АУДАРЫҢЫЗ: Стационарлық емдеуге көрсеткіштер бар (немесе госпитализациядан бас тарту ресімделді). Жағдайыңыз сәл нашарласа дереу «103»-ке қайта хабарласыңыз!"
+                    ));
+                    lines.push("");
+                }
+
+                lines.push(K(
+                    "РЕКОМЕНДАЦИИ ДЛЯ ПАЦИЕНТА НА ДОМУ:",
+                    "ПАЦИЕНТКЕ ҮЙ ЖАҒДАЙЫНДАҒЫ ҰСЫНЫСТАР:"
+                ));
+
+                // 1. Режим и питьё
+                lines.push(K(
+                    "1. Режим и питьевой баланс: полупостельный режим в период лихорадки; обильное тёплое щелочное питьё (вода, несладкий морс, компот, тёплый чай) не менее 1,5–2,5 л/сут при отсутствии противопоказаний со стороны сердца и почек — это снижает интоксикацию и облегчает отхождение мокроты.",
+                    "1. Режим және сұйықтық балансы: қызба кезеңінде жартылай төсек режимі; жүрек пен бүйрек тарапынан қарсы көрсетілімдер болмаса тәулігіне кемінде 1,5–2,5 л жылы сілтілі сусын (су, морс, компот, жылы шай) ішу — бұл интоксикацияны азайтады және қақырықтың түсуін жеңілдетеді."
+                ));
+
+                // 2. Микроклимат
+                lines.push(K(
+                    "2. Микроклимат в комнате: регулярное проветривание каждые 2–3 часа, поддержание температуры воздуха 19–21°C и влажности 50–60% (сухой тёплый воздух пересушивает слизистую бронхов и усиливает кашель).",
+                    "2. Бөлмедегі микроклимат: әр 2–3 сағат сайын бөлмені желдету, ауа температурасын 19–21°C және ылғалдылығын 50–60% деңгейінде ұстау."
+                ));
+
+                // 3. Лихорадка
+                if (hasFever) {
+                    lines.push(K(
+                        "3. Контроль температуры тела: при повышении t° ≥ 38,5°C или плохой переносимости лихорадки — приём парацетамола 500–1000 мг (не более 4 г/сут) или ибупрофена 400 мг после еды (не более 1200 мг/сут). Не использовать спиртовые и уксусные обтирания!",
+                        "3. Дене қызуын бақылау: t° ≥ 38,5°C көтерілгенде немесе қызбаны ауыр көтергенде — тамақтан кейін парацетамол 500–1000 мг (тәулігіне 4 г-нан асырмай) немесе ибупрофен 400 мг қабылдау. Спиртпен және сірке суымен сүртуге болмайды!"
+                    ));
+                } else {
+                    lines.push(K(
+                        "3. Контроль температуры тела: термометрия утром и вечером; при подъёме t° ≥ 38,5°C — парацетамол 500–1000 мг или ибупрофен 400 мг после еды.",
+                        "3. Дене қызуын бақылау: таңертең және кешке термометрия; t° ≥ 38,5°C көтерілгенде — парацетамол 500–1000 мг немесе ибупрофен 400 мг қабылдау."
+                    ));
+                }
+
+                // 4. Диагностика и этиотропное лечение
+                if (isBronchitis) {
+                    lines.push(K(
+                        "4. Лечение острого бронхита: в 90% случаев острый бронхит имеет вирусную природу, поэтому антибиотики без назначения врача не принимаются! Для улучшения дренажа бронхов по согласованию с врачом ПМСП применяются муколитики (амброксол, ацетилцистеин, эрдостеин) в первой половине дня. Не совмещать муколитики с противокашлевыми препаратами (кодеин, бутамират)!",
+                        "4. Жедел бронхитті емдеу: 90% жағдайда жедел бронхит вирустық сипатта болады, сондықтан дәрігердің тағайындауынсыз антибиотиктер қабылданбайды! Қақырық түсуін жақсарту үшін МСАК дәрігерінің келісімімен күндізгі уақытта муколитиктер (амброксол, ацетилцистеин) қолданылады. Муколитиктерді жөтелге қарсы дәрілермен бірге қабылдауға болмайды!"
+                    ));
+                } else {
+                    lines.push(K(
+                        "4. Обязательное дообследование и терапия пневмонии: осмотр участкового врача ПМСП (передан актив), выполнение рентгенографии / КТ органов грудной клетки и общего анализа крови, начало стартовой антибактериальной терапии строго по назначению врача. Не прерывать назначенный курс антибиотика при первых признаках улучшения!",
+                        "4. Міндетті қосымша тексеру және пневмония емі: МСАК учаскелік дәрігерінің қарауы (актив берілді), кеуде қуысы ағзаларының рентгенографиясы / КТ және жалпы қан талдауын жасау, дәрігер тағайындаған антибактериалды емді бастау. Жақсарудың алғашқы белгілерінде антибиотик курсын өз бетінше үзбеңіз!"
+                    ));
+                }
+
+                if (hasDryCough && !hasProductiveCough) {
+                    lines.push(K(
+                        "• Дополнительно при сухом надсадном кашле: тёплое питьё, рассасывание смягчающих пастилок, сон на высокой подушке; избегать раздражающих запахов и табачного дыма.",
+                        "• Құрғақ жөтел кезінде қосымша: жылы сусын ішу, жұмсартатын пастилкалар сору, биік жастықта ұйықтау; темекі түтіні мен өткір иістерден аулақ болу."
+                    ));
+                }
+
+                // 5. Красные флаги для повторного вызова 103
+                lines.push(K(
+                    "\n🚨 КОГДА НЕМЕДЛЕННО ВЫЗВАТЬ СКОРУЮ ПОМОЩЬ («103»):",
+                    "\n🚨 ЖЕДЕЛ ЖӘРДЕМДІ («103») ДЕРЕУ ҚАЙ КЕЗДЕ ШАҚЫРУ КЕРЕК:"
+                ));
+                lines.push(K(
+                    "• Появилась или усилилась одышка в покое, чувство нехватки воздуха, учащённое дыхание (> 24–26 в минуту);",
+                    "• Тыныштықта ентігу пайда болса немесе күшейсе, ауа жетпеу сезімі, тыныстың жиілеуі (минутына > 24–26);"
+                ));
+                lines.push(K(
+                    "• Посинение губ или кончиков пальцев, снижение сатурации SpO₂ < 94% (при наличии пульсоксиметра);",
+                    "• Ерін немесе саусақ ұштарының көгеруі, сатурацияның SpO₂ < 94% төмендеуі (пульсоксиметр болса);"
+                ));
+                lines.push(K(
+                    "• Появилась кровь в мокроте или резкая боль в грудной клетке при вдохе;",
+                    "• Қақырықта қан пайда болса немесе дем алғанда кеудеде қатты ауырсыну болса;"
+                ));
+                lines.push(K(
+                    "• Выраженная сонливость, заторможенность, спутанность сознания, головокружение или падение артериального давления;",
+                    "• Айқын ұйқышылдық, тежелу, есінің шатасуы, бас айналу немесе қан қысымының төмендеуі;"
+                ));
+                lines.push(K(
+                    "• Стойкая высокая температура (> 38,5°C) более 3 суток, не снижающаяся после приёма жаропонижающих.",
+                    "• Қызу түсіретін дәрілерден кейін төмендемейтін, 3 тәуліктен астам сақталатын жоғары температура (> 38,5°C)."
+                ));
+
+                lines.push(K(
+                    "\n📅 Ожидайте визит участкового врача поликлиники по переданному активу (в течение 24 часов).",
+                    "\n📅 Берілген актив бойынша емхананың учаскелік дәрігерінің келуін күтіңіз (24 сағат ішінде)."
+                ));
+            }
+
+            document.getElementById('patient-advice-preview').textContent = lines.join('\n');
+        }
+
+        // ═══════════════════════════════════════════════════════════
+        // СЕРТИФИКАЦИОННЫЙ ЗНАК (КГП «ОССМП» УЗКО)
+        // ═══════════════════════════════════════════════════════════
+        const CERT_ORG = 'КГП «ОССМП» УЗКО';
+        function renderCert() {
+            const c = '#006684', c2 = '#005068', bg = '#f0f7fa';
+            const ring = K('УЧЕБНО-СИМУЛЯЦИОННЫЙ ЦЕНТР', 'ОҚУ-СИМУЛЯЦИЯЛЫҚ ОРТАЛЫҒЫ');
+            const uid = 'cs' + Math.random().toString(36).slice(2, 7);
+            const svg = `<svg width="78" height="78" viewBox="0 0 120 120" role="img" style="flex-shrink:0">
+              <defs>
+                <path id="${uid}t" d="M19.9,80.43 A45,45 0 1,1 100.1,80.43" />
+                <path id="${uid}b" d="M19.32,86.41 A48.5,48.5 0 0,0 100.68,86.41" />
+              </defs>
+              <circle cx="60" cy="60" r="58" fill="${bg}" stroke="${c}" stroke-width="2.5"/>
+              <circle cx="60" cy="60" r="37" fill="none" stroke="${c}" stroke-width="1.2"/>
+              <circle cx="60" cy="60" r="54" fill="none" stroke="${c}" stroke-width="0.8" stroke-dasharray="2 2.2"/>
+              <text font-family="Inter, Arial, sans-serif" font-size="${lang === 'kz' ? 8 : 7.6}" font-weight="700" fill="${c2}" letter-spacing="0.5">
+                <textPath href="#${uid}t" startOffset="50%" text-anchor="middle">${ring}</textPath>
+              </text>
+              <text font-family="Inter, Arial, sans-serif" font-size="8.6" font-weight="800" fill="${c2}" letter-spacing="0.6">
+                <textPath href="#${uid}b" startOffset="50%" text-anchor="middle">${CERT_ORG}</textPath>
+              </text>
+              <path d="M53 40 h14 v13 h13 v14 h-13 v13 h-14 v-13 h-13 v-14 h13 z" fill="${c}" opacity="0.92"/>
+              <path d="M51 60 l6 6 l12 -13" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+              <text x="60" y="91" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="8" font-weight="800" fill="${c2}" letter-spacing="1">${K('СМП', 'ЖМЖ')}</text>
+            </svg>`;
+
+            document.getElementById('cert-badge').innerHTML = `${svg}
+              <div class="min-w-0">
+                <div class="text-[11px] font-semibold text-medical-600 tracking-wide">${K('Сертифицировано', 'Сертификатталған')}</div>
+                <div class="text-sm sm:text-base font-bold text-slate-800 leading-snug">${K('Учебно-симуляционный центр', 'Оқу-симуляциялық орталығы')}<br>${CERT_ORG}</div>
+                <div class="text-xs text-slate-500 mt-0.5">${K('Шаблон карты вызова СМП: Внебольничная пневмония и Острый бронхит', 'ЖМЖ шақыру картасының үлгісі: Ауруханадан тыс пневмония және Жедел бронхит')}</div>
+              </div>`;
+        }
+
+        // ═══════════════════════════════════════════════════════════
+        // КОПИРОВАНИЕ И СБРОС
+        // ═══════════════════════════════════════════════════════════
+        function copyText(elementId, type) {
+            const text = document.getElementById(elementId).textContent;
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+                document.execCommand('copy');
+                if (type === 'advice') {
+                    showToast(K('Памятка для пациента скопирована!', 'Пациентке арналған жадынама көшірілді!'));
+                } else {
+                    showToast(K('Status localis скопирован в карту!', 'Status localis картаға көшірілді!'));
+                }
+            } catch (e) {
+                showToast(K('Не удалось скопировать текст', 'Мәтінді көшіру мүмкін болмады'));
+            }
+            document.body.removeChild(ta);
+        }
+
+        function resetForm() {
+            ['duration', 'selfTreatment', 'rr', 'spo2', 'bp', 'hr', 'temp', 'age', 'therapyInput', 'spo2After', 'vitalsAfter'].forEach(id => {
+                document.getElementById(id).value = '';
+            });
+            document.getElementById('outcomeSelect').value = 'hosp';
+            selected = {
+                nosology: 'cap',
+                complaints: new Set(['fever', 'cough_sputum', 'weakness']),
+                history: new Set(['arvi_onset']),
+                localization: 'right_lower',
+                percussion: 'dullness',
+                breath: 'weakened',
+                rales: new Set(['fine_moist']),
+                skin: new Set(['pale_sweat']),
+                redFlags: new Set(),
+                manualConfusion: false
+            };
+            renderAllGroups();
+            updateAll();
+            showToast(K('Форма сброшена', 'Пішін тазартылды'));
+        }
+
+        function checkIconSvg() {
+            return `<svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg>`;
+        }
+
+        let toastTimer;
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-message').textContent = msg;
+            toast.classList.remove('opacity-0');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => toast.classList.add('opacity-0'), 2300);
+        }
+
+        // Инициализация
+        updateLangUI();
+        renderAllGroups();
+        renderCert();
+        updateAll();
+    </script>
+    <script>
+        window.addEventListener("message", event => {
+            if (event.data?.type !== "smp-reset-template") return;
+            if (typeof resetForm === "function") resetForm();
+            else if (typeof askResetForm === "function") askResetForm();
+        });
+    </script>
+</body>
+</html>
