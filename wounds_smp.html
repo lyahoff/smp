@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Раны и наружные кровотечения — Карта вызова СМП</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: {
+                        medical: {
+                            50: '#f0f7fa',
+                            100: '#d9ecf4',
+                            600: '#006684',
+                            700: '#005068',
+                            800: '#003c4e',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        input[type='number']::-webkit-inner-spin-button,
+        input[type='number']::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+        input[type='number'] { -moz-appearance: textfield; }
+        html.smp-embedded body > header { display: none !important; }
+    </style>
+    <script>if (new URLSearchParams(location.search).has("embed")) document.documentElement.classList.add("smp-embedded");</script>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased pb-28">
+
+    <header class="bg-medical-600 text-white sticky top-0 z-20 shadow-md">
+        <div class="max-w-3xl mx-auto px-4 py-3.5 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-8 h-8 rounded-xl bg-white/15 flex items-center justify-center shrink-0 text-lg">🩹</div>
+                <div class="min-w-0">
+                    <h1 class="text-base sm:text-lg font-bold tracking-tight leading-tight truncate">Раны и наружные кровотечения</h1>
+                    <p class="text-[11px] text-sky-100/85 truncate">Характер раны, локализация, вид кровотечения, гемостаз, контроль турникета и Status localis</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+                <div class="flex rounded-lg overflow-hidden border border-white/40">
+                    <button type="button" id="btn-lang-ru" onclick="setLang('ru')">RU</button>
+                    <button type="button" id="btn-lang-kz" onclick="setLang('kz')">ҚАЗ</button>
+                </div>
+                <button type="button" onclick="resetForm()" class="bg-medical-700 hover:bg-medical-800 active:scale-95 transition px-3 py-1.5 rounded-lg text-sm font-medium shrink-0">Сброс</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-3xl mx-auto px-4 pt-5 space-y-5">
+
+        <!-- БЛОК 1: Характеристика раны и кровотечения -->
+        <section class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 space-y-4">
+            <div class="flex items-center justify-between gap-2">
+                <h2 class="text-base sm:text-lg font-bold text-medical-600">1. Морфология раны, локализация и вид кровотечения</h2>
+                <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200">МКБ-10: T14.1</span>
+            </div>
+
+            <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1.5">Тип раны по механизму повреждения:</label>
+                <div class="flex flex-wrap gap-2" id="group-woundtype"></div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Анатомическая область и размеры (см):</label>
+                    <input type="text" id="woundLoc" placeholder="н/3 левого предплечья по ладонной поверхности, ~7×2×1,5 см" oninput="updateAll()"
+                        class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:border-medical-600 outline-none transition">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Характер кровотечения:</label>
+                    <select id="bleedingSelect" onchange="updateAll()"
+                        class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-xs sm:text-sm bg-white focus:border-medical-600 outline-none transition">
+                        <option value="capillary">Капиллярное / умеренное венозное (остановлено давящей повязкой)</option>
+                        <option value="venous_active">Активное венозное кровотечение (непрерывная струя тёмной крови)</option>
+                        <option value="arterial">Массивное артериальное кровотечение (пульсирующая струя алой крови!)</option>
+                        <option value="stopped_before">Кровотечение остановлено до приезда СМП (сгусток / повязка пропитана)</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Обстоятельства и время травмы:</label>
+                    <input type="text" id="circumstances" placeholder="бытовая травма кухонным ножом 20 мин назад" oninput="updateAll()"
+                        class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:border-medical-600 outline-none transition">
+                </div>
+            </div>
+        </section>
+
+        <!-- БЛОК 2: Витальные показатели и ИШ Альговера -->
+        <section class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 space-y-4">
+            <div class="flex items-center justify-between gap-2">
+                <h2 class="text-base sm:text-lg font-bold text-medical-600">2. Оценка кровопотери и гемодинамика</h2>
+                <span id="shock-badge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600">ИШ Альговера: —</span>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">АД (мм рт.ст.):</label>
+                    <input type="text" id="bp" placeholder="115/75" oninput="updateAll()"
+                        class="w-full rounded-xl border-2 border-medical-600/50 bg-medical-50/40 px-3 py-2.5 text-base font-extrabold text-medical-800 focus:bg-white outline-none transition">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">ЧСС (уд/мин):</label>
+                    <input type="number" id="hr" inputmode="numeric" placeholder="98" oninput="updateAll()"
+                        class="w-full rounded-xl border-2 border-medical-600/50 bg-medical-50/40 px-3 py-2.5 text-base font-extrabold text-medical-800 focus:bg-white outline-none transition">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">ЧДД (в мин):</label>
+                    <input type="number" id="rr" inputmode="numeric" placeholder="18" oninput="updateAll()"
+                        class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-semibold focus:border-medical-600 outline-none transition">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">SpO₂ (%):</label>
+                    <input type="number" id="spo2" inputmode="numeric" placeholder="98" oninput="updateAll()"
+                        class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-semibold focus:border-medical-600 outline-none transition">
+                </div>
+                <div class="col-span-2 sm:col-span-1">
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Ориент. кровопотеря:</label>
+                    <input type="text" id="bloodLoss" placeholder="~200 мл / 500 мл" oninput="updateAll()"
+                        class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-semibold focus:border-medical-600 outline-none transition">
+                </div>
+            </div>
+        </section>
+
+        <!-- БЛОК 3: Детальный Status localis раны и повреждение глубоких структур -->
+        <section class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 space-y-4">
+            <h2 class="text-base sm:text-lg font-bold text-medical-600">3. Характеристика краёв, дна раны и глубоких структур</h2>
+
+            <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1.5">Описание краёв, дна и загрязнения раны:</label>
+                <div class="flex flex-wrap gap-2" id="group-details"></div>
+            </div>
+
+            <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1.5">Состояние сухожилий, нервов и дистального кровотока:</label>
+                <div class="flex flex-wrap gap-2" id="group-structures"></div>
+            </div>
+        </section>
+
+        <!-- БЛОК 4: Гемостаз, обработка раны и тактика -->
+        <section class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 space-y-4">
+            <h2 class="text-base sm:text-lg font-bold text-medical-600">4. Способ гемостаза, обработка раны и маршрутизация</h2>
+
+            <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1.5">Быстрый выбор манипуляций и препаратов:</label>
+                <div class="flex flex-wrap gap-1.5 mb-2.5" id="group-therapy-chips"></div>
+                <textarea id="therapyInput" rows="3" placeholder="Края раны обработаны раствором антисептика, наложена тугая давящая стерильная повязка..." oninput="updateAll()"
+                    class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:border-medical-600 outline-none transition resize-y"></textarea>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Время наложения жгута / турникета (если применялся!):</label>
+                    <input type="text" id="tourniquetTime" placeholder="жгут не накладывался / наложен в 14:25 (указано в записке)" oninput="updateAll()"
+                        class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-medical-600 outline-none transition">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Маршрутизация / исход:</label>
+                    <select id="outcomeSelect" onchange="updateAll()"
+                        class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm bg-white focus:border-medical-600 outline-none transition">
+                        <option value="trauma_point">Доставка в дежурный травмпункт / хирургический кабинет для ПХО и швов</option>
+                        <option value="surg_hosp">Госпитализация в хирургическое / травматологическое отделение (глубокая рана / повреждение сухожилий/нервов)</option>
+                        <option value="icu_shock">Экстренная госпитализация в противошоковую / ОРИТ (артериальное кровотечение / проникающее ранение / шок)</option>
+                        <option value="home">Поверхностная ссадина/рана обработана, оставлен на месте, рекомендована экстренная профилактика столбняка в ПМСП</option>
+                    </select>
+                </div>
+            </div>
+        </section>
+
+        <!-- БЛОК 5: СВЕТОФОР -->
+        <section id="traffic-light-box" class="rounded-2xl p-5 border-2 shadow-sm bg-amber-50 border-amber-500">
+            <div class="flex items-start gap-3">
+                <div id="tl-icon" class="w-10 h-10 rounded-xl bg-amber-500 text-white flex items-center justify-center font-extrabold text-lg shrink-0">⚠</div>
+                <div class="space-y-1.5 min-w-0 flex-1">
+                    <span id="tl-badge" class="inline-block text-xs font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-amber-600 text-white"></span>
+                    <h3 id="tl-title" class="text-base font-bold text-slate-900"></h3>
+                    <p id="tl-tactics" class="text-xs sm:text-sm text-slate-700 leading-relaxed"></p>
+                </div>
+            </div>
+        </section>
+
+        <!-- БЛОК 6: МОНОЛИТНЫЙ STATUS LOCALIS -->
+        <section class="bg-medical-50 rounded-2xl p-5 border border-medical-600/25 shadow-sm">
+            <div class="flex items-center justify-between gap-2 mb-2.5">
+                <h3 class="text-sm font-bold text-medical-700">Готовый текст для карты вызова (Status localis):</h3>
+                <button type="button" onclick="copyText('report-preview')" class="shrink-0 text-xs font-semibold text-medical-700 bg-white hover:bg-medical-100 px-3 py-1.5 rounded-lg border border-medical-600/30 transition">
+                    Копировать
+                </button>
+            </div>
+            <div id="report-preview" class="font-sans text-sm text-slate-800 leading-relaxed bg-white p-4 rounded-xl border border-slate-200/80 select-all"></div>
+        </section>
+
+        <section id="cert-badge" class="flex items-center gap-4 bg-white rounded-2xl p-4 border border-medical-600/25 shadow-sm"></section>
+    </main>
+
+    <div class="fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur-md border-t border-slate-200 p-3.5 z-20 shadow-lg">
+        <div class="max-w-3xl mx-auto">
+            <button type="button" onclick="copyText('report-preview')" class="w-full bg-medical-600 hover:bg-medical-700 active:scale-[0.99] text-white font-semibold py-3.5 px-6 rounded-xl shadow-md flex items-center justify-center gap-2 transition text-base">
+                Скопировать Status localis в карту
+            </button>
+        </div>
+    </div>
+
+    <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-sm font-medium px-4 py-2.5 rounded-xl shadow-xl opacity-0 pointer-events-none transition-opacity duration-200 z-50">
+        <span id="toast-message"></span>
+    </div>
+
+    <script>
+        let lang = 'ru';
+        try { if (localStorage.getItem('wounds_smp_lang') === 'kz' || localStorage.getItem('smp_portal_lang') === 'kz') lang = 'kz'; } catch (e) {}
+        const K = (ru, kz) => lang === 'kz' ? kz : ru;
+
+        const OPTIONS = {
+            woundTypes: [
+                { id: 'incised', ru: 'Резаная рана', kz: 'Кесілген жара', textRu: 'резаная рана' },
+                { id: 'lacerated', ru: 'Рвано-ушибленная рана', kz: 'Жыртылған-соғылған жара', textRu: 'рвано-ушибленная рана' },
+                { id: 'stab', ru: 'Колотая / колото-резаная рана', kz: 'Тесілген / тесіліп-кесілген жара', textRu: 'колото-резаная рана' },
+                { id: 'bitten', ru: 'Укушенная рана (животным / человеком — профилактика бешенства!)', kz: 'Тістелген жара (жануар / адам — құтырудың алдын алу!)', textRu: 'укушенная рана' },
+                { id: 'gunshot', ru: 'Огнестрельная / осколочная рана', kz: 'Оқ тиген / жарықшақты жара', textRu: 'огнестрельная (осколочная) рана' }
+            ],
+            details: [
+                { id: 'smooth_edges', ru: 'Края раны ровные, умеренно зияют, в дне — подкожная клетчатка / фасция', kz: 'Жара шеттері тегіс, орташа ашылған, түбінде — теріасты шелмайы / фасция', textRu: 'края раны ровные, умеренно зияют, дном раны является подкожно-жировая клетчатка и поверхностная фасция' },
+                { id: 'ragged_dirty', ru: 'Края неровные, размозжённые, рана загрязнена землёй / инородными телами', kz: 'Шеттері тегіс емес, мыжылған, жара топырақпен / бөгде заттармен ластанған', textRu: 'края раны неровные, осаднённые, умеренно загрязнены, фиксированные инородные тела не извлекались' },
+                { id: 'penetrating_risk', ru: 'Рана расположена в проекции грудной / брюшной полости или шеи (нельзя исключить проникающий характер!)', kz: 'Жара кеуде / құрсақ қуысы немесе мойын проекциясында (еніп кету сипатын жоққа шығару мүмкін емес!)', textRu: 'рана локализуется в проекции жизненно важных анатомических областей, на догоспитальном этапе нельзя исключить проникающий характер ранения' }
+            ],
+            structures: [
+                { id: 'struct_intact', ru: 'Магистральный кровоток, чувствительность и сухожилия дистальнее раны сохранены', kz: 'Жарадан дистальды магистральды қан ағымы, сезімталдық және сіңірлер сақталған', textRu: 'Пульсация на периферических артериях, болевая чувствительность и функция сгибателей/разгибателей дистальнее раны сохранены.' },
+                { id: 'tendon_nerve', ru: 'Выпадение функции сухожилий / анестезия дистальнее раны (повреждение нерва/сухожилия)', kz: 'Сіңір функциясының түсіп қалуы / жарадан дистальды анестезия', textRu: 'Дистальнее раны отмечается выпадение активного сгибания/разгибания пальцев и зона гипестезии (клинические признаки повреждения сухожилий и периферического нерва).' }
+            ],
+            therapyChips: [
+                'Прямое давление на рану, обработка кожи вокруг раны раствором антисептика (Хлоргексидин / Повидон-йод)',
+                'Наложение тугой давящей стерильной повязки (гемостаз достигнут)',
+                'Тугая тампонада раны гемостатическим бинтом + давящая повязка',
+                'Наложение кровоостанавливающего жгута / турникета выше раны с фиксацией точного времени в сопроводительном листе',
+                'Обезболивание: Sol. Ketorolaci 30 mg в/в / в/м',
+                'Обезболивание: Sol. Morphini hydrochloridi 1% — 1,0 ml в/в дробно',
+                'Катетеризация периферической вены (18G), Sol. Natrii chloridi 0,9% — 500,0 ml в/в капельно',
+                'Sol. Acidi tranexamici 1000 mg в/в капельно (при массивном кровотечении)'
+            ]
+        };
+
+        let selected = {
+            woundType: 'incised',
+            details: new Set(['smooth_edges']),
+            structures: new Set(['struct_intact'])
+        };
+
+        function setLang(l) {
+            lang = l;
+            try { localStorage.setItem('wounds_smp_lang', l); localStorage.setItem('smp_portal_lang', l); } catch (e) {}
+            const cls = active => 'px-2.5 py-1.5 text-xs font-bold transition ' + (active ? 'bg-white text-medical-700' : 'text-white/85 hover:bg-white/10');
+            document.getElementById('btn-lang-ru').className = cls(lang === 'ru');
+            document.getElementById('btn-lang-kz').className = cls(lang === 'kz');
+            renderGroups(); renderCert(); updateAll();
+        }
+
+        function renderGroups() {
+            const wBox = document.getElementById('group-woundtype');
+            wBox.innerHTML = '';
+            OPTIONS.woundTypes.forEach(opt => {
+                const active = opt.id === selected.woundType;
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium border transition cursor-pointer active:scale-95 ' +
+                    (active ? 'bg-medical-100 text-medical-800 border-medical-600 shadow-sm' : 'bg-white text-slate-600 border-slate-300 hover:bg-slate-50');
+                btn.innerHTML = `${active ? '✓ ' : ''}<span>${K(opt.ru, opt.kz)}</span>`;
+                btn.onclick = () => { selected.woundType = opt.id; renderGroups(); updateAll(); };
+                wBox.appendChild(btn);
+            });
+
+            renderMulti('group-details', OPTIONS.details, selected.details);
+            renderMulti('group-structures', OPTIONS.structures, selected.structures);
+
+            const thBox = document.getElementById('group-therapy-chips');
+            thBox.innerHTML = '';
+            OPTIONS.therapyChips.forEach(drug => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'px-2.5 py-1 rounded-lg text-xs font-medium bg-medical-50/80 hover:bg-medical-100 text-medical-800 border border-medical-600/20 transition active:scale-95 text-left';
+                btn.textContent = `+ ${drug}`;
+                btn.onclick = () => {
+                    const ta = document.getElementById('therapyInput');
+                    const cur = ta.value.trim();
+                    if (!cur) ta.value = drug;
+                    else if (!cur.includes(drug)) ta.value = `${cur}; ${drug}`;
+                    updateAll();
+                };
+                thBox.appendChild(btn);
+            });
+        }
+
+        function renderMulti(id, items, set) {
+            const box = document.getElementById(id);
+            box.innerHTML = '';
+            items.forEach(opt => {
+                const active = set.has(opt.id);
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium border transition cursor-pointer active:scale-95 text-left ' +
+                    (active ? 'bg-medical-100 text-medical-800 border-medical-600 shadow-sm' : 'bg-white text-slate-600 border-slate-300 hover:bg-slate-50');
+                btn.innerHTML = `${active ? '✓ ' : ''}<span>${K(opt.ru, opt.kz)}</span>`;
+                btn.onclick = () => {
+                    if (active) set.delete(opt.id);
+                    else {
+                        if (id === 'group-structures') set.clear();
+                        set.add(opt.id);
+                    }
+                    renderGroups(); updateAll();
+                };
+                box.appendChild(btn);
+            });
+        }
+
+        function updateAll() {
+            const wObj = OPTIONS.woundTypes.find(w => w.id === selected.woundType);
+            const bleed = document.getElementById('bleedingSelect').value;
+
+            const bp = document.getElementById('bp').value.trim();
+            const hr = parseInt(document.getElementById('hr').value, 10);
+            const rr = document.getElementById('rr').value.trim();
+            const spo2 = document.getElementById('spo2').value.trim();
+            const loss = document.getElementById('bloodLoss').value.trim();
+            const sbpMatch = bp.match(/(\d{2,3})\s*[\/\\-]/);
+            const sbp = sbpMatch ? parseInt(sbpMatch[1], 10) : NaN;
+            const shockIdx = (!isNaN(hr) && !isNaN(sbp) && sbp > 0) ? +(hr / sbp).toFixed(2) : NaN;
+            document.getElementById('shock-badge').textContent = `ИШ Альговера: ${!isNaN(shockIdx) ? shockIdx : '—'}`;
+
+            const isCritical = bleed === 'arterial' || selected.details.has('penetrating_risk') ||
+                selected.woundType === 'gunshot' || (!isNaN(shockIdx) && shockIdx >= 1.0);
+
+            const tlBox = document.getElementById('traffic-light-box');
+            const tlIcon = document.getElementById('tl-icon');
+            const tlBadge = document.getElementById('tl-badge');
+            const tlTitle = document.getElementById('tl-title');
+            const tlTactics = document.getElementById('tl-tactics');
+
+            if (isCritical) {
+                tlBox.className = 'rounded-2xl p-5 border-2 shadow-sm bg-red-50 border-red-500';
+                tlIcon.className = 'w-10 h-10 rounded-xl bg-red-600 text-white flex items-center justify-center font-extrabold text-lg shrink-0';
+                tlIcon.textContent = '!';
+                tlBadge.className = 'inline-block text-xs font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-red-600 text-white';
+                tlBadge.textContent = 'КРАСНЫЙ — МАССИВНОЕ КРОВОТЕЧЕНИЕ / ПРОНИКАЮЩЕЕ РАНЕНИЕ';
+                tlTitle.textContent = 'Немедленный гемостаз (прямое давление / тампонада / турникет), транексамовая кислота и экстренная госпитализация';
+                tlTactics.textContent =
+                    'Тактика: 1) При артериальном кровотечении конечности — прямое давление / тугая тампонада или турникет выше раны с обязательной записью точного времени наложения (не более 60–90 мин!); 2) При проникающем ранении груди/живота/шеи — окклюзионная повязка (на грудь), НЕ извлекать торчащие ножи/инородные тела!; 3) Венозный доступ, транексамовая кислота 1000 мг в/в, инфузия кристаллоидов с поддержанием допустимой гипотензии (САД 80–90 мм рт.ст.) до хирургического гемостаза.';
+            } else {
+                tlBox.className = 'rounded-2xl p-5 border-2 shadow-sm bg-amber-50 border-amber-500';
+                tlIcon.className = 'w-10 h-10 rounded-xl bg-amber-500 text-white flex items-center justify-center font-extrabold text-lg shrink-0';
+                tlIcon.textContent = '⚠';
+                tlBadge.className = 'inline-block text-xs font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-amber-600 text-white';
+                tlBadge.textContent = 'ЖЁЛТЫЙ — РАНА ТРЕБУЕТ ПХО И ЭКСТРЕННОЙ ПРОФИЛАКТИКИ СТОЛБНЯКА';
+                tlTitle.textContent = 'Гемостаз давящей повязкой, обезболивание и доставка в травмпункт / хирургию';
+                tlTactics.textContent =
+                    'Тактика: обработка кожи вокруг раны антисептиком (не заливать спирт и йод внутрь раны!), стерильная давящая повязка, иммобилизация при обширных ранах конечности. При укушенных ранах — обязательная доставка в травмпункт для антирабической и противостолбнячной иммунизации.';
+            }
+
+            const parts = [];
+            const loc = document.getElementById('woundLoc').value.trim();
+            const circ = document.getElementById('circumstances').value.trim();
+            const bleedMap = {
+                capillary: 'умеренное капиллярно-венозное кровотечение',
+                venous_active: 'активное венозное кровотечение',
+                arterial: 'интенсивное пульсирующее артериальное кровотечение',
+                stopped_before: 'на момент осмотра кровотечение остановилось самостоятельно (в ране рыхлый сгусток)'
+            };
+
+            let intro = `Status localis: В области ${loc || 'повреждения'} определяется ${wObj.textRu}`;
+            if (circ) intro += ` (${circ})`;
+            intro += `.`;
+            parts.push(intro);
+
+            const detList = OPTIONS.details.filter(d => selected.details.has(d.id)).map(d => d.textRu);
+            if (detList.length) parts.push(`При осмотре раны: ${detList.join('; ')}; отмечается ${bleedMap[bleed]}.`);
+
+            const strList = OPTIONS.structures.filter(s => selected.structures.has(s.id)).map(s => s.textRu);
+            if (strList.length) parts.push(strList.join(' '));
+
+            const vitals = [];
+            if (bp) vitals.push(`АД ${bp} мм рт.ст.`);
+            if (!isNaN(hr)) vitals.push(`ЧСС ${hr} уд/мин`);
+            if (rr) vitals.push(`ЧДД ${rr} в мин`);
+            if (spo2) vitals.push(`SpO₂ ${spo2}%`);
+            if (loss) vitals.push(`ориентировочная кровопотеря ${loss}`);
+            if (vitals.length) parts.push(`Объективно: ${vitals.join(', ')}.`);
+
+            const therapy = document.getElementById('therapyInput').value.trim();
+            if (therapy) parts.push(`Оказана помощь: ${therapy}.`);
+
+            const tourn = document.getElementById('tourniquetTime').value.trim();
+            if (tourn) parts.push(`Контроль гемостаза: ${tourn}.`);
+
+            const outMap = {
+                trauma_point: 'Гемостаз устойчивый (повязка сухая), пациент доставлен в дежурный травмпункт для проведения ПХО раны, ушивания и экстренной профилактики столбняка.',
+                surg_hosp: 'Пациент транспортирован и госпитализирован в хирургическое (травматологическое) отделение стационара для ревизии раны и оперативного лечения.',
+                icu_shock: 'Учитывая массивную кровопотерю / риск проникающего ранения, пациент экстренно госпитализирован в противошоковую палату (ОРИТ) хирургического стационара.',
+                home: 'Поверхностное повреждение обработано антисептиком, наложена асептическая повязка, пациент оставлен на месте, рекомендовано обращение в поликлинику для ревакцинации против столбняка.'
+            };
+            parts.push(outMap[document.getElementById('outcomeSelect').value]);
+
+            document.getElementById('report-preview').textContent = parts.join(' ').replace(/\s+/g, ' ').trim();
+        }
+
+        const CERT_ORG = 'КГП «ОССМП» УЗКО';
+        function renderCert() {
+            const c = '#006684', c2 = '#005068', bg = '#f0f7fa';
+            const uid = 'cs' + Math.random().toString(36).slice(2, 7);
+            document.getElementById('cert-badge').innerHTML = `<svg width="78" height="78" viewBox="0 0 120 120" style="flex-shrink:0"><defs><path id="${uid}t" d="M19.9,80.43 A45,45 0 1,1 100.1,80.43" /><path id="${uid}b" d="M19.32,86.41 A48.5,48.5 0 0,0 100.68,86.41" /></defs><circle cx="60" cy="60" r="58" fill="${bg}" stroke="${c}" stroke-width="2.5"/><circle cx="60" cy="60" r="37" fill="none" stroke="${c}" stroke-width="1.2"/><text font-family="Inter, Arial" font-size="7.6" font-weight="700" fill="${c2}"><textPath href="#${uid}t" startOffset="50%" text-anchor="middle">УЧЕБНО-СИМУЛЯЦИОННЫЙ ЦЕНТР</textPath></text><text font-family="Inter, Arial" font-size="8.6" font-weight="800" fill="${c2}"><textPath href="#${uid}b" startOffset="50%" text-anchor="middle">${CERT_ORG}</textPath></text><path d="M53 40 h14 v13 h13 v14 h-13 v13 h-14 v-13 h-13 v-14 h13 z" fill="${c}"/><path d="M51 60 l6 6 l12 -13" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><text x="60" y="91" text-anchor="middle" font-family="Inter, Arial" font-size="8" font-weight="800" fill="${c2}">СМП</text></svg><div class="min-w-0"><div class="text-[11px] font-semibold text-medical-600">Сертифицировано</div><div class="text-sm sm:text-base font-bold text-slate-800">Учебно-симуляционный центр<br>${CERT_ORG}</div><div class="text-xs text-slate-500 mt-0.5">Травматология: Раны и наружные кровотечения</div></div>`;
+        }
+
+        function copyText(id) {
+            const ta = document.createElement('textarea');
+            ta.value = document.getElementById(id).textContent;
+            ta.style.position = 'fixed'; ta.style.opacity = '0';
+            document.body.appendChild(ta); ta.select();
+            try { document.execCommand('copy'); showToast('Status localis скопирован в карту!'); } catch (e) {}
+            document.body.removeChild(ta);
+        }
+
+        function resetForm() {
+            ['woundLoc', 'circumstances', 'bp', 'hr', 'rr', 'spo2', 'bloodLoss', 'therapyInput', 'tourniquetTime'].forEach(id => document.getElementById(id).value = '');
+            document.getElementById('bleedingSelect').value = 'capillary';
+            document.getElementById('outcomeSelect').value = 'trauma_point';
+            selected = { woundType: 'incised', details: new Set(['smooth_edges']), structures: new Set(['struct_intact']) };
+            renderGroups(); updateAll(); showToast('Форма сброшена');
+        }
+
+        let toastTimer;
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            document.getElementById('toast-message').textContent = msg;
+            t.classList.remove('opacity-0');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => t.classList.add('opacity-0'), 2200);
+        }
+
+        setLang(lang);
+        window.addEventListener("message", e => { if (e.data?.type === "smp-reset-template") resetForm(); });
+    </script>
+</body>
+</html>

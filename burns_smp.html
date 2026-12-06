@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Термические и химические ожоги — Карта вызова СМП</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: {
+                        medical: {
+                            50: '#f0f7fa',
+                            100: '#d9ecf4',
+                            600: '#006684',
+                            700: '#005068',
+                            800: '#003c4e',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        input[type='number']::-webkit-inner-spin-button,
+        input[type='number']::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+        input[type='number'] { -moz-appearance: textfield; }
+        html.smp-embedded body > header { display: none !important; }
+    </style>
+    <script>if (new URLSearchParams(location.search).has("embed")) document.documentElement.classList.add("smp-embedded");</script>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased pb-28">
+
+    <header class="bg-medical-600 text-white sticky top-0 z-20 shadow-md">
+        <div class="max-w-3xl mx-auto px-4 py-3.5 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-8 h-8 rounded-xl bg-white/15 flex items-center justify-center shrink-0 text-lg">🔥</div>
+                <div class="min-w-0">
+                    <h1 id="hdr-title" class="text-base sm:text-lg font-bold tracking-tight leading-tight truncate">Термические и химические ожоги</h1>
+                    <p id="hdr-sub" class="text-[11px] text-sky-100/85 truncate">Правило девяток, индекс Франка, ожоговый шок, ТИТ, формула Паркланда и Status localis</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+                <div class="flex rounded-lg overflow-hidden border border-white/40" role="group">
+                    <button type="button" id="btn-lang-ru" onclick="setLang('ru')">RU</button>
+                    <button type="button" id="btn-lang-kz" onclick="setLang('kz')">ҚАЗ</button>
+                </div>
+                <button type="button" onclick="resetForm()" class="bg-medical-700 hover:bg-medical-800 active:scale-95 transition px-3 py-1.5 rounded-lg text-sm font-medium shrink-0">
+                    <span id="btn-reset-text">Сброс</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-3xl mx-auto px-4 pt-5 space-y-5">
+
+        <!-- БЛОК 1: Этиология, обстоятельства и глубина ожога -->
+        <section class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 space-y-4">
+            <div class="flex items-center justify-between gap-2">
+                <h2 class="text-base sm:text-lg font-bold text-medical-600">1. Этиология ожога, обстоятельства и глубина поражения</h2>
+                <span id="icd-badge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-orange-50 text-orange-800 border border-orange-300">МКБ-10: T30.0</span>
+            </div>
+
+            <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1.5">Повреждающий агент:</label>
+                <div class="flex flex-wrap gap-2" id="group-agent"></div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Обстоятельства и время травмы:</label>
+                    <input type="text" id="circumstances" placeholder="опрокинул кипяток 25 мин назад / пожар в квартире" oninput="updateAll()"
+                        class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:border-medical-600 outline-none transition">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Преобладающая степень ожога:</label>
+                    <select id="degreeSelect" onchange="updateAll()"
+                        class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-xs sm:text-sm bg-white focus:border-medical-600 outline-none transition">
+                        <option value="deg1_2">I–II степень (поверхностные: гиперемия, отёк, тонкостенные пузыри)</option>
+                        <option value="deg2_3a" selected>II–IIIА степень (смешанные: пузыри, деэпителизация, розовый влажный струп)</option>
+                        <option value="deg3b_4">IIIБ–IV степень (глубокие: плотный сухой/мраморный струп, отсутствие болевой чувствительности)</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Вес пациента (кг — для Паркланда):</label>
+                    <input type="number" id="weight" inputmode="numeric" placeholder="75" oninput="updateAll()"
+                        class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-semibold focus:border-medical-600 outline-none transition">
+                </div>
+            </div>
+        </section>
+
+        <!-- БЛОК 2: Калькулятор площади ожога ("Правило девяток") и Индекс Франка -->
+        <section class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <h2 class="text-base sm:text-lg font-bold text-medical-600">2. Площадь ожога («Правило девяток») и индекс Франка</h2>
+                <div class="flex items-center gap-2">
+                    <span id="area-badge" class="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-medical-100 text-medical-800">S общ: 0%</span>
+                    <span id="frank-badge" class="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700">ИФ: 0 ед.</span>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2" id="group-zones"></div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Уточнение S глубоких ожогов IIIБ–IV ст. (% — если известна):</label>
+                    <input type="number" id="deepAreaInput" min="0" max="100" inputmode="numeric" placeholder="авто по степени или укажите %" oninput="updateAll()"
+                        class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-medical-600 outline-none transition">
+                </div>
+                <div id="parkland-box" class="bg-sky-50 border border-sky-200 rounded-xl p-2.5 text-xs text-sky-950 flex flex-col justify-center"></div>
+            </div>
+        </section>
+
+        <!-- БЛОК 3: Витальные показатели и Термоингаляционная травма (ТИТ) -->
+        <section class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 space-y-4">
+            <div class="flex items-center justify-between gap-2">
+                <h2 class="text-base sm:text-lg font-bold text-medical-600">3. Витальные показатели и термоингаляционная травма (ТИТ)</h2>
+                <span id="shock-badge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600">ИШ Альговера: —</span>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">ЧСС (уд/мин):</label>
+                    <input type="number" id="hr" inputmode="numeric" placeholder="114" oninput="updateAll()"
+                        class="w-full rounded-xl border-2 border-medical-600/50 bg-medical-50/40 px-3 py-2.5 text-base font-extrabold text-medical-800 focus:bg-white outline-none transition">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">АД (мм рт.ст.):</label>
+                    <input type="text" id="bp" placeholder="105/65" oninput="updateAll()"
+                        class="w-full rounded-xl border-2 border-medical-600/50 bg-medical-50/40 px-3 py-2.5 text-base font-extrabold text-medical-800 focus:bg-white outline-none transition">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">ЧДД (в мин):</label>
+                    <input type="number" id="rr" inputmode="numeric" placeholder="22" oninput="updateAll()"
+                        class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-semibold focus:border-medical-600 outline-none transition">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">SpO₂ (%):</label>
+                    <input type="number" id="spo2" inputmode="numeric" placeholder="95" oninput="updateAll()"
+                        class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-semibold focus:border-medical-600 outline-none transition">
+                </div>
+                <div class="col-span-2 sm:col-span-1">
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Боль (ВАШ 0–10):</label>
+                    <input type="number" id="vas" min="0" max="10" inputmode="numeric" placeholder="8" oninput="updateAll()"
+                        class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-semibold focus:border-medical-600 outline-none transition">
+                </div>
+            </div>
+
+            <div>
+                <label class="block text-xs font-semibold text-rose-700 mb-1.5">Признаки термоингаляционной травмы (ТИТ) и особые локализации (+30 ед. к индексу Франка!):</label>
+                <div class="flex flex-wrap gap-2" id="group-inhalation"></div>
+            </div>
+        </section>
+
+        <!-- БЛОК 4: Оказанная помощь и тактика -->
+        <section class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 space-y-4">
+            <h2 class="text-base sm:text-lg font-bold text-medical-600">4. Обезболивание, повязки, инфузия и маршрутизация</h2>
+
+            <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1.5">Быстрый выбор манипуляций и препаратов:</label>
+                <div class="flex flex-wrap gap-1.5 mb-2.5" id="group-therapy-chips"></div>
+                <textarea id="therapyInput" rows="3" placeholder="Обезболивание: Sol. Morphini 1% — 1,0 ml в/в; охлаждение ожоговой поверхности, асептическая противоожоговая повязка..." oninput="updateAll()"
+                    class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:border-medical-600 outline-none transition resize-y"></textarea>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Динамика на фоне помощи:</label>
+                    <input type="text" id="dynamics" placeholder="болевой синдром купирован (ВАШ 2 балла), гемодинамика стабильна" oninput="updateAll()"
+                        class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-medical-600 outline-none transition">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Маршрутизация / исход:</label>
+                    <select id="outcomeSelect" onchange="updateAll()"
+                        class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm bg-white focus:border-medical-600 outline-none transition">
+                        <option value="burn_center">Госпитализация в ожоговое / комбустиологическое отделение</option>
+                        <option value="icu">Экстренная госпитализация в ОРИТ (ожоговый шок / ТИТ / угроза отёка гортани)</option>
+                        <option value="ambulatory">Амбулаторное лечение (S < 5%, I–II ст., без шоковых зон), актив в травмпункт / ПМСП</option>
+                        <option value="refusal">Отказ от госпитализации (письменно)</option>
+                    </select>
+                </div>
+            </div>
+        </section>
+
+        <!-- БЛОК 5: СВЕТОФОР -->
+        <section id="traffic-light-box" class="rounded-2xl p-5 border-2 shadow-sm bg-amber-50 border-amber-500">
+            <div class="flex items-start gap-3">
+                <div id="tl-icon" class="w-10 h-10 rounded-xl bg-amber-500 text-white flex items-center justify-center font-extrabold text-lg shrink-0">⚠</div>
+                <div class="space-y-1.5 min-w-0 flex-1">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span id="tl-badge" class="text-xs font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-amber-600 text-white"></span>
+                        <span id="tl-summary" class="text-xs font-bold text-slate-800 bg-white/90 px-2.5 py-0.5 rounded-lg border border-black/10"></span>
+                    </div>
+                    <h3 id="tl-title" class="text-base font-bold text-slate-900"></h3>
+                    <p id="tl-tactics" class="text-xs sm:text-sm text-slate-700 leading-relaxed"></p>
+                </div>
+            </div>
+        </section>
+
+        <!-- БЛОК 6: МОНОЛИТНЫЙ STATUS LOCALIS -->
+        <section class="bg-medical-50 rounded-2xl p-5 border border-medical-600/25 shadow-sm">
+            <div class="flex items-center justify-between gap-2 mb-2.5">
+                <h3 class="text-sm font-bold text-medical-700">Готовый текст для карты вызова (Status localis):</h3>
+                <button type="button" onclick="copyText('report-preview')" class="shrink-0 text-xs font-semibold text-medical-700 bg-white hover:bg-medical-100 px-3 py-1.5 rounded-lg border border-medical-600/30 transition">
+                    Копировать
+                </button>
+            </div>
+            <div id="report-preview" class="font-sans text-sm text-slate-800 leading-relaxed bg-white p-4 rounded-xl border border-slate-200/80 select-all"></div>
+        </section>
+
+        <section id="cert-badge" class="flex items-center gap-4 bg-white rounded-2xl p-4 border border-medical-600/25 shadow-sm"></section>
+    </main>
+
+    <div class="fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur-md border-t border-slate-200 p-3.5 z-20 shadow-lg">
+        <div class="max-w-3xl mx-auto">
+            <button type="button" onclick="copyText('report-preview')" class="w-full bg-medical-600 hover:bg-medical-700 active:scale-[0.99] text-white font-semibold py-3.5 px-6 rounded-xl shadow-md flex items-center justify-center gap-2 transition text-base">
+                Скопировать Status localis в карту
+            </button>
+        </div>
+    </div>
+
+    <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-sm font-medium px-4 py-2.5 rounded-xl shadow-xl opacity-0 pointer-events-none transition-opacity duration-200 z-50">
+        <span id="toast-message"></span>
+    </div>
+
+    <script>
+        let lang = 'ru';
+        try { if (localStorage.getItem('burns_smp_lang') === 'kz' || localStorage.getItem('smp_portal_lang') === 'kz') lang = 'kz'; } catch (e) {}
+        const K = (ru, kz) => lang === 'kz' ? kz : ru;
+
+        const OPTIONS = {
+            agents: [
+                { id: 'flame', icd: 'T30.0', ru: 'Пламя / открытый огонь', kz: 'Жалын / ашық от', textRu: 'термический ожог пламенем' },
+                { id: 'hot_liquid', icd: 'T30.0', ru: 'Кипяток / горячая жидкость / пар', kz: 'Қайнаған су / ыстық сұйықтық / бу', textRu: 'термический ожог горячей жидкостью (кипятком) / паром' },
+                { id: 'contact', icd: 'T30.0', ru: 'Контактный ожог (раскалённый предмет)', kz: 'Байланыстық күйік (қызған зат)', textRu: 'контактный термический ожог' },
+                { id: 'chem_acid', icd: 'T30.4', ru: 'Химический ожог кислотой', kz: 'Қышқылмен химиялық күйік', textRu: 'химический ожог кислотой' },
+                { id: 'chem_alkali', icd: 'T30.4', ru: 'Химический ожог щёлочью / бытовой химией', kz: 'Сілтімен / тұрмыстық химиямен химиялық күйік', textRu: 'химический ожог щелочным агентом' }
+            ],
+            zones: [
+                { id: 'head', pct: 9, ru: 'Голова и шея (9%)', kz: 'Бас және мойын (9%)', locRu: 'головы и шеи' },
+                { id: 'chest_abd', pct: 18, ru: 'Передняя поверхность туловища (18%)', kz: 'Дененің алдыңғы беті (18%)', locRu: 'передней поверхности грудной клетки и живота' },
+                { id: 'back', pct: 18, ru: 'Задняя поверхность туловища (18%)', kz: 'Дененің артқы беті (18%)', locRu: 'задней поверхности грудной клетки и поясничной области' },
+                { id: 'arm_r', pct: 9, ru: 'Правая верхняя конечность (9%)', kz: 'Оң жақ жоғарғы аяқ-қол (9%)', locRu: 'правой верхней конечности' },
+                { id: 'arm_l', pct: 9, ru: 'Левая верхняя конечность (9%)', kz: 'Сол жақ жоғарғы аяқ-қол (9%)', locRu: 'левой верхней конечности' },
+                { id: 'leg_r', pct: 18, ru: 'Правая нижняя конечность (18%)', kz: 'Оң жақ төменгі аяқ-қол (18%)', locRu: 'правой нижней конечности' },
+                { id: 'leg_l', pct: 18, ru: 'Левая нижняя конечность (18%)', kz: 'Сол жақ төменгі аяқ-қол (18%)', locRu: 'левой нижней конечности' },
+                { id: 'perineum', pct: 1, ru: 'Промежность / кисти (1%)', kz: 'Бұтаралық / қол басы (1%)', locRu: 'области промежности / кистей' }
+            ],
+            inhalation: [
+                { id: 'tit_signs', frankAdd: 30, ru: 'Ожог лица, опаление волос в носу, копоть в зеве, осиплость голоса (ТИТ!)', kz: 'Бет күйігі, мұрын түктерінің күюі, дауыстың қарлығуы (ТИЖ!)', textRu: 'выявлены признаки термоингаляционной травмы (опаление волос носовых ходов, гиперемия и копоть на слизистой ротоглотки, осиплость голоса)' },
+                { id: 'shock_zones', frankAdd: 0, ru: 'Поражение «шокогенных» зон (лицо, кисти, стопы, промежность, крупные суставы)', kz: '«Шоктық» аймақтардың зақымдануы (бет, қол басы, табан, бұтаралық)', textRu: 'ожоги локализуются в функционально значимых («шокогенных») зонах' },
+                { id: 'circular_limb', frankAdd: 0, ru: 'Циркулярный глубокий ожог конечности / грудной клетки (риск ишемии)', kz: 'Аяқ-қолдың / кеуденің циркулярлы терең күйігі (ишемия қаупі)', textRu: 'определяется циркулярный ожог конечности с риском сдавления и ишемии' }
+            ],
+            therapyChips: [
+                'Прекращение действия термического/химического агента, удаление тлеющей одежды (не отрывая прилипшие ткани!)',
+                'Промывание области химического ожога большим объёмом проточной воды (15–20 мин)',
+                'Обезболивание: Sol. Morphini hydrochloridi 1% — 1,0 ml (10 мг) в/в дробно',
+                'Обезболивание: Sol. Fentanyli 0,005% — 1,0–2,0 ml в/в медленно',
+                'Обезболивание: Sol. Ketorolaci 30 mg в/в / в/м (при поверхностных ожогах малой площади)',
+                'Катетеризация периферической вены (18G), Sol. Natrii chloridi 0,9% — 500,0–1000,0 ml в/в капельно',
+                'Наложение стерильных асептических / противоожоговых гидрогелевых повязок без масел и спирта',
+                'Оксигенотерапия увлажнённым 100% O₂ 8–10 л/мин (при ТИТ / пожаре в помещении)'
+            ]
+        };
+
+        let selected = {
+            agent: 'hot_liquid',
+            zones: new Set(['arm_r', 'chest_abd']),
+            inhalation: new Set()
+        };
+
+        function setLang(l) {
+            lang = l;
+            try { localStorage.setItem('burns_smp_lang', l); localStorage.setItem('smp_portal_lang', l); } catch (e) {}
+            const cls = active => 'px-2.5 py-1.5 text-xs font-bold transition ' + (active ? 'bg-white text-medical-700' : 'text-white/85 hover:bg-white/10');
+            document.getElementById('btn-lang-ru').className = cls(lang === 'ru');
+            document.getElementById('btn-lang-kz').className = cls(lang === 'kz');
+            renderGroups(); renderCert(); updateAll();
+        }
+
+        function renderGroups() {
+            const agBox = document.getElementById('group-agent');
+            agBox.innerHTML = '';
+            OPTIONS.agents.forEach(opt => {
+                const active = opt.id === selected.agent;
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium border transition cursor-pointer active:scale-95 ' +
+                    (active ? 'bg-medical-100 text-medical-800 border-medical-600 shadow-sm' : 'bg-white text-slate-600 border-slate-300 hover:bg-slate-50');
+                btn.innerHTML = `${active ? '✓ ' : ''}<span>${K(opt.ru, opt.kz)}</span>`;
+                btn.onclick = () => { selected.agent = opt.id; renderGroups(); updateAll(); };
+                agBox.appendChild(btn);
+            });
+
+            const zBox = document.getElementById('group-zones');
+            zBox.innerHTML = '';
+            OPTIONS.zones.forEach(z => {
+                const active = selected.zones.has(z.id);
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'px-3 py-2 rounded-xl text-xs font-semibold border transition cursor-pointer active:scale-95 text-left ' +
+                    (active ? 'bg-orange-100 text-orange-950 border-orange-500 shadow-sm' : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100');
+                btn.innerHTML = `${active ? '✓ ' : ''}${K(z.ru, z.kz)}`;
+                btn.onclick = () => { if (active) selected.zones.delete(z.id); else selected.zones.add(z.id); renderGroups(); updateAll(); };
+                zBox.appendChild(btn);
+            });
+
+            const inhBox = document.getElementById('group-inhalation');
+            inhBox.innerHTML = '';
+            OPTIONS.inhalation.forEach(opt => {
+                const active = selected.inhalation.has(opt.id);
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium border transition cursor-pointer active:scale-95 text-left ' +
+                    (active ? 'bg-red-100 text-red-900 border-red-500 shadow-sm' : 'bg-white text-slate-700 border-slate-300 hover:bg-red-50/40');
+                btn.innerHTML = `${active ? '✓ ' : ''}<span>${K(opt.ru, opt.kz)}</span>`;
+                btn.onclick = () => { if (active) selected.inhalation.delete(opt.id); else selected.inhalation.add(opt.id); renderGroups(); updateAll(); };
+                inhBox.appendChild(btn);
+            });
+
+            const thBox = document.getElementById('group-therapy-chips');
+            thBox.innerHTML = '';
+            OPTIONS.therapyChips.forEach(drug => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'px-2.5 py-1 rounded-lg text-xs font-medium bg-medical-50/80 hover:bg-medical-100 text-medical-800 border border-medical-600/20 transition active:scale-95 text-left';
+                btn.textContent = `+ ${drug}`;
+                btn.onclick = () => {
+                    const ta = document.getElementById('therapyInput');
+                    const cur = ta.value.trim();
+                    if (!cur) ta.value = drug;
+                    else if (!cur.includes(drug)) ta.value = `${cur}; ${drug}`;
+                    updateAll();
+                };
+                thBox.appendChild(btn);
+            });
+        }
+
+        function updateAll() {
+            const agObj = OPTIONS.agents.find(a => a.id === selected.agent);
+            document.getElementById('icd-badge').textContent = `МКБ-10: ${agObj.icd}`;
+
+            let totalArea = 0;
+            OPTIONS.zones.forEach(z => { if (selected.zones.has(z.id)) totalArea += z.pct; });
+            if (totalArea > 100) totalArea = 100;
+
+            const deg = document.getElementById('degreeSelect').value;
+            const manualDeep = parseFloat(document.getElementById('deepAreaInput').value);
+            let deepArea = !isNaN(manualDeep) ? Math.min(manualDeep, totalArea) : (deg === 'deg3b_4' ? totalArea : 0);
+            let supArea = Math.max(0, totalArea - deepArea);
+
+            let frankIndex = supArea * 1 + deepArea * 3;
+            if (selected.inhalation.has('tit_signs')) frankIndex += 30;
+
+            document.getElementById('area-badge').textContent = `S общ: ${totalArea}% (${deepArea > 0 ? 'глуб. ' + deepArea + '%' : 'поверхн.'})`;
+            document.getElementById('frank-badge').textContent = `ИФ: ${frankIndex} ед.`;
+
+            const w = parseFloat(document.getElementById('weight').value) || 70;
+            const park24 = 4 * w * totalArea;
+            const park8h = Math.round(park24 / 2);
+            const parkPerHour = Math.round(park8h / 8);
+            document.getElementById('parkland-box').innerHTML = totalArea >= 15
+                ? `<strong>💧 Формула Паркланда (вес ${w} кг, S=${totalArea}%):</strong><br>За первые 8 ч: <b>${park8h} мл</b> (~${parkPerHour} мл/ч кристаллоидов Рингера / NaCl 0,9%).`
+                : `<strong>💧 Инфузионная нагрузка:</strong><br>При S < 15–20% у взрослых — стандартная инфузия 500 мл кристаллоидов в/в при боли/тахикардии.`;
+
+            const hr = parseInt(document.getElementById('hr').value, 10);
+            const bp = document.getElementById('bp').value.trim();
+            const rr = document.getElementById('rr').value.trim();
+            const spo2 = document.getElementById('spo2').value.trim();
+            const vas = document.getElementById('vas').value.trim();
+            const sbpMatch = bp.match(/(\d{2,3})\s*[\/\\-]/);
+            const sbp = sbpMatch ? parseInt(sbpMatch[1], 10) : NaN;
+            const shockIdx = (!isNaN(hr) && !isNaN(sbp) && sbp > 0) ? +(hr / sbp).toFixed(2) : NaN;
+
+            document.getElementById('shock-badge').textContent = `ИШ Альговера: ${!isNaN(shockIdx) ? shockIdx : '—'}`;
+
+            const isSevere = totalArea >= 15 || deepArea >= 10 || frankIndex >= 60 ||
+                selected.inhalation.has('tit_signs') || (!isNaN(sbp) && sbp < 95) || (!isNaN(shockIdx) && shockIdx >= 1.0);
+
+            const tlBox = document.getElementById('traffic-light-box');
+            const tlIcon = document.getElementById('tl-icon');
+            const tlBadge = document.getElementById('tl-badge');
+            const tlSummary = document.getElementById('tl-summary');
+            const tlTitle = document.getElementById('tl-title');
+            const tlTactics = document.getElementById('tl-tactics');
+
+            tlSummary.textContent = `S: ${totalArea}% | ИФ: ${frankIndex} ед. | АД: ${bp || '—'}`;
+
+            if (isSevere) {
+                tlBox.className = 'rounded-2xl p-5 border-2 shadow-sm bg-red-50 border-red-500';
+                tlIcon.className = 'w-10 h-10 rounded-xl bg-red-600 text-white flex items-center justify-center font-extrabold text-lg shrink-0';
+                tlIcon.textContent = '!';
+                tlBadge.className = 'text-xs font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-red-600 text-white';
+                tlBadge.textContent = 'КРАСНЫЙ — ОЖОГОВЫЙ ШОК / УГРОЗА ОДН (ТИТ)';
+                tlTitle.textContent = 'Наркотическое обезболивание, инфузия кристаллоидов и экстренная госпитализация в ожоговый центр / ОРИТ';
+                tlTactics.textContent =
+                    'Тактика: 1) При ТИТ и осиплости голоса — 100% O₂, готовность к ранней интубации трахеи до нарастания отёка гортани; 2) Адекватная анальгезия в/в (морфин / фентанил); 3) Катетеризация вены вне зоны ожога, старт инфузии тёплых кристаллоидов по Паркланду; 4) Сухие стерильные / гидрогелевые повязки, согревание пациента (профилактика гипотермии!).';
+            } else {
+                tlBox.className = 'rounded-2xl p-5 border-2 shadow-sm bg-amber-50 border-amber-500';
+                tlIcon.className = 'w-10 h-10 rounded-xl bg-amber-500 text-white flex items-center justify-center font-extrabold text-lg shrink-0';
+                tlIcon.textContent = '⚠';
+                tlBadge.className = 'text-xs font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-amber-600 text-white';
+                tlBadge.textContent = 'ЖЁЛТЫЙ / ЗЕЛЁНЫЙ — ОГРАНИЧЕННЫЙ ОЖОГ БЕЗ ШОКА';
+                tlTitle.textContent = 'Охлаждение, обезболивание, асептическая повязка и доставка в ожоговое отделение / травмпункт';
+                tlTactics.textContent =
+                    'Тактика: бережное охлаждение в первые 20–30 мин, не вскрывать пузыри, не наносить масла, мази и пантенол на свежий глубокий ожог, наложить стерильную повязку. При поражении лица, кистей, стоп, промежности или химических ожогах — обязательна госпитализация.';
+            }
+
+            const parts = [];
+            const circ = document.getElementById('circumstances').value.trim();
+            const degMap = {
+                deg1_2: 'I–II степени (гиперемия, отёк кожи, тонкостенные напряжённые пузыри с серозным содержимым)',
+                deg2_3a: 'II–IIIА степени (пузыри с серозно-геморрагическим содержимым, участки деэпителизации с влажным розовым дном, болевая чувствительность сохранена)',
+                deg3b_4: 'IIIБ–IV степени (плотный сухой белесовато-мраморный/обугленный струп, болевая и тактильная чувствительность в зоне поражения отсутствует)'
+            };
+            const zoneNames = OPTIONS.zones.filter(z => selected.zones.has(z.id)).map(z => z.locRu);
+
+            let intro = `Status localis: При осмотре выявлен ${agObj.textRu}`;
+            if (circ) intro += ` (${circ})`;
+            if (zoneNames.length) intro += ` в области ${zoneNames.join(', ')}`;
+            intro += `.`;
+            parts.push(intro);
+
+            parts.push(`Ожоговая поверхность представлена поражением ${degMap[deg]}.`);
+            parts.push(`Общая площадь ожога по «правилу девяток» составляет ${totalArea}% поверхности тела${deepArea > 0 ? ` (из них глубоких ожогов IIIБ–IV ст. — ${deepArea}%)` : ''}, индекс тяжести поражения Франка — ${frankIndex} ед.`);
+
+            const inhList = OPTIONS.inhalation.filter(i => selected.inhalation.has(i.id)).map(i => i.textRu);
+            if (inhList.length) parts.push(`Дополнительно: ${inhList.join('; ')}.`);
+            else parts.push('Признаков термоингаляционной травмы дыхательных путей (опаления волос носа, копоти в зеве, стридора) не выявлено.');
+
+            const vitals = [];
+            if (!isNaN(hr)) vitals.push(`ЧСС ${hr} уд/мин`);
+            if (bp) vitals.push(`АД ${bp} мм рт.ст.`);
+            if (rr) vitals.push(`ЧДД ${rr} в мин`);
+            if (spo2) vitals.push(`SpO₂ ${spo2}%`);
+            if (vas) vitals.push(`интенсивность боли по ВАШ ${vas}/10 баллов`);
+            if (vitals.length) parts.push(`Объективно: ${vitals.join(', ')}.`);
+
+            const therapy = document.getElementById('therapyInput').value.trim();
+            if (therapy) parts.push(`Оказана помощь: ${therapy}.`);
+
+            const dyn = document.getElementById('dynamics').value.trim();
+            if (dyn) parts.push(`В динамике: ${dyn}.`);
+
+            const outMap = {
+                burn_center: 'Пациент транспортирован и госпитализирован в ожоговое (комбустиологическое) отделение стационара.',
+                icu: 'Учитывая площадь поражения, риск ожогового шока и термоингаляционной травмы, пациент экстренно госпитализирован в ОРИТ стационара.',
+                ambulatory: 'Учитывая малую площадь поверхностного ожога и стабильное состояние, пациент оставлен для амбулаторного лечения, передан актив в травмпункт / поликлинику.',
+                refusal: 'От предложенной госпитализации пациент категорически отказался, оформлен письменный отказ, разъяснены риски инфицирования и ожоговой болезни.'
+            };
+            parts.push(outMap[document.getElementById('outcomeSelect').value]);
+
+            document.getElementById('report-preview').textContent = parts.join(' ').replace(/\s+/g, ' ').trim();
+        }
+
+        const CERT_ORG = 'КГП «ОССМП» УЗКО';
+        function renderCert() {
+            const c = '#006684', c2 = '#005068', bg = '#f0f7fa';
+            const uid = 'cs' + Math.random().toString(36).slice(2, 7);
+            document.getElementById('cert-badge').innerHTML = `<svg width="78" height="78" viewBox="0 0 120 120" style="flex-shrink:0"><defs><path id="${uid}t" d="M19.9,80.43 A45,45 0 1,1 100.1,80.43" /><path id="${uid}b" d="M19.32,86.41 A48.5,48.5 0 0,0 100.68,86.41" /></defs><circle cx="60" cy="60" r="58" fill="${bg}" stroke="${c}" stroke-width="2.5"/><circle cx="60" cy="60" r="37" fill="none" stroke="${c}" stroke-width="1.2"/><text font-family="Inter, Arial" font-size="7.6" font-weight="700" fill="${c2}"><textPath href="#${uid}t" startOffset="50%" text-anchor="middle">УЧЕБНО-СИМУЛЯЦИОННЫЙ ЦЕНТР</textPath></text><text font-family="Inter, Arial" font-size="8.6" font-weight="800" fill="${c2}"><textPath href="#${uid}b" startOffset="50%" text-anchor="middle">${CERT_ORG}</textPath></text><path d="M53 40 h14 v13 h13 v14 h-13 v13 h-14 v-13 h-13 v-14 h13 z" fill="${c}"/><path d="M51 60 l6 6 l12 -13" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><text x="60" y="91" text-anchor="middle" font-family="Inter, Arial" font-size="8" font-weight="800" fill="${c2}">СМП</text></svg><div class="min-w-0"><div class="text-[11px] font-semibold text-medical-600">Сертифицировано</div><div class="text-sm sm:text-base font-bold text-slate-800">Учебно-симуляционный центр<br>${CERT_ORG}</div><div class="text-xs text-slate-500 mt-0.5">Травматология: Термические и химические ожоги</div></div>`;
+        }
+
+        function copyText(id) {
+            const ta = document.createElement('textarea');
+            ta.value = document.getElementById(id).textContent;
+            ta.style.position = 'fixed'; ta.style.opacity = '0';
+            document.body.appendChild(ta); ta.select();
+            try { document.execCommand('copy'); showToast('Status localis скопирован в карту!'); } catch (e) {}
+            document.body.removeChild(ta);
+        }
+
+        function resetForm() {
+            ['circumstances', 'weight', 'deepAreaInput', 'hr', 'bp', 'rr', 'spo2', 'vas', 'therapyInput', 'dynamics'].forEach(id => document.getElementById(id).value = '');
+            document.getElementById('degreeSelect').value = 'deg2_3a';
+            document.getElementById('outcomeSelect').value = 'burn_center';
+            selected = { agent: 'hot_liquid', zones: new Set(['arm_r', 'chest_abd']), inhalation: new Set() };
+            renderGroups(); updateAll(); showToast('Форма сброшена');
+        }
+
+        let toastTimer;
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            document.getElementById('toast-message').textContent = msg;
+            t.classList.remove('opacity-0');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => t.classList.add('opacity-0'), 2200);
+        }
+
+        setLang(lang);
+        window.addEventListener("message", e => { if (e.data?.type === "smp-reset-template") resetForm(); });
+    </script>
+</body>
+</html>
