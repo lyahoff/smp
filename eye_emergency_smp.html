@@ -1,0 +1,941 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Травмы и химические ожоги глаз — Карта вызова СМП</title>
+    <!-- Подключение Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Шрифт Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: {
+                        medical: {
+                            50: '#f0f7fa',
+                            100: '#d9ecf4',
+                            600: '#006684',
+                            700: '#005068',
+                            800: '#003c4e',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        input[type='number']::-webkit-inner-spin-button,
+        input[type='number']::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type='number'] {
+            -moz-appearance: textfield;
+        }
+    </style>
+    <style>html.smp-embedded body > header { display: none !important; }</style>
+    <script>if (new URLSearchParams(location.search).has("embed")) document.documentElement.classList.add("smp-embedded");</script>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased pb-28">
+
+    <!-- 1. Верхняя шапка -->
+    <header class="bg-medical-600 text-white sticky top-0 z-20 shadow-md">
+        <div class="max-w-3xl mx-auto px-4 py-3.5 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-8 h-8 rounded-xl bg-white/15 flex items-center justify-center shrink-0 text-lg">
+                    👁️
+                </div>
+                <div class="min-w-0">
+                    <h1 id="hdr-title" class="text-base sm:text-lg font-bold tracking-tight leading-tight truncate">Травма и химический ожог глаза</h1>
+                    <p id="hdr-sub" class="text-[11px] text-sky-100/85 truncate">Офтальмостатус (OD/OS/OU), скрининг проникающего ранения, промывание и Status localis</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 shrink-0">
+                <div class="flex rounded-lg overflow-hidden border border-white/40" role="group" aria-label="Язык / Тіл">
+                    <button type="button" id="btn-lang-ru" onclick="setLang('ru')">RU</button>
+                    <button type="button" id="btn-lang-kz" onclick="setLang('kz')">ҚАЗ</button>
+                </div>
+                <button type="button" onclick="resetForm()" title="Сбросить все поля" class="flex items-center gap-1.5 bg-medical-700 hover:bg-medical-800 active:scale-95 transition px-3 py-1.5 rounded-lg text-sm font-medium shrink-0">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                    </svg>
+                    <span id="btn-reset-text" class="hidden sm:inline">Сброс</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Основной контейнер -->
+    <main class="max-w-3xl mx-auto px-4 pt-5 space-y-5">
+
+        <!-- БЛОК 1: Вид повреждения, сторона и обстоятельства травмы/ожога -->
+        <section class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 space-y-4">
+            <div class="flex items-center justify-between gap-2">
+                <h2 id="s1-title" class="text-base sm:text-lg font-bold text-medical-600">1. Тип повреждения, локализация и анамнез</h2>
+                <span id="eye-badge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-800">OD (Правый глаз)</span>
+            </div>
+
+            <!-- Выбор типа повреждения (Механическая травма vs Химический/термический ожог) -->
+            <div>
+                <label id="lbl-injury-type" class="block text-xs font-semibold text-slate-600 mb-1.5">Вид повреждения:</label>
+                <div class="flex flex-wrap gap-2" id="group-injury-type"></div>
+            </div>
+
+            <!-- Поражённый глаз (OD / OS / OU) и давность травмы -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div>
+                    <label id="lbl-eye" class="block text-xs font-semibold text-slate-600 mb-1.5">Поражённый глаз:</label>
+                    <div class="flex flex-wrap gap-2" id="group-eye"></div>
+                </div>
+                <div>
+                    <label id="lbl-duration" class="block text-xs font-semibold text-slate-600 mb-1">Давность и обстоятельства травмы/ожога:</label>
+                    <input type="text" id="duration" placeholder="около 20 минут назад при работе с угловой шлифмашинкой / бытовой химией..." oninput="updateAll()"
+                        class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:border-medical-600 focus:ring-2 focus:ring-medical-600/20 outline-none transition">
+                </div>
+            </div>
+
+            <!-- Травмирующий агент / химическое вещество -->
+            <div>
+                <label id="lbl-agent" class="block text-xs font-semibold text-slate-600 mb-1.5">Травмирующий агент / химическое вещество:</label>
+                <div class="flex flex-wrap gap-1.5 mb-2" id="group-agent-chips"></div>
+                <input type="text" id="agentInput" placeholder="Металлическая стружка, ветка, удар тупым предметом, щёлочь, кислота, монтажная пена..." oninput="updateAll()"
+                    class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:border-medical-600 focus:ring-2 focus:ring-medical-600/20 outline-none transition">
+            </div>
+
+            <!-- Самопомощь до приезда СМП -->
+            <div>
+                <label id="lbl-selfmed" class="block text-xs font-semibold text-slate-600 mb-1.5">Мероприятия до приезда бригады СМП:</label>
+                <div class="flex flex-wrap gap-1.5 mb-2" id="group-selfmed-chips"></div>
+                <input type="text" id="selfMedInput" placeholder="Промывание проточной водой в течение 10 минут, приём анальгетика..." oninput="updateAll()"
+                    class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:border-medical-600 focus:ring-2 focus:ring-medical-600/20 outline-none transition">
+            </div>
+        </section>
+
+        <!-- БЛОК 2: Скрининг критических рисков («Красные флаги») -->
+        <section class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 space-y-3.5">
+            <div>
+                <h2 id="s2-title" class="text-base sm:text-lg font-bold text-rose-700">2. Скрининг жизне- и зрениеугрожающих состояний («Красные флаги»)</h2>
+                <p id="s2-sub" class="text-xs text-slate-500 mt-0.5">Признаки проникающего ранения (симптом Зейделя, выпадение оболочек) и ожоги щёлочью требуют экстренной доставки в офтальмологический стационар</p>
+            </div>
+
+            <div class="flex flex-wrap gap-2" id="group-redflags"></div>
+        </section>
+
+        <!-- БЛОК 3: Витальные показатели, жалобы и Status ophthalmicus -->
+        <section class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 space-y-4">
+            <h2 id="s3-title" class="text-base sm:text-lg font-bold text-medical-600">3. Гемодинамика, жалобы и офтальмологический статус (Status localis)</h2>
+
+            <!-- Показатели АД, ЧСС, SpO2, ВАШ -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <div>
+                    <label id="lbl-bp" class="block text-xs font-semibold text-slate-600 mb-1">АД (мм рт.ст.):</label>
+                    <input type="text" id="bp" placeholder="130/80" oninput="updateAll()"
+                        class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-semibold focus:border-medical-600 focus:ring-2 focus:ring-medical-600/20 outline-none transition">
+                </div>
+                <div>
+                    <label id="lbl-hr" class="block text-xs font-semibold text-slate-600 mb-1">ЧСС (уд/мин):</label>
+                    <input type="number" id="hr" inputmode="numeric" placeholder="88" oninput="updateAll()"
+                        class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-semibold focus:border-medical-600 focus:ring-2 focus:ring-medical-600/20 outline-none transition">
+                </div>
+                <div>
+                    <label id="lbl-spo2" class="block text-xs font-semibold text-slate-600 mb-1">SpO₂ (%):</label>
+                    <input type="number" id="spo2" inputmode="numeric" placeholder="98" oninput="updateAll()"
+                        class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-semibold focus:border-medical-600 focus:ring-2 focus:ring-medical-600/20 outline-none transition">
+                </div>
+                <div>
+                    <label id="lbl-vas" class="block text-xs font-semibold text-slate-600 mb-1">Боль по ВАШ (0–10):</label>
+                    <input type="number" id="vas" min="0" max="10" inputmode="numeric" placeholder="7" oninput="updateAll()"
+                        class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-bold text-rose-700 focus:border-medical-600 focus:ring-2 focus:ring-medical-600/20 outline-none transition">
+                </div>
+            </div>
+
+            <!-- Жалобы -->
+            <div>
+                <label id="lbl-complaints" class="block text-xs font-semibold text-slate-600 mb-1.5">Характерные жалобы (роговичный синдром / снижение зрения):</label>
+                <div class="flex flex-wrap gap-2" id="group-complaints"></div>
+            </div>
+
+            <hr class="border-slate-100">
+
+            <!-- Веки, периорбитальная область и конъюнктива -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label id="lbl-lids" class="block text-xs font-semibold text-slate-600 mb-1.5">Веки и периорбитальная область:</label>
+                    <div class="flex flex-wrap gap-2" id="group-lids"></div>
+                </div>
+                <div>
+                    <label id="lbl-cornea" class="block text-xs font-semibold text-slate-600 mb-1.5">Конъюнктива и роговица:</label>
+                    <div class="flex flex-wrap gap-2" id="group-cornea"></div>
+                </div>
+            </div>
+
+            <!-- Передняя камера, зрачок и острота зрения -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label id="lbl-pupil" class="block text-xs font-semibold text-slate-600 mb-1.5">Передняя камера и зрачок:</label>
+                    <div class="flex flex-wrap gap-2" id="group-pupil"></div>
+                </div>
+                <div>
+                    <label id="lbl-vision" class="block text-xs font-semibold text-slate-600 mb-1.5">Ориентировочная острота зрения (Visus):</label>
+                    <div class="flex flex-wrap gap-2" id="group-vision"></div>
+                </div>
+            </div>
+
+            <!-- Общее состояние и неврологический статус -->
+            <div>
+                <label id="lbl-somatic" class="block text-xs font-semibold text-slate-600 mb-1.5">Общее состояние и соматический/неврологический статус:</label>
+                <div class="flex flex-wrap gap-2" id="group-somatic"></div>
+            </div>
+        </section>
+
+        <!-- БЛОК 4: Оказанная помощь и маршрутизация -->
+        <section class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 space-y-4">
+            <h2 id="s4-title" class="text-base sm:text-lg font-bold text-medical-600">4. Неотложная помощь СМП и тактика</h2>
+
+            <!-- Быстрые чипы манипуляций и препаратов -->
+            <div>
+                <label id="lbl-therapy" class="block text-xs font-semibold text-slate-600 mb-1.5">Проведённые мероприятия и медикаменты (нажмите для добавления):</label>
+                <div class="flex flex-wrap gap-1.5 mb-2" id="group-therapy-chips"></div>
+                <textarea id="therapyInput" rows="2" placeholder="Обильное струйное промывание конъюнктивальной полости Sol. Natrii chloridi 0,9% — 500 ml..." oninput="updateAll()"
+                    class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:border-medical-600 focus:ring-2 focus:ring-medical-600/20 outline-none transition resize-y"></textarea>
+            </div>
+
+            <!-- Маршрутизация -->
+            <div>
+                <label id="lbl-outcome" class="block text-xs font-semibold text-slate-600 mb-1.5">Дальнейшая тактика и маршрутизация:</label>
+                <div class="flex flex-wrap gap-2" id="group-outcome"></div>
+            </div>
+        </section>
+
+        <!-- БЛОК 5: СВЕТОФОР ТЯЖЕСТИ И ТАКТИКА БРИГАДЫ СМП -->
+        <section id="traffic-light-box" class="rounded-2xl p-5 border-2 shadow-sm transition-colors duration-200 bg-red-50 border-red-500">
+            <div class="flex items-start gap-3">
+                <div id="tl-icon" class="w-10 h-10 rounded-xl bg-red-600 text-white flex items-center justify-center font-extrabold text-lg shrink-0">
+                    !
+                </div>
+                <div class="space-y-1.5 min-w-0 flex-1">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span id="tl-badge" class="text-xs font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-red-600 text-white">КРАСНЫЙ — УРГЕНТНАЯ ОФТАЛЬМОТРАВМА</span>
+                        <span id="tl-metric" class="text-xs font-bold text-slate-700 bg-white/80 px-2.5 py-0.5 rounded-lg border border-black/10"></span>
+                    </div>
+                    <h3 id="tl-title" class="text-base font-bold text-slate-900"></h3>
+                    <p id="tl-tactics" class="text-xs sm:text-sm text-slate-700 leading-relaxed"></p>
+                </div>
+            </div>
+        </section>
+
+        <!-- БЛОК 6: МОНОЛИТНЫЙ STATUS LOCALIS ДЛЯ КАРТЫ ВЫЗОВА -->
+        <section class="bg-medical-50 rounded-2xl p-5 border border-medical-600/25 shadow-sm">
+            <div class="flex items-center justify-between gap-2 mb-2.5">
+                <h3 id="s6-title" class="text-sm font-bold text-medical-700">Готовый текст для карты вызова (Status localis):</h3>
+                <button type="button" onclick="copyReport()" class="shrink-0 text-xs font-semibold text-medical-700 bg-white hover:bg-medical-100 px-3 py-1.5 rounded-lg border border-medical-600/30 transition flex items-center gap-1.5">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2"></path>
+                    </svg>
+                    <span id="btn-copy-small">Копировать</span>
+                </button>
+            </div>
+            <div id="report-preview" class="font-sans text-sm text-slate-800 leading-relaxed bg-white p-4 rounded-xl border border-slate-200/80 select-all"></div>
+        </section>
+
+        <!-- БЛОК 7: Сертификационный знак учебного центра -->
+        <section id="cert-badge" class="flex items-center gap-4 bg-white rounded-2xl p-4 border border-medical-600/25 shadow-sm"></section>
+
+    </main>
+
+    <!-- Закреплённая нижняя панель -->
+    <div class="fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur-md border-t border-slate-200 p-3.5 z-20 shadow-lg">
+        <div class="max-w-3xl mx-auto">
+            <button type="button" onclick="copyReport()" class="w-full bg-medical-600 hover:bg-medical-700 active:scale-[0.99] text-white font-semibold py-3.5 px-6 rounded-xl shadow-md flex items-center justify-center gap-2 transition text-base">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"></path>
+                </svg>
+                <span id="btn-copy-main">Скопировать Status localis в карту</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Toast уведомление -->
+    <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-sm font-medium px-4 py-2.5 rounded-xl shadow-xl opacity-0 pointer-events-none transition-opacity duration-200 z-50 flex items-center gap-2">
+        <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path>
+        </svg>
+        <span id="toast-message">Скопировано в буфер обмена</span>
+    </div>
+
+    <script>
+        // ═══════════════════════════════════════════════════════════
+        // ЯЗЫК И СЛОВАРИ (RU / ҚАЗ)
+        // ═══════════════════════════════════════════════════════════
+        let lang = 'ru';
+        try {
+            if (localStorage.getItem('eye_emergency_smp_lang') === 'kz' || localStorage.getItem('smp_portal_lang') === 'kz') {
+                lang = 'kz';
+            }
+        } catch (e) {}
+
+        const K = (ru, kz) => lang === 'kz' ? kz : ru;
+
+        const OPTIONS = {
+            injuryType: [
+                {
+                    id: 'chemical_burn',
+                    ru: 'Химический ожог глаза (T26.6)',
+                    kz: 'Көздің химиялық күйігі (T26.6)',
+                    textRu: 'химический ожог',
+                    textKz: 'химиялық күйігі'
+                },
+                {
+                    id: 'thermal_uv_burn',
+                    ru: 'Термический / лучевой ожог (электроофтальмия) (T26.1)',
+                    kz: 'Термиялық / сәулелік күйік (электроофтальмия) (T26.1)',
+                    textRu: 'термический / лучевой ожог',
+                    textKz: 'термиялық / сәулелік күйігі'
+                },
+                {
+                    id: 'contusion_superficial',
+                    ru: 'Контузия / поверхностная травма (эрозия, инородное тело) (S05.0 / T15)',
+                    kz: 'Контузия / беткейлік жарақат (эрозия, бөгде дене) (S05.0 / T15)',
+                    textRu: 'тупая травма (контузия) / поверхностное повреждение',
+                    textKz: 'доғал жарақаты (контузия) / беткейлік зақымдануы'
+                },
+                {
+                    id: 'penetrating',
+                    ru: 'Подозрение на проникающее ранение глазного яблока (S05.2–S05.6)',
+                    kz: 'Көз алмасының тесіп өтетін жарақатына күдік (S05.2–S05.6)',
+                    textRu: 'травматическое повреждение с подозрением на проникающее ранение',
+                    textKz: 'тесіп өтетін жарақатына күдікті жарақаттық зақымдануы'
+                }
+            ],
+            eye: [
+                { id: 'OD', ru: 'OD (Правый глаз)', kz: 'OD (Оң көз)', textRu: 'правого глаза (OD)', textKz: 'оң көздің (OD)' },
+                { id: 'OS', ru: 'OS (Левый глаз)', kz: 'OS (Сол көз)', textRu: 'левого глаза (OS)', textKz: 'сол көздің (OS)' },
+                { id: 'OU', ru: 'OU (Оба глаза)', kz: 'OU (Екі көз)', textRu: 'обоих глаз (OU)', textKz: 'екі көздің (OU)' }
+            ],
+            agentChips: [
+                { ru: 'Щёлочь (известь, нашатырный спирт, средство для прочистки труб)', kz: 'Сілті (әк, мүсәтір спирті, құбыр тазалағыш)' },
+                { ru: 'Кислота (электролит, уксусная эссенция, бытовая химия)', kz: 'Қышқыл (электролит, сірке эссенциясы, тұрмыстық химия)' },
+                { ru: 'Металлическая стружка / окалина (работа с УШМ / сварка)', kz: 'Металл жоңқасы / қабыршақ (УШМ / дәнекерлеу)' },
+                { ru: 'Удар тупым предметом / мячом / кулаком', kz: 'Доғал затпен / доппен / жұдырықпен соққы' },
+                { ru: 'Острый предмет / стекло / ветка', kz: 'Өткір зат / әйнек / бұтақ' },
+                { ru: 'Термический агент (кипяток, пар, пламя, петарда)', kz: 'Термиялық агент (қайнаған су, бу, жалын, петарда)' }
+            ],
+            selfMedChips: [
+                { ru: 'Обильное промывание проточной водой сразу после попадания', kz: 'Түскен бойда ағынды сумен мол шаю' },
+                { ru: 'Глаз не промывался', kz: 'Көз шайылмаған' },
+                { ru: 'Попыток самостоятельного удаления инородного тела не было', kz: 'Бөгде денені өздігінен алу әрекеттері болмаған' },
+                { ru: 'Принял(а) анальгетик per os', kz: 'Ішке анальгетик қабылдаған' }
+            ],
+            redFlags: [
+                {
+                    id: 'penetrating_signs',
+                    ru: 'Признаки проникающего ранения (зияющая рана роговицы/склеры, выпадение радужки, истечение внутриглазной жидкости)',
+                    kz: 'Тесіп өтетін жарақат белгілері (мүйізгек қабық/склераның ашық жарасы, нұрлы қабықтың түсуі, көзішілік сұйықтықтың ағуы)',
+                    textRu: 'достоверные или вероятные признаки проникающего ранения глазного яблока (деформация передней камеры/зрачка, истечение влаги)'
+                },
+                {
+                    id: 'alkali_severe_burn',
+                    ru: 'Ожог концентрированной щёлочью / кислотой / сухими частицами извести (риск глубокого колликвационного некроза!)',
+                    kz: 'Концентрлі сілтімен / қышқылмен / құрғақ әк бөлшектерімен күйік (терең колликвациялық некроз қаупі!)',
+                    textRu: 'химический ожог агрессивным реагентом (щёлочь/кислота) с угрозой глубокого поражения роговицы'
+                },
+                {
+                    id: 'hyphema_vision_loss',
+                    ru: 'Гифема (кровь в передней камере) / гемофтальм / резкая утрата зрения',
+                    kz: 'Гифема (алдыңғы камерада қан) / гемофтальм / көрудің күрт жоғалуы',
+                    textRu: 'гифема / выраженное снижение зрительных функций вплоть до светоощущения'
+                },
+                {
+                    id: 'intraocular_fb',
+                    ru: 'Подозрение на внутриглазное инородное тело (высокоскоростной осколок при работе с металлом/взрыве)',
+                    kz: 'Көзішілік бөгде денеге күдік (металмен жұмыс / жарылыс кезіндегі жоғары жылдамдықты жарықшақ)',
+                    textRu: 'высокий риск внедрения внутриглазного инородного тела'
+                },
+                {
+                    id: 'combined_tbi',
+                    ru: 'Сочетанная ЧМТ / перелом стенок орбиты (подкожная эмфизема, диплопия, ограничение подвижности глаза)',
+                    kz: 'Қосарланған БМЖ / көз шарасы қабырғаларының сынуы (тері асты эмфиземасы, диплопия, көз қозғалысының шектелуі)',
+                    textRu: 'признаки сочетанной черепно-мозговой травмы / повреждения костных стенок орбиты'
+                }
+            ],
+            complaints: [
+                { id: 'corneal_syndrome', ru: 'Резкая режущая боль в глазу, светобоязнь, слезотечение, блефароспазм', kz: 'Көздегі өткір кесіп ауырсыну, жарықтан қорқу, жас ағу, блефароспазм', textRu: 'резкую боль (жжение) в глазу, выраженную светобоязнь, слезотечение и блефароспазм', textKz: 'көздегі өткір ауырсынуға (күйдіруге), айқын жарықтан қорқуға, жас ағуға және блефароспазмға' },
+                { id: 'foreign_feeling', ru: 'Ощущение инородного тела под веком', kz: 'Қабақ астында бөгде дене сезімі', textRu: 'ощущение инородного тела при мигании', textKz: 'көзді жыпылықтатқанда бөгде дене сезіміне' },
+                { id: 'vision_drop', ru: 'Затуманивание / резкое снижение остроты зрения', kz: 'Көрудің бұлыңғырлануы / өткірлігінің күрт төмендеуі', textRu: 'затуманивание и резкое снижение остроты зрения', textKz: 'көрудің бұлыңғырлануына және өткірлігінің күрт төмендеуіне' }
+            ],
+            lids: [
+                { id: 'edema_spasm', ru: 'Отёк и гиперемия век, выраженный блефароспазм', kz: 'Қабақтың ісінуі мен гиперемиясы, айқын блефароспазм', textRu: 'отёк и гиперемия век, выраженный блефароспазм', textKz: 'қабақтың ісінуі мен гиперемиясы, айқын блефароспазм' },
+                { id: 'hematoma_wound', ru: 'Периорбитальная гематома / ссадина / рана века', kz: 'Периорбитальды гематома / сыдырылу / қабақ жарасы', textRu: 'выраженная периорбитальная гематома и отёк мягких тканей век', textKz: 'айқын периорбитальды гематома және қабақтың жұмсақ тіндерінің ісінуі' },
+                { id: 'lid_burn', ru: 'Гиперемия, отёк и пузыри кожи век (термический/химический ожог)', kz: 'Қабақ терісінің гиперемиясы, ісінуі және көпіршіктері (термиялық/химиялық күйік)', textRu: 'гиперемия и ожоговый отёк кожи век и периорбитальной области', textKz: 'қабақ пен периорбитальды аймақ терісінің гиперемиясы және күйік ісінуі' }
+            ],
+            cornea: [
+                { id: 'injection_erosion', ru: 'Смешанная инъекция конъюнктивы, поверхностный дефект / тусклость роговицы', kz: 'Конъюнктиваның аралас инъекциясы, мүйізгек қабықтың беткейлік ақауы / күңгірттігі', textRu: 'выраженная смешанная инъекция сосудов конъюнктивы, роговица тусклая, отмечается поверхностный дефект эпителия', textKz: 'конъюнктива қантамырларының айқын аралас инъекциясы, мүйізгек қабық күңгірт, эпителийдің беткейлік ақауы байқалады' },
+                { id: 'chemosis_porcelain', ru: 'Хемоз и побледнение конъюнктивы, помутнение роговицы («матовое стекло»)', kz: 'Конъюнктиваның хемозы мен бозаруы, мүйізгек қабықтың бұлыңғырлануы («күңгірт әйнек»)', textRu: 'выраженный хемоз и ишемическое побледнение конъюнктивы, диффузное помутнение роговицы по типу «матового стекла»', textKz: 'конъюнктиваның айқын хемозы мен ишемиялық бозаруы, мүйізгек қабықтың «күңгірт әйнек» тәрізді диффузды бұлыңғырлануы' },
+                { id: 'corneal_wound', ru: 'Линейная/рваная рана роговицы или склеры, ущемление радужки', kz: 'Мүйізгек қабықтың немесе склераның сызықтық/жыртылған жарасы, нұрлы қабықтың қысылуы', textRu: 'определяется рана роговично-склеральной области с деформацией контуров глазного яблока', textKz: 'көз алмасы контурларының деформациясымен мүйізгек қабық-склера аймағының жарасы анықталады' }
+            ],
+            pupil: [
+                { id: 'round_reactive', ru: 'Передняя камера средней глубины, зрачок круглый, реакция на свет живая', kz: 'Алдыңғы камера орташа тереңдікте, қарашық дөңгелек, жарыққа реакциясы тірі', textRu: 'передняя камера средней глубины, влага прозрачная, зрачок округлый, реакция на свет сохранена', textKz: 'алдыңғы камерасы орташа тереңдікте, сұйықтығы мөлдір, қарашығы дөңгелек, жарыққа реакциясы сақталған' },
+                { id: 'shallow_deformed', ru: 'Передняя камера мелкая / отсутствует, зрачок деформирован (подтянут к ране)', kz: 'Алдыңғы камера таяз / жоқ, қарашық деформацияланған (жараға қарай тартылған)', textRu: 'передняя камера мелкая (опорожнена), зрачок деформирован (грушевидной формы)', textKz: 'алдыңғы камерасы таяз (босаған), қарашығы деформацияланған (алмұрт тәрізді)' },
+                { id: 'hyphema_mydriasis', ru: 'Уровень крови в передней камере (гифема) / травматический мидриаз', kz: 'Алдыңғы камерада қан деңгейі (гифема) / жарақаттық мидриаз', textRu: 'в передней камере определяется уровень крови (гифема), травматический мидриаз с вялой реакцией на свет', textKz: 'алдыңғы камерада қан деңгейі (гифема) анықталады, жарыққа реакциясы әлсіз жарақаттық мидриаз' }
+            ],
+            vision: [
+                { id: 'preserved', ru: 'Предметное зрение сохранено (снижено из-за слезотечения)', kz: 'Заттық көру сақталған (жас ағу салдарынан төмендеген)', textRu: 'предметное зрение на поражённом глазу сохранено, снижено за счёт блефароспазма и слезотечения', textKz: 'зақымдалған көзде заттық көру сақталған, блефароспазм мен жас ағу есебінен төмендеген' },
+                { id: 'sharp_drop', ru: 'Резко снижено (счёт пальцев у лица / движение руки)', kz: 'Күрт төмендеген (бет алдында саусақ санау / қол қимылы)', textRu: 'острота зрения на поражённом глазу резко снижена (счёт пальцев у лица)', textKz: 'зақымдалған көзде көру өткірлігі күрт төмендеген (бет алдында саусақ санау)' },
+                { id: 'light_only', ru: 'Только светоощущение / зрение отсутствует', kz: 'Тек жарық сезу / көру жоқ', textRu: 'острота зрения снижена до светоощущения', textKz: 'көру өткірлігі жарық сезуге дейін төмендеген' }
+            ],
+            somatic: [
+                { id: 'moderate_clear', ru: 'Состояние средней тяжести, сознание ясное (ШКГ 15 б.), очаговой неврологии нет', kz: 'Жағдайы орташа ауырлықта, есі анық (ГКШ 15 б.), ошақтық неврология жоқ', textRu: 'Общее состояние средней степени тяжести. Сознание ясное (ШКГ 15 баллов), менингеальных и очаговых неврологических знаков нет. Гемодинамика стабильная', textKz: 'Жалпы жағдайы орташа ауырлық дәрежесінде. Есі анық (ГКШ 15 балл), менингеальды және ошақтық неврологиялық белгілер жоқ. Гемодинамикасы тұрақты' },
+                { id: 'severe_pain_stress', ru: 'Состояние тяжёлое (выраженный болевой синдром / психоэмоциональный стресс)', kz: 'Жағдайы ауыр (айқын ауырсыну синдромы / психоэмоционалды күйзеліс)', textRu: 'Общее состояние тяжёлое, обусловленное выраженным болевым синдромом и повреждением органа зрения. Сознание ясное, очаговой неврологической симптоматики не выявлено', textKz: 'Жалпы жағдайы айқын ауырсыну синдромы мен көру мүшесінің зақымдануына байланысты ауыр. Есі анық, ошақтық неврологиялық симптоматика анықталған жоқ' }
+            ],
+            therapyChips: [
+                'Немедленное обильное струйное промывание конъюнктивальной полости Sol. Natrii chloridi 0,9% — 500–1000 ml (в течение 15–20 мин) с выворотом век',
+                'Удаление видимых твёрдых частиц химического вещества влажным ватным тампоном перед промыванием',
+                'Инстилляция местного анестетика: Sol. Oxybuprocaini 0,4% / Sol. Tetracaini 0,5% — 1–2 капли однократно (только при отсутствии проникающего ранения!)',
+                'Инстилляция антисептика / антибиотика: Sol. Sulfacetamidi 20% / Sol. Ciprofloxacini 0,3% — 2 капли',
+                'Наложена стерильная бинокулярная (асептическая) повязка без давления на глазное яблоко',
+                'Парентеральное обезболивание: Sol. Ketorolaci 3% — 1,0 ml (30 mg) в/м (в/в)',
+                'Внутриглазное / вколоченное инородное тело НЕ извлекалось на догоспитальном этапе'
+            ],
+            outcome: [
+                {
+                    id: 'transport_ophthalm',
+                    ru: 'Экстренная транспортировка в дежурный офтальмологический стационар (травмпункт)',
+                    kz: 'Кезекші офтальмологиялық стационарға (жарақат пунктіне) шұғыл тасымалдау',
+                    textRu: 'В положении лёжа / с приподнятым головным концом (с бинокулярной повязкой для исключения содружественных движений глаз) начата экстренная транспортировка в круглосуточный офтальмологический травмпункт / стационар',
+                    textKz: 'Жатқан / бас жағы көтеріңкі қалыпта (көздің жанама қозғалыстарын болдырмау үшін бинокулярлы таңғышпен) тәулік бойы жұмыс істейтін офтальмологиялық жарақат пунктіне / стационарға шұғыл тасымалдау басталды'
+                },
+                {
+                    id: 'transport_multidisciplinary',
+                    ru: 'Транспортировка в многопрофильный стационар (офтальмолог + нейрохирург/ЧЛХ)',
+                    kz: 'Көпбейінді стационарға тасымалдау (офтальмолог + нейрохирург/ЖБХ)',
+                    textRu: 'В связи с сочетанным характером травмы начата экстренная транспортировка в многопрофильный стационар для совместного осмотра офтальмологом и нейрохирургом / челюстно-лицевым хирургом',
+                    textKz: 'Жарақаттың қосарланған сипатына байланысты офтальмолог пен нейрохирургтің / жақ-бет хирургының бірлесіп қарауы үшін көпбейінді стационарға шұғыл тасымалдау басталды'
+                }
+            ]
+        };
+
+        // Состояние формы
+        let selected = {
+            injuryType: 'chemical_burn',
+            eye: 'OD',
+            redFlags: new Set(),
+            complaints: new Set(['corneal_syndrome', 'vision_drop']),
+            lids: 'edema_spasm',
+            cornea: 'injection_erosion',
+            pupil: 'round_reactive',
+            vision: 'preserved',
+            somatic: 'moderate_clear',
+            outcome: 'transport_ophthalm'
+        };
+
+        // ═══════════════════════════════════════════════════════════
+        // ПЕРЕКЛЮЧЕНИЕ ЯЗЫКА И РЕНДЕРИНГ ЧИПОВ
+        // ═══════════════════════════════════════════════════════════
+        function setLang(l) {
+            lang = l;
+            try {
+                localStorage.setItem('eye_emergency_smp_lang', l);
+                localStorage.setItem('smp_portal_lang', l);
+            } catch (e) {}
+
+            updateLangUI();
+            renderAllGroups();
+            renderCert();
+            updateAll();
+        }
+
+        function updateLangUI() {
+            const cls = active => 'px-2.5 py-1.5 text-xs font-bold transition ' + (active ? 'bg-white text-medical-700' : 'text-white/85 hover:bg-white/10');
+            document.getElementById('btn-lang-ru').className = cls(lang === 'ru');
+            document.getElementById('btn-lang-kz').className = cls(lang === 'kz');
+
+            document.getElementById('hdr-title').textContent = K('Травма и химический ожог глаза', 'Көз жарақаты мен химиялық күйігі');
+            document.getElementById('hdr-sub').textContent = K('Офтальмостатус (OD/OS/OU), скрининг проникающего ранения, промывание и Status localis', 'Офтальмостатус (OD/OS/OU), тесіп өтетін жарақат скринингі, жуу және Status localis');
+            document.getElementById('btn-reset-text').textContent = K('Сброс', 'Тазалау');
+
+            document.getElementById('s1-title').textContent = K('1. Тип повреждения, локализация и анамнез', '1. Зақымдану түрі, орналасуы және анамнез');
+            document.getElementById('lbl-injury-type').textContent = K('Вид повреждения:', 'Зақымдану түрі:');
+            document.getElementById('lbl-eye').textContent = K('Поражённый глаз:', 'Зақымдалған көз:');
+            document.getElementById('lbl-duration').textContent = K('Давность и обстоятельства травмы/ожога:', 'Жарақат/күйік ұзақтығы және жағдайлары:');
+            document.getElementById('lbl-agent').textContent = K('Травмирующий агент / химическое вещество:', 'Жарақаттаушы агент / химиялық зат:');
+            document.getElementById('lbl-selfmed').textContent = K('Мероприятия до приезда бригады СМП:', 'ЖМЖ бригадасы келгенге дейінгі шаралар:');
+
+            document.getElementById('s2-title').textContent = K('2. Скрининг жизне- и зрениеугрожающих состояний («Красные флаги»)', '2. Өмір мен көруге қауіп төндіретін жағдайлар скринингі («Қызыл жалаушалар»)');
+            document.getElementById('s2-sub').textContent = K('Признаки проникающего ранения (симптом Зейделя, выпадение оболочек) и ожоги щёлочью требуют экстренной доставки в офтальмологический стационар', 'Тесіп өтетін жарақат белгілері және сілтімен күйіктер офтальмологиялық стационарға шұғыл жеткізуді талап етеді');
+
+            document.getElementById('s3-title').textContent = K('3. Гемодинамика, жалобы и офтальмологический статус (Status localis)', '3. Гемодинамика, шағымдар және офтальмологиялық статус (Status localis)');
+            document.getElementById('lbl-bp').textContent = K('АД (мм рт.ст.):', 'ҚҚ (сын.бағ.мм):');
+            document.getElementById('lbl-hr').textContent = K('ЧСС (уд/мин):', 'ЖСЖ (соққы/мин):');
+            document.getElementById('lbl-vas').textContent = K('Боль по ВАШ (0–10):', 'ВАШ бойынша ауырсыну (0–10):');
+            document.getElementById('lbl-complaints').textContent = K('Характерные жалобы (роговичный синдром / снижение зрения):', 'Тән шағымдар (мүйізгек қабық синдромы / көрудің төмендеуі):');
+            document.getElementById('lbl-lids').textContent = K('Веки и периорбитальная область:', 'Қабақ және периорбитальды аймақ:');
+            document.getElementById('lbl-cornea').textContent = K('Конъюнктива и роговица:', 'Конъюнктива және мүйізгек қабық:');
+            document.getElementById('lbl-pupil').textContent = K('Передняя камера и зрачок:', 'Алдыңғы камера және қарашық:');
+            document.getElementById('lbl-vision').textContent = K('Ориентировочная острота зрения (Visus):', 'Шамамен көру өткірлігі (Visus):');
+            document.getElementById('lbl-somatic').textContent = K('Общее состояние и соматический/неврологический статус:', 'Жалпы жағдайы және соматикалық/неврологиялық статус:');
+
+            document.getElementById('s4-title').textContent = K('4. Неотложная помощь СМП и тактика', '4. ЖМЖ шұғыл көмегі және тактикасы');
+            document.getElementById('lbl-therapy').textContent = K('Проведённые мероприятия и медикаменты (нажмите для добавления):', 'Жүргізілген шаралар мен дәрі-дәрмектер (қосу үшін басыңыз):');
+            document.getElementById('lbl-outcome').textContent = K('Дальнейшая тактика и маршрутизация:', 'Әрі қарайғы тактика және бағыттау:');
+
+            document.getElementById('s6-title').textContent = K('Готовый текст для карты вызова (Status localis):', 'Шақыру картасына дайын мәтін (Status localis):');
+            document.getElementById('btn-copy-small').textContent = K('Копировать', 'Көшіру');
+            document.getElementById('btn-copy-main').textContent = K('Скопировать Status localis в карту', 'Status localis-ті картаға көшіру');
+        }
+
+        function renderAllGroups() {
+            renderSingleGroup('group-injury-type', OPTIONS.injuryType, selected.injuryType, val => {
+                selected.injuryType = val;
+                if (val === 'penetrating') {
+                    selected.cornea = 'corneal_wound';
+                    selected.pupil = 'shallow_deformed';
+                    selected.vision = 'sharp_drop';
+                    selected.redFlags.add('penetrating_signs');
+                } else if (val === 'chemical_burn') {
+                    selected.cornea = 'chemosis_porcelain';
+                    selected.pupil = 'round_reactive';
+                } else {
+                    selected.cornea = 'injection_erosion';
+                    selected.pupil = 'round_reactive';
+                }
+                renderAllGroups();
+                updateAll();
+            });
+
+            renderSingleGroup('group-eye', OPTIONS.eye, selected.eye, val => {
+                selected.eye = val;
+                renderAllGroups();
+                updateAll();
+            });
+
+            // Agent chips
+            const agentBox = document.getElementById('group-agent-chips');
+            agentBox.innerHTML = '';
+            OPTIONS.agentChips.forEach(item => {
+                const label = K(item.ru, item.kz);
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 hover:bg-medical-50 text-slate-700 hover:text-medical-700 border border-slate-200 transition active:scale-95 text-left';
+                btn.textContent = `+ ${label}`;
+                btn.onclick = () => {
+                    document.getElementById('agentInput').value = label;
+                    if (item.ru.includes('Щёлочь')) selected.redFlags.add('alkali_severe_burn');
+                    if (item.ru.includes('стружка')) selected.redFlags.add('intraocular_fb');
+                    renderAllGroups();
+                    updateAll();
+                };
+                agentBox.appendChild(btn);
+            });
+
+            // Self-med chips
+            const selfMedBox = document.getElementById('group-selfmed-chips');
+            selfMedBox.innerHTML = '';
+            OPTIONS.selfMedChips.forEach(item => {
+                const label = K(item.ru, item.kz);
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 hover:bg-medical-50 text-slate-700 hover:text-medical-700 border border-slate-200 transition active:scale-95 text-left';
+                btn.textContent = `+ ${label}`;
+                btn.onclick = () => {
+                    const inp = document.getElementById('selfMedInput');
+                    const cur = inp.value.trim();
+                    inp.value = cur ? `${cur}, ${label}` : label;
+                    updateAll();
+                };
+                selfMedBox.appendChild(btn);
+            });
+
+            // Multi-select: red flags
+            const rfBox = document.getElementById('group-redflags');
+            rfBox.innerHTML = '';
+            OPTIONS.redFlags.forEach(opt => {
+                const active = selected.redFlags.has(opt.id);
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium border transition cursor-pointer select-none active:scale-95 text-left ' +
+                    (active
+                        ? 'bg-red-100 text-red-900 border-red-500 shadow-sm'
+                        : 'bg-white text-slate-700 border-slate-300 hover:bg-red-50/50 hover:border-red-300');
+                btn.innerHTML = `${active ? checkIconSvg() : ''}<span class="text-rose-600 font-bold">!</span><span>${K(opt.ru, opt.kz)}</span>`;
+                btn.onclick = () => {
+                    if (active) selected.redFlags.delete(opt.id);
+                    else {
+                        selected.redFlags.add(opt.id);
+                        if (opt.id === 'combined_tbi') selected.outcome = 'transport_multidisciplinary';
+                    }
+                    renderAllGroups();
+                    updateAll();
+                };
+                rfBox.appendChild(btn);
+            });
+
+            renderMultiGroup('group-complaints', OPTIONS.complaints, selected.complaints);
+            renderSingleGroup('group-lids', OPTIONS.lids, selected.lids, val => {
+                selected.lids = val;
+                renderAllGroups();
+                updateAll();
+            });
+            renderSingleGroup('group-cornea', OPTIONS.cornea, selected.cornea, val => {
+                selected.cornea = val;
+                renderAllGroups();
+                updateAll();
+            });
+            renderSingleGroup('group-pupil', OPTIONS.pupil, selected.pupil, val => {
+                selected.pupil = val;
+                renderAllGroups();
+                updateAll();
+            });
+            renderSingleGroup('group-vision', OPTIONS.vision, selected.vision, val => {
+                selected.vision = val;
+                renderAllGroups();
+                updateAll();
+            });
+            renderSingleGroup('group-somatic', OPTIONS.somatic, selected.somatic, val => {
+                selected.somatic = val;
+                renderAllGroups();
+                updateAll();
+            });
+
+            // Therapy chips
+            const thBox = document.getElementById('group-therapy-chips');
+            thBox.innerHTML = '';
+            OPTIONS.therapyChips.forEach(drug => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'px-2.5 py-1 rounded-lg text-xs font-medium bg-medical-50/80 hover:bg-medical-100 text-medical-800 border border-medical-600/20 transition active:scale-95 text-left';
+                btn.textContent = `+ ${drug}`;
+                btn.onclick = () => {
+                    const ta = document.getElementById('therapyInput');
+                    const cur = ta.value.trim();
+                    if (!cur) ta.value = drug;
+                    else if (!cur.includes(drug)) ta.value = `${cur}; ${drug}`;
+                    updateAll();
+                };
+                thBox.appendChild(btn);
+            });
+
+            renderSingleGroup('group-outcome', OPTIONS.outcome, selected.outcome, val => {
+                selected.outcome = val;
+                renderAllGroups();
+                updateAll();
+            });
+        }
+
+        function renderSingleGroup(containerId, items, activeId, onSelect) {
+            const box = document.getElementById(containerId);
+            box.innerHTML = '';
+            items.forEach(opt => {
+                const active = opt.id === activeId;
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium border transition cursor-pointer select-none active:scale-95 text-left ' +
+                    (active ? 'bg-medical-100 text-medical-800 border-medical-600 shadow-sm' : 'bg-white text-slate-600 border-slate-300 hover:bg-slate-50');
+                btn.innerHTML = `${active ? checkIconSvg() : ''}<span>${K(opt.ru, opt.kz)}</span>`;
+                btn.onclick = () => onSelect(opt.id);
+                box.appendChild(btn);
+            });
+        }
+
+        function renderMultiGroup(containerId, items, activeSet) {
+            const box = document.getElementById(containerId);
+            box.innerHTML = '';
+            items.forEach(opt => {
+                const active = activeSet.has(opt.id);
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium border transition cursor-pointer select-none active:scale-95 text-left ' +
+                    (active ? 'bg-medical-100 text-medical-800 border-medical-600 shadow-sm' : 'bg-white text-slate-600 border-slate-300 hover:bg-slate-50');
+                btn.innerHTML = `${active ? checkIconSvg() : ''}<span>${K(opt.ru, opt.kz)}</span>`;
+                btn.onclick = () => {
+                    if (active) activeSet.delete(opt.id);
+                    else activeSet.add(opt.id);
+                    renderAllGroups();
+                    updateAll();
+                };
+                box.appendChild(btn);
+            });
+        }
+
+        // ═══════════════════════════════════════════════════════════
+        // КЛИНИЧЕСКАЯ ЛОГИКА: СВЕТОФОР ТЯЖЕСТИ И STATUS LOCALIS
+        // ═══════════════════════════════════════════════════════════
+        function updateAll() {
+            const bp = document.getElementById('bp').value.trim();
+            const hr = parseInt(document.getElementById('hr').value, 10);
+            const spo2 = parseInt(document.getElementById('spo2').value, 10);
+            const vas = parseInt(document.getElementById('vas').value, 10);
+
+            // 1. Бейдж поражённого глаза
+            const eyeObj = OPTIONS.eye.find(e => e.id === selected.eye);
+            document.getElementById('eye-badge').textContent = eyeObj ? K(eyeObj.ru, eyeObj.kz) : selected.eye;
+
+            // 2. Светофор тактики СМП
+            const isPenetrating = selected.injuryType === 'penetrating' ||
+                selected.redFlags.has('penetrating_signs') ||
+                selected.cornea === 'corneal_wound' ||
+                selected.pupil === 'shallow_deformed';
+
+            const isChemical = selected.injuryType === 'chemical_burn';
+            const isCritical = isPenetrating || isChemical || selected.redFlags.size > 0 || selected.vision !== 'preserved';
+
+            const tlBox = document.getElementById('traffic-light-box');
+            const tlIcon = document.getElementById('tl-icon');
+            const tlBadge = document.getElementById('tl-badge');
+            const tlMetric = document.getElementById('tl-metric');
+            const tlTitle = document.getElementById('tl-title');
+            const tlTactics = document.getElementById('tl-tactics');
+
+            if (isPenetrating) {
+                tlBox.className = 'rounded-2xl p-5 border-2 shadow-sm transition-colors duration-200 bg-red-50 border-red-500';
+                tlIcon.className = 'w-10 h-10 rounded-xl bg-red-600 text-white flex items-center justify-center font-extrabold text-lg shrink-0';
+                tlIcon.textContent = '!';
+                tlBadge.className = 'text-xs font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-red-600 text-white';
+                tlBadge.textContent = K('КРАСНЫЙ — ПОДОЗРЕНИЕ НА ПРОНИКАЮЩЕЕ РАНЕНИЕ ГЛАЗА', 'ҚЫЗЫЛ — КӨЗДІҢ ТЕСІП ӨТЕТІН ЖАРАҚАТЫНА КҮДІК');
+                tlMetric.textContent = K('НЕ ПРОМЫВАТЬ! НЕ ДАВИТЬ НА ГЛАЗ!', 'ЖУУҒА БОЛМАЙДЫ! КӨЗГЕ ҚЫСЫМ ТҮСІРМЕУ!');
+                tlTitle.textContent = K('Запрещено промывание, закапывание капель и удаление инородных тел!', 'Жууға, тамшы тамызуға және бөгде денелерді алуға тыйым салынады!');
+                tlTactics.textContent = K(
+                    'Тактика: при подозрении на проникающее ранение глазного яблока категорически запрещено промывать глаз, закапывать масляные/местноанестезирующие капли, извлекать вколоченные инородные тела и оказывать давление на глазное яблоко (риск выпадения внутренних оболочек и хрусталика!). Наложить свободную стерильную бинокулярную повязку (защитный щиток), обезболить парентерально (Кеторолак 30 мг в/м) и экстренно доставить в круглосуточный офтальмологический стационар.',
+                    'Тактикасы: көз алмасының тесіп өтетін жарақатына күдік болғанда көзді жууға, тамшы тамызуға, қадалған бөгде денелерді алуға және көз алмасына қысым түсіруге қатаң тыйым салынады! Бос стерильді бинокулярлы таңғыш салу, парентеральды ауырсынуды басу (Кеторолак 30 мг б/і) және тәулік бойы жұмыс істейтін офтальмологиялық стационарға шұғыл жеткізу.'
+                );
+            } else if (isChemical) {
+                tlBox.className = 'rounded-2xl p-5 border-2 shadow-sm transition-colors duration-200 bg-red-50 border-red-500';
+                tlIcon.className = 'w-10 h-10 rounded-xl bg-red-600 text-white flex items-center justify-center font-extrabold text-lg shrink-0';
+                tlIcon.textContent = '!';
+                tlBadge.className = 'text-xs font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-red-600 text-white';
+                tlBadge.textContent = K('КРАСНЫЙ — ХИМИЧЕСКИЙ ОЖОГ ГЛАЗА (СЕКУНДЫ РЕШАЮТ ВСЁ!)', 'ҚЫЗЫЛ — КӨЗДІҢ ХИМИЯЛЫҚ КҮЙІГІ (СЕКУНДТАР БӘРІН ШЕШЕДІ!)');
+                tlMetric.textContent = K('Промывание 0,9% NaCl ≥ 15–20 минут', '0,9% NaCl-мен ≥ 15–20 минут жуу');
+                tlTitle.textContent = K('Немедленное длительное промывание конъюнктивальной полости до транспортировки!', 'Тасымалдауға дейін конъюнктива қуысын шұғыл ұзақ жуу!');
+                tlTactics.textContent = K(
+                    'Тактика: при попадании сухих частиц (известь, марганцовка) — предварительно удалить их сухим/влажным тампоном с выворотом век. Затем немедленно промывать глаз струёй 0,9% NaCl (или чистой водой) не менее 15–20 минут (500–1000 мл) от наружного угла к внутреннему, при необходимости предварительно закапав местный анестетик (Оксибупрокаин 0,4%) для снятия блефароспазма. Инстиллировать антибактериальные капли, наложить стерильную повязку и экстренно доставить к офтальмологу.',
+                    'Тактикасы: құрғақ бөлшектер (әк, марганцовка) түскенде — алдымен қабақты айналдырып тампонмен алып тастау. Содан кейін көзді 0,9% NaCl ағынымен кемінде 15–20 минут (500–1000 мл) сыртқы бұрыштан ішкі бұрышқа қарай шұғыл жуу, блефароспазмды басу үшін жергілікті анестетик тамызуға болады. Антибактериалды тамшы тамызу, стерильді таңғыш салу және офтальмологқа шұғыл жеткізу.'
+                );
+            } else if (isCritical) {
+                tlBox.className = 'rounded-2xl p-5 border-2 shadow-sm transition-colors duration-200 bg-red-50 border-red-500';
+                tlIcon.className = 'w-10 h-10 rounded-xl bg-red-600 text-white flex items-center justify-center font-extrabold text-lg shrink-0';
+                tlIcon.textContent = '!';
+                tlBadge.className = 'text-xs font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-red-600 text-white';
+                tlBadge.textContent = K('КРАСНЫЙ — КОНТУЗИЯ / ГИФЕМА / СНИЖЕНИЕ ЗРЕНИЯ', 'ҚЫЗЫЛ — КОНТУЗИЯ / ГИФЕМА / КӨРУДІҢ ТӨМЕНДЕУІ');
+                tlMetric.textContent = K('Обязательный осмотр офтальмолога', 'Офтальмологтың міндетті қарауы');
+                tlTitle.textContent = K('Высокий риск повреждения внутренних структур глаза — экстренная доставка', 'Көздің ішкі құрылымдарының зақымдану қаупі жоғары — шұғыл жеткізу');
+                tlTactics.textContent = K(
+                    'Тактика: исключить физическую нагрузку и наклоны головы (профилактика повторного кровоизлияния в переднюю камеру). Парентеральное обезболивание (Кеторолак 30 мг в/м), стерильная бинокулярная повязка, транспортировка с приподнятым головным концом в дежурный офтальмологический стационар.',
+                    'Тактикасы: физикалық жүктеме мен басты еңкейтуді болдырмау (алдыңғы камераға қайта қан құйылудың алдын алу). Парентеральды ауырсынуды басу (Кеторолак 30 мг б/і), стерильді бинокулярлы таңғыш, бас жағы көтеріңкі қалыпта кезекші офтальмологиялық стационарға тасымалдау.'
+                );
+            } else {
+                tlBox.className = 'rounded-2xl p-5 border-2 shadow-sm transition-colors duration-200 bg-amber-50 border-amber-500';
+                tlIcon.className = 'w-10 h-10 rounded-xl bg-amber-500 text-white flex items-center justify-center font-extrabold text-lg shrink-0';
+                tlIcon.textContent = '⚠';
+                tlBadge.className = 'text-xs font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-amber-600 text-white';
+                tlBadge.textContent = K('ЖЁЛТЫЙ — ПОВЕРХНОСТНАЯ ТРАВМА / ОЖОГ РОГОВИЦЫ', 'САРЫ — МҮЙІЗГЕК ҚАБЫҚТЫҢ БЕТКЕЙЛІК ЖАРАҚАТЫ / КҮЙІГІ');
+                tlMetric.textContent = K('Доставка в офтальмологический травмпункт', 'Офтальмологиялық жарақат пунктіне жеткізу');
+                tlTitle.textContent = K('Обезболивание, антисептическая защита и осмотр на щелевой лампе', 'Ауырсынуды басу, антисептикалық қорғау және саңылаулы шаммен қарау');
+                tlTactics.textContent = K(
+                    'Тактика: не пытаться удалять вколоченную в роговицу металлическую стружку/окалину на этапе СМП. Однократная инстилляция анестетика (Оксибупрокаин 0,4%) и антибактериальных капель (Сульфацетамид 20% / Ципрофлоксацин 0,3%), асептическая повязка и доставка в дежурный офтальмологический кабинет/травмпункт.',
+                    'Тактикасы: ЖМЖ кезеңінде мүйізгек қабыққа қадалған металл жоңқасын/қабыршақты алуға әрекеттенбеу. Анестетикті (Оксибупрокаин 0,4%) және антибактериалды тамшыларды (Сульфацетамид 20% / Ципрофлоксацин 0,3%) бір рет тамызу, асептикалық таңғыш салу және кезекші офтальмологиялық жарақат пунктіне жеткізу.'
+                );
+            }
+
+            // 3. Генерация Status localis
+            buildStatusLocalis({ bp, hr, spo2, vas });
+        }
+
+        function buildStatusLocalis({ bp, hr, spo2, vas }) {
+            const parts = [];
+
+            const injObj = OPTIONS.injuryType.find(i => i.id === selected.injuryType);
+            const eyeObj = OPTIONS.eye.find(e => e.id === selected.eye);
+            const dur = document.getElementById('duration').value.trim();
+            const agent = document.getElementById('agentInput').value.trim();
+
+            let intro = K(
+                `Обращение по поводу травматического повреждения (${injObj ? injObj.textRu : 'травма'}) ${eyeObj ? eyeObj.textRu : 'глаза'}`,
+                `${eyeObj ? eyeObj.textKz : 'көздің'} жарақаттық зақымдануына (${injObj ? injObj.textKz : 'жарақат'}) байланысты жүгінді`
+            );
+            if (agent) intro += K(` вследствие воздействия: ${agent}`, ` әсерінен: ${agent}`);
+            if (dur) intro += K(` (${dur})`, ` (${dur})`);
+            intro += '.';
+            parts.push(intro);
+
+            // Помощь до СМП
+            const selfMed = document.getElementById('selfMedInput').value.trim();
+            if (selfMed) {
+                parts.push(K(`До приезда бригады СМП: ${selfMed}.`, `ЖМЖ бригадасы келгенге дейін: ${selfMed}.`));
+            }
+
+            // Жалобы
+            const compList = OPTIONS.complaints
+                .filter(c => selected.complaints.has(c.id))
+                .map(c => K(c.textRu, c.textKz));
+            let compStr = K(
+                `При осмотре предъявляет жалобы на ${compList.length > 0 ? compList.join(', ') : 'боль и слезотечение'}`,
+                `Қарау кезінде ${compList.length > 0 ? compList.join(', ') : 'ауырсыну мен жас ағуға'} шағымданады`
+            );
+            if (!isNaN(vas)) compStr += K(` (интенсивность боли по ВАШ — ${vas} из 10 баллов)`, ` (ВАШ бойынша ауырсыну қарқындылығы — 10-нан ${vas} балл)`);
+            compStr += '.';
+            parts.push(compStr);
+
+            // Общее состояние и неврология
+            const somObj = OPTIONS.somatic.find(s => s.id === selected.somatic);
+            if (somObj) parts.push(`${K(somObj.textRu, somObj.textKz)}.`);
+
+            // Витальные показатели
+            const vitals = [];
+            if (bp) vitals.push(`АД ${bp} мм рт.ст.`);
+            if (!isNaN(hr)) vitals.push(`ЧСС ${hr} уд/мин`);
+            if (!isNaN(spo2)) vitals.push(`SpO₂ ${spo2}%`);
+            if (vitals.length > 0) {
+                parts.push(K(`Витальные показатели: ${vitals.join(', ')}.`, `Витальды көрсеткіштер: ${vitals.join(', ')}.`));
+            }
+
+            // Status localis (Status ophthalmicus)
+            const lidsObj = OPTIONS.lids.find(l => l.id === selected.lids);
+            const corneaObj = OPTIONS.cornea.find(c => c.id === selected.cornea);
+            const pupilObj = OPTIONS.pupil.find(p => p.id === selected.pupil);
+            const visObj = OPTIONS.vision.find(v => v.id === selected.vision);
+
+            const ophthParts = [];
+            if (lidsObj) ophthParts.push(K(lidsObj.textRu, lidsObj.textKz));
+            if (corneaObj) ophthParts.push(K(corneaObj.textRu, corneaObj.textKz));
+            if (pupilObj) ophthParts.push(K(pupilObj.textRu, pupilObj.textKz));
+            if (visObj) ophthParts.push(K(visObj.textRu, visObj.textKz));
+
+            if (ophthParts.length > 0) {
+                parts.push(K(
+                    `Status localis (Status ophthalmicus, ${selected.eye}): ${ophthParts.join('; ')}.`,
+                    `Status localis (Status ophthalmicus, ${selected.eye}): ${ophthParts.join('; ')}.`
+                ));
+            }
+
+            // Красные флаги
+            if (selected.redFlags.size > 0) {
+                const rfList = OPTIONS.redFlags
+                    .filter(r => selected.redFlags.has(r.id))
+                    .map(r => r.textRu);
+                parts.push(K(
+                    `Выявлены критические признаки: ${rfList.join('; ')}.`,
+                    `Критикалық белгілер анықталды: ${rfList.join('; ')}.`
+                ));
+            }
+
+            // Помощь и тактика
+            const therapy = document.getElementById('therapyInput').value.trim();
+            if (therapy) {
+                parts.push(K(`Оказана неотложная помощь: ${therapy}.`, `Шұғыл көмек көрсетілді: ${therapy}.`));
+            }
+
+            const outObj = OPTIONS.outcome.find(o => o.id === selected.outcome);
+            if (outObj) {
+                parts.push(`${K(outObj.textRu, outObj.textKz)}.`);
+            }
+
+            document.getElementById('report-preview').textContent = parts.join(' ');
+        }
+
+        // ═══════════════════════════════════════════════════════════
+        // СЕРТИФИКАЦИОННЫЙ ЗНАК (КГП «ОССМП» УЗКО)
+        // ═══════════════════════════════════════════════════════════
+        const CERT_ORG = 'КГП «ОССМП» УЗКО';
+        function renderCert() {
+            const c = '#006684', c2 = '#005068', bg = '#f0f7fa';
+            const ring = K('УЧЕБНО-СИМУЛЯЦИОННЫЙ ЦЕНТР', 'ОҚУ-СИМУЛЯЦИЯЛЫҚ ОРТАЛЫҒЫ');
+            const uid = 'cs' + Math.random().toString(36).slice(2, 7);
+            const svg = `<svg width="78" height="78" viewBox="0 0 120 120" role="img" style="flex-shrink:0">
+              <defs>
+                <path id="${uid}t" d="M19.9,80.43 A45,45 0 1,1 100.1,80.43" />
+                <path id="${uid}b" d="M19.32,86.41 A48.5,48.5 0 0,0 100.68,86.41" />
+              </defs>
+              <circle cx="60" cy="60" r="58" fill="${bg}" stroke="${c}" stroke-width="2.5"/>
+              <circle cx="60" cy="60" r="37" fill="none" stroke="${c}" stroke-width="1.2"/>
+              <circle cx="60" cy="60" r="54" fill="none" stroke="${c}" stroke-width="0.8" stroke-dasharray="2 2.2"/>
+              <text font-family="Inter, Arial, sans-serif" font-size="${lang === 'kz' ? 8 : 7.6}" font-weight="700" fill="${c2}" letter-spacing="0.5">
+                <textPath href="#${uid}t" startOffset="50%" text-anchor="middle">${ring}</textPath>
+              </text>
+              <text font-family="Inter, Arial, sans-serif" font-size="8.6" font-weight="800" fill="${c2}" letter-spacing="0.6">
+                <textPath href="#${uid}b" startOffset="50%" text-anchor="middle">${CERT_ORG}</textPath>
+              </text>
+              <path d="M53 40 h14 v13 h13 v14 h-13 v13 h-14 v-13 h-13 v-14 h13 z" fill="${c}" opacity="0.92"/>
+              <path d="M51 60 l6 6 l12 -13" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+              <text x="60" y="91" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="8" font-weight="800" fill="${c2}" letter-spacing="1">${K('СМП', 'ЖМЖ')}</text>
+            </svg>`;
+
+            document.getElementById('cert-badge').innerHTML = `${svg}
+              <div class="min-w-0">
+                <div class="text-[11px] font-semibold text-medical-600 tracking-wide">${K('Сертифицировано', 'Сертификатталған')}</div>
+                <div class="text-sm sm:text-base font-bold text-slate-800 leading-snug">${K('Учебно-симуляционный центр', 'Оқу-симуляциялық орталығы')}<br>${CERT_ORG}</div>
+                <div class="text-xs text-slate-500 mt-0.5">${K('Шаблон карты вызова СМП: Травмы и химические ожоги глаз', 'ЖМЖ шақыру картасының үлгісі: Көз жарақаттары мен химиялық күйіктері')}</div>
+              </div>`;
+        }
+
+        // ═══════════════════════════════════════════════════════════
+        // КОПИРОВАНИЕ И СБРОС
+        // ═══════════════════════════════════════════════════════════
+        function copyReport() {
+            const text = document.getElementById('report-preview').textContent;
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+                document.execCommand('copy');
+                showToast(K('Status localis скопирован в буфер обмена', 'Status localis алмасу буферіне көшірілді'));
+            } catch (e) {
+                showToast(K('Не удалось скопировать текст', 'Мәтінді көшіру мүмкін болмады'));
+            }
+            document.body.removeChild(ta);
+        }
+
+        function resetForm() {
+            ['duration', 'agentInput', 'selfMedInput', 'bp', 'hr', 'spo2', 'vas', 'therapyInput'].forEach(id => {
+                document.getElementById(id).value = '';
+            });
+            selected = {
+                injuryType: 'chemical_burn',
+                eye: 'OD',
+                redFlags: new Set(),
+                complaints: new Set(['corneal_syndrome', 'vision_drop']),
+                lids: 'edema_spasm',
+                cornea: 'injection_erosion',
+                pupil: 'round_reactive',
+                vision: 'preserved',
+                somatic: 'moderate_clear',
+                outcome: 'transport_ophthalm'
+            };
+            renderAllGroups();
+            updateAll();
+            showToast(K('Форма сброшена', 'Пішін тазартылды'));
+        }
+
+        function checkIconSvg() {
+            return `<svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg>`;
+        }
+
+        let toastTimer;
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-message').textContent = msg;
+            toast.classList.remove('opacity-0');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => toast.classList.add('opacity-0'), 2300);
+        }
+
+        // Инициализация
+        updateLangUI();
+        renderAllGroups();
+        renderCert();
+        updateAll();
+    </script>
+    <script>
+        window.addEventListener("message", event => {
+            if (event.data?.type !== "smp-reset-template") return;
+            if (typeof resetForm === "function") resetForm();
+            else if (typeof askResetForm === "function") askResetForm();
+        });
+    </script>
+</body>
+</html>

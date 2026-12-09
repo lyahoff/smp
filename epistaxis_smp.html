@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Носовое кровотечение (эпистаксис) — Карта вызова СМП</title>
+    <!-- Подключение Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Шрифт Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: {
+                        medical: {
+                            50: '#f0f7fa',
+                            100: '#d9ecf4',
+                            600: '#006684',
+                            700: '#005068',
+                            800: '#003c4e',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        input[type='number']::-webkit-inner-spin-button,
+        input[type='number']::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type='number'] {
+            -moz-appearance: textfield;
+        }
+    </style>
+    <style>html.smp-embedded body > header { display: none !important; }</style>
+    <script>if (new URLSearchParams(location.search).has("embed")) document.documentElement.classList.add("smp-embedded");</script>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased pb-28">
+
+    <!-- 1. Верхняя шапка -->
+    <header class="bg-medical-600 text-white sticky top-0 z-20 shadow-md">
+        <div class="max-w-3xl mx-auto px-4 py-3.5 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-8 h-8 rounded-xl bg-white/15 flex items-center justify-center shrink-0 text-lg">
+                    👂
+                </div>
+                <div class="min-w-0">
+                    <h1 id="hdr-title" class="text-base sm:text-lg font-bold tracking-tight leading-tight truncate">Носовое кровотечение (Эпистаксис)</h1>
+                    <p id="hdr-sub" class="text-[11px] text-sky-100/85 truncate">Передняя/задняя локализация, шоковый индекс, контроль АД и гемостаз</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 shrink-0">
+                <div class="flex rounded-lg overflow-hidden border border-white/40" role="group" aria-label="Язык / Тіл">
+                    <button type="button" id="btn-lang-ru" onclick="setLang('ru')">RU</button>
+                    <button type="button" id="btn-lang-kz" onclick="setLang('kz')">ҚАЗ</button>
+                </div>
+                <button type="button" onclick="resetForm()" title="Сбросить все поля" class="flex items-center gap-1.5 bg-medical-700 hover:bg-medical-800 active:scale-95 transition px-3 py-1.5 rounded-lg text-sm font-medium shrink-0">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                    </svg>
+                    <span id="btn-reset-text" class="hidden sm:inline">Сброс</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Основной контейнер -->
+    <main class="max-w-3xl mx-auto px-4 pt-5 space-y-5">
+
+        <!-- БЛОК 1: Гемодинамика, шоковый индекс и анамнез кровотечения -->
+        <section class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 space-y-4">
+            <div class="flex items-center justify-between gap-2">
+                <h2 id="s1-title" class="text-base sm:text-lg font-bold text-medical-600">1. Гемодинамика и анамнез кровотечения</h2>
+                <span id="shock-index-badge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600">ШИ Альговера: —</span>
+            </div>
+
+            <!-- Показатели АД, ЧСС, SpO2 -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <div>
+                    <label id="lbl-sbp" class="block text-xs font-semibold text-slate-600 mb-1">САД (мм рт.ст.):</label>
+                    <input type="number" id="sbp" inputmode="numeric" placeholder="160" oninput="updateAll()"
+                        class="w-full rounded-xl border-2 border-medical-600/50 bg-medical-50/40 px-3 py-2.5 text-base font-extrabold text-medical-800 focus:bg-white focus:border-medical-600 focus:ring-2 focus:ring-medical-600/20 outline-none transition">
+                </div>
+                <div>
+                    <label id="lbl-dbp" class="block text-xs font-semibold text-slate-600 mb-1">ДАД (мм рт.ст.):</label>
+                    <input type="number" id="dbp" inputmode="numeric" placeholder="95" oninput="updateAll()"
+                        class="w-full rounded-xl border-2 border-medical-600/50 bg-medical-50/40 px-3 py-2.5 text-base font-extrabold text-medical-800 focus:bg-white focus:border-medical-600 focus:ring-2 focus:ring-medical-600/20 outline-none transition">
+                </div>
+                <div>
+                    <label id="lbl-hr" class="block text-xs font-semibold text-slate-600 mb-1">ЧСС (уд/мин):</label>
+                    <input type="number" id="hr" inputmode="numeric" placeholder="94" oninput="updateAll()"
+                        class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-semibold focus:border-medical-600 focus:ring-2 focus:ring-medical-600/20 outline-none transition">
+                </div>
+                <div>
+                    <label id="lbl-spo2" class="block text-xs font-semibold text-slate-600 mb-1">SpO₂ (%):</label>
+                    <input type="number" id="spo2" inputmode="numeric" placeholder="98" oninput="updateAll()"
+                        class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-semibold focus:border-medical-600 focus:ring-2 focus:ring-medical-600/20 outline-none transition">
+                </div>
+            </div>
+
+            <!-- Длительность и объём кровопотери -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div>
+                    <label id="lbl-duration" class="block text-xs font-semibold text-slate-600 mb-1">Длительность носового кровотечения:</label>
+                    <input type="text" id="duration" placeholder="около 30–40 минут / повторный эпизод..." oninput="updateAll()"
+                        class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:border-medical-600 focus:ring-2 focus:ring-medical-600/20 outline-none transition">
+                </div>
+                <div>
+                    <label id="lbl-volume" class="block text-xs font-semibold text-slate-600 mb-1">Ориентировочный объём кровопотери:</label>
+                    <input type="text" id="volume" placeholder="до 100–150 мл (незначительная / умеренная)..." oninput="updateAll()"
+                        class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:border-medical-600 focus:ring-2 focus:ring-medical-600/20 outline-none transition">
+                </div>
+            </div>
+
+            <!-- Вероятная причина / фон -->
+            <div>
+                <label id="lbl-cause" class="block text-xs font-semibold text-slate-600 mb-1.5">Вероятная причина и сопутствующий фон:</label>
+                <div class="flex flex-wrap gap-2" id="group-cause"></div>
+            </div>
+
+            <!-- Самопомощь до приезда СМП -->
+            <div>
+                <label id="lbl-selfmed" class="block text-xs font-semibold text-slate-600 mb-1.5">Меры до приезда бригады СМП:</label>
+                <div class="flex flex-wrap gap-1.5 mb-2" id="group-selfmed-chips"></div>
+                <input type="text" id="selfMedInput" placeholder="Холод на переносицу, ватный тампон с перекисью водорода, каптоприл..." oninput="updateAll()"
+                    class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:border-medical-600 focus:ring-2 focus:ring-medical-600/20 outline-none transition">
+            </div>
+        </section>
+
+        <!-- БЛОК 2: Скрининг «Красных флагов» (Заднее кровотечение, коагулопатия, гиповолемия) -->
+        <section class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 space-y-3.5">
+            <div>
+                <h2 id="s2-title" class="text-base sm:text-lg font-bold text-rose-700">2. Скрининг жизнеугрожающих состояний («Красные флаги»)</h2>
+                <p id="s2-sub" class="text-xs text-slate-500 mt-0.5">Наличие любого признака требует экстренной госпитализации в ЛОР-стационар / ОРИТ</p>
+            </div>
+
+            <div class="flex flex-wrap gap-2" id="group-redflags"></div>
+        </section>
+
+        <!-- БЛОК 3: Локальный ЛОР-статус и объективный осмотр -->
+        <section class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 space-y-4">
+            <h2 id="s3-title" class="text-base sm:text-lg font-bold text-medical-600">3. Локальный ЛОР-статус (Status localis) и осмотр</h2>
+
+            <!-- Сторона и характер кровотечения -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label id="lbl-side" class="block text-xs font-semibold text-slate-600 mb-1.5">Сторона кровотечения:</label>
+                    <div class="flex flex-wrap gap-2" id="group-side"></div>
+                </div>
+                <div>
+                    <label id="lbl-source" class="block text-xs font-semibold text-slate-600 mb-1.5">Источник и интенсивность (риноскопия):</label>
+                    <div class="flex flex-wrap gap-2" id="group-source"></div>
+                </div>
+            </div>
+
+            <!-- Фарингоскопия (задняя стенка глотки) -->
+            <div>
+                <label id="lbl-pharynx" class="block text-xs font-semibold text-slate-600 mb-1.5">Осмотр ротоглотки (фарингоскопия):</label>
+                <div class="flex flex-wrap gap-2" id="group-pharynx"></div>
+            </div>
+
+            <hr class="border-slate-100">
+
+            <!-- Общее состояние и кожные покровы -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label id="lbl-condition" class="block text-xs font-semibold text-slate-600 mb-1.5">Общее состояние:</label>
+                    <div class="flex flex-wrap gap-2" id="group-condition"></div>
+                </div>
+                <div>
+                    <label id="lbl-skin" class="block text-xs font-semibold text-slate-600 mb-1.5">Кожные покровы:</label>
+                    <div class="flex flex-wrap gap-2" id="group-skin"></div>
+                </div>
+            </div>
+
+            <!-- Соматический статус -->
+            <div>
+                <label id="lbl-systems" class="block text-xs font-semibold text-slate-600 mb-1.5">Дыхательная и сердечно-сосудистая системы:</label>
+                <div class="flex flex-wrap gap-2" id="group-systems"></div>
+            </div>
+        </section>
+
+        <!-- БЛОК 4: Гемостаз, терапия СМП и динамика -->
+        <section class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 space-y-4">
+            <h2 id="s4-title" class="text-base sm:text-lg font-bold text-medical-600">4. Гемостаз, терапия СМП и контроль в динамике</h2>
+
+            <!-- Быстрые чипы манипуляций и препаратов -->
+            <div>
+                <label id="lbl-therapy" class="block text-xs font-semibold text-slate-600 mb-1.5">Проведённые мероприятия и медикаменты (нажмите для добавления):</label>
+                <div class="flex flex-wrap gap-1.5 mb-2" id="group-therapy-chips"></div>
+                <textarea id="therapyInput" rows="2" placeholder="Холод на переносицу, прижатие крыла носа, передняя тугая тампонада..." oninput="updateAll()"
+                    class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:border-medical-600 focus:ring-2 focus:ring-medical-600/20 outline-none transition resize-y"></textarea>
+            </div>
+
+            <!-- Результат гемостаза и АД в динамике -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 items-end">
+                <div>
+                    <label id="lbl-hemostasis-res" class="block text-xs font-semibold text-slate-600 mb-1.5">Результат гемостаза:</label>
+                    <div class="flex flex-wrap gap-2" id="group-hemostasis-res"></div>
+                </div>
+                <div>
+                    <label id="lbl-bp-after" class="block text-xs font-semibold text-slate-600 mb-1">АД и ЧСС после помощи (динамика):</label>
+                    <input type="text" id="bpAfter" placeholder="АД 130/80 мм рт.ст., ЧСС 80 уд/мин" oninput="updateAll()"
+                        class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-bold text-emerald-800 bg-emerald-50/40 focus:bg-white focus:border-medical-600 focus:ring-2 focus:ring-medical-600/20 outline-none transition">
+                </div>
+            </div>
+        </section>
+
+        <!-- БЛОК 5: СВЕТОФОР ТЯЖЕСТИ И ТАКТИКА БРИГАДЫ СМП -->
+        <section id="traffic-light-box" class="rounded-2xl p-5 border-2 shadow-sm transition-colors duration-200 bg-emerald-50 border-emerald-500/50">
+            <div class="flex items-start gap-3">
+                <div id="tl-icon" class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-extrabold text-lg shrink-0">
+                    ✓
+                </div>
+                <div class="space-y-1.5 min-w-0 flex-1">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span id="tl-badge" class="text-xs font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-600 text-white">Переднее кровотечение</span>
+                        <span id="tl-metric" class="text-xs font-bold text-slate-700 bg-white/80 px-2.5 py-0.5 rounded-lg border border-black/10"></span>
+                    </div>
+                    <h3 id="tl-title" class="text-base font-bold text-slate-900"></h3>
+                    <p id="tl-tactics" class="text-xs sm:text-sm text-slate-700 leading-relaxed"></p>
+                </div>
+            </div>
+        </section>
+
+        <!-- БЛОК 6: МОНОЛИТНЫЙ STATUS LOCALIS ДЛЯ КАРТЫ ВЫЗОВА -->
+        <section class="bg-medical-50 rounded-2xl p-5 border border-medical-600/25 shadow-sm">
+            <div class="flex items-center justify-between gap-2 mb-2.5">
+                <h3 id="s6-title" class="text-sm font-bold text-medical-700">Готовый текст для карты вызова (Status localis):</h3>
+                <button type="button" onclick="copyReport()" class="shrink-0 text-xs font-semibold text-medical-700 bg-white hover:bg-medical-100 px-3 py-1.5 rounded-lg border border-medical-600/30 transition flex items-center gap-1.5">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2"></path>
+                    </svg>
+                    <span id="btn-copy-small">Копировать</span>
+                </button>
+            </div>
+            <div id="report-preview" class="font-sans text-sm text-slate-800 leading-relaxed bg-white p-4 rounded-xl border border-slate-200/80 select-all"></div>
+        </section>
+
+        <!-- БЛОК 7: Сертификационный знак учебного центра -->
+        <section id="cert-badge" class="flex items-center gap-4 bg-white rounded-2xl p-4 border border-medical-600/25 shadow-sm"></section>
+
+    </main>
+
+    <!-- Закреплённая нижняя панель -->
+    <div class="fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur-md border-t border-slate-200 p-3.5 z-20 shadow-lg">
+        <div class="max-w-3xl mx-auto">
+            <button type="button" onclick="copyReport()" class="w-full bg-medical-600 hover:bg-medical-700 active:scale-[0.99] text-white font-semibold py-3.5 px-6 rounded-xl shadow-md flex items-center justify-center gap-2 transition text-base">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"></path>
+                </svg>
+                <span id="btn-copy-main">Скопировать Status localis в карту</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Toast уведомление -->
+    <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-sm font-medium px-4 py-2.5 rounded-xl shadow-xl opacity-0 pointer-events-none transition-opacity duration-200 z-50 flex items-center gap-2">
+        <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path>
+        </svg>
+        <span id="toast-message">Скопировано в буфер обмена</span>
+    </div>
+
+    <script>
+        // ═══════════════════════════════════════════════════════════
+        // ЯЗЫК И СЛОВАРИ (RU / ҚАЗ)
+        // ═══════════════════════════════════════════════════════════
+        let lang = 'ru';
+        try {
+            if (localStorage.getItem('epistaxis_smp_lang') === 'kz' || localStorage.getItem('smp_portal_lang') === 'kz') {
+                lang = 'kz';
+            }
+        } catch (e) {}
+
+        const K = (ru, kz) => lang === 'kz' ? kz : ru;
+
+        const OPTIONS = {
+            cause: [
+                {
+                    id: 'hypertension',
+                    ru: 'На фоне подъёма АД (гипертензивный криз)',
+                    kz: 'ҚҚ көтерілуі аясында (гипертониялық криз)',
+                    textRu: 'Носовое кровотечение возникло на фоне повышения артериального давления',
+                    textKz: 'Мұрыннан қан кету артериялық қысымның жоғарылауы аясында басталған'
+                },
+                {
+                    id: 'spontaneous',
+                    ru: 'Спонтанное / сухость слизистой / ОРВИ',
+                    kz: 'Спонтанды / шырышты қабаттың құрғауы / ЖРВИ',
+                    textRu: 'Носовое кровотечение возникло спонтанно (на фоне сухости слизистой / перенесённого ОРВИ)',
+                    textKz: 'Мұрыннан қан кету спонтанды түрде (шырышты қабаттың құрғауы / ЖРВИ аясында) пайда болған'
+                },
+                {
+                    id: 'trauma',
+                    ru: 'Травма носа / лицевого скелета',
+                    kz: 'Мұрын / бет қаңқасының жарақаты',
+                    textRu: 'Носовое кровотечение возникло после механической травмы носа',
+                    textKz: 'Мұрыннан қан кету мұрынның механикалық жарақатынан кейін басталған'
+                },
+                {
+                    id: 'anticoagulants',
+                    ru: 'Приём антикоагулянтов / антиагрегантов',
+                    kz: 'Антикоагулянттар / антиагреганттар қабылдау',
+                    textRu: 'В анамнезе приём антикоагулянтов / антиагрегантов',
+                    textKz: 'Анамнезінде антикоагулянттар / антиагреганттар қабылдау бар'
+                }
+            ],
+            selfMedChips: [
+                { ru: 'Холод на область переносицы', kz: 'Кеңсірік аймағына суық басу' },
+                { ru: 'Прижатие крыльев носа', kz: 'Мұрын қанаттарын қысу' },
+                { ru: 'Ватный тампон с H₂O₂ 3%', kz: 'H₂O₂ 3% мақта тампоны' },
+                { ru: 'Запрокидывал(а) голову назад', kz: 'Басын артқа шалқайтқан' },
+                { ru: 'Самопомощь не оказывалась', kz: 'Өздігінен көмек көрсетілмеген' }
+            ],
+            redFlags: [
+                {
+                    id: 'posterior_bleeding',
+                    ru: 'Профузное заднее кровотечение (стекание алой крови по задней стенке глотки, сглатывание/рвота кровью)',
+                    kz: 'Профузды артқы қан кету (жұтқыншақтың артқы қабырғасымен алқызыл қан ағуы, қан жұту/құсу)',
+                    textRu: 'признаки заднего профузного носового кровотечения (интенсивное стекание алой крови по задней стенке глотки)'
+                },
+                {
+                    id: 'tamponade_ineffective',
+                    ru: 'Кровотечение не останавливается после передней тампонады',
+                    kz: 'Алдыңғы тампонададан кейін қан кету тоқтамайды',
+                    textRu: 'рецидивирующее профузное кровотечение, не купируемое передней тампонадой носа'
+                },
+                {
+                    id: 'hypovolemia',
+                    ru: 'Признаки гиповолемии / геморрагического шока (головокружение, тахикардия, гипотония)',
+                    kz: 'Гиповолемия / геморрагиялық шок белгілері (бас айналу, тахикардия, гипотония)',
+                    textRu: 'клинические признаки острой постгеморрагической гиповолемии'
+                },
+                {
+                    id: 'head_trauma_csf',
+                    ru: 'Подозрение на перелом костей носа / основания черепа (ликворея, деформация)',
+                    kz: 'Мұрын сүйектерінің / бас сүйек негізінің сынуына күдік (ликворея, деформация)',
+                    textRu: 'подозрение на травматический перелом костей носа / основания черепа'
+                },
+                {
+                    id: 'coagulopathy',
+                    ru: 'Тяжёлая коагулопатия / тромбоцитопения / передозировка варфарина/ПОАК',
+                    kz: 'Ауыр коагулопатия / тромбоцитопения / варфарин/ПОАК артық дозалануы',
+                    textRu: 'выраженные нарушения гемостаза (коагулопатия / антикоагулянтная терапия)'
+                }
+            ],
+            side: [
+                { id: 'right', ru: 'Из правой половины носа', kz: 'Мұрынның оң жақ бөлігінен', textRu: 'из правой половины носа', textKz: 'мұрынның оң жақ бөлігінен' },
+                { id: 'left', ru: 'Из левой половины носа', kz: 'Мұрынның сол жақ бөлігінен', textRu: 'из левой половины носа', textKz: 'мұрынның сол жақ бөлігінен' },
+                { id: 'both', ru: 'Из обеих половин носа', kz: 'Мұрынның екі бөлігінен', textRu: 'из обеих половин носа', textKz: 'мұрынның екі бөлігінен' }
+            ],
+            source: [
+                { id: 'kisselbach_active', ru: 'Зона Киссельбаха, умеренное подтекание', kz: 'Киссельбах аймағы, орташа ағу', textRu: 'источник в передненижнем отделе перегородки носа (зона Киссельбаха), отмечается умеренное подтекание алой крови', textKz: 'қан кету көзі мұрын пердесінің алдыңғы-төменгі бөлігінде (Киссельбах аймағы), алқызыл қанның орташа ағуы байқалады' },
+                { id: 'kisselbach_clot', ru: 'Зона Киссельбаха, рыхлый сгусток', kz: 'Киссельбах аймағы, борпылдақ ұйынды', textRu: 'в переднем отделе полости носа (зона Киссельбаха) определяется рыхлый кровяной сгусток с незначительным подтеканием сукровицы', textKz: 'мұрын қуысының алдыңғы бөлігінде (Киссельбах аймағы) сөлдің аздап ағуымен борпылдақ қан ұйындысы анықталады' },
+                { id: 'deep_stream', ru: 'Из глубоких отделов, струйное кровотечение', kz: 'Терең бөліктерден, ағынды қан кету', textRu: 'кровотечение интенсивное (струйное) из глубоких/задних отделов полости носа', textKz: 'мұрын қуысының терең/артқы бөліктерінен қарқынды (ағынды) қан кету' }
+            ],
+            pharynx: [
+                { id: 'clean', ru: 'Задняя стенка глотки чистая, стекания крови нет', kz: 'Жұтқыншақтың артқы қабырғасы таза, қан ағуы жоқ', textRu: 'При фарингоскопии задняя стенка глотки чистая, активного стекания крови по ней не определяется', textKz: 'Фарингоскопияда жұтқыншақтың артқы қабырғасы таза, оның бойымен белсенді қан ағуы анықталмайды' },
+                { id: 'trickle', ru: 'Следы / умеренное стекание крови по задней стенке', kz: 'Артқы қабырғада қан іздері / орташа ағуы', textRu: 'При фарингоскопии отмечается стекание крови по задней стенке ротоглотки', textKz: 'Фарингоскопияда ауыз-жұтқыншақтың артқы қабырғасымен қан ағуы байқалады' }
+            ],
+            condition: [
+                { id: 'satisfactory', ru: 'Удовлетворительное', kz: 'Қанағаттанарлық', textRu: 'Общее состояние удовлетворительное', textKz: 'Жалпы жағдайы қанағаттанарлық' },
+                { id: 'moderate', ru: 'Средней тяжести', kz: 'Орташа ауырлықта', textRu: 'Общее состояние средней степени тяжести', textKz: 'Жалпы жағдайы орташа ауырлық дәрежесінде' },
+                { id: 'severe', ru: 'Тяжёлое', kz: 'Ауыр', textRu: 'Общее состояние тяжёлое', textKz: 'Жалпы жағдайы ауыр' }
+            ],
+            skin: [
+                { id: 'normal', ru: 'Обычной окраски, сухие', kz: 'Қалыпты түсті, құрғақ', textRu: 'Кожные покровы обычной окраски и влажности', textKz: 'Тері жабындары қалыпты түсті және ылғалдылықта' },
+                { id: 'hyperemia', ru: 'Гиперемия лица (на фоне АГ)', kz: 'Бет гиперемиясы (АГ аясында)', textRu: 'Отмечается умеренная гиперемия кожных покровов лица', textKz: 'Бет терісінің орташа гиперемиясы байқалады' },
+                { id: 'pale', ru: 'Бледные, прохладные', kz: 'Бозғылт, салқын', textRu: 'Кожные покровы бледные, умеренно влажные', textKz: 'Тері жабындары бозғылт, орташа ылғалды' }
+            ],
+            systems: [
+                { id: 'resp_ok', ru: 'Дыхание везикулярное, хрипов нет', kz: 'Тынысы везикулярлы, сырылдар жоқ', textRu: 'В лёгких дыхание везикулярное, хрипов нет', textKz: 'Өкпеде везикулярлы тыныс, сырылдар жоқ' },
+                { id: 'cardio_ok', ru: 'Тоны сердца приглушены, ритмичные', kz: 'Жүрек тондары бәсеңдеген, ырғақты', textRu: 'Тоны сердца приглушены, ритмичные', textKz: 'Жүрек тондары бәсеңдеген, ырғақты' },
+                { id: 'conscious_clear', ru: 'Сознание ясное (ШКГ 15 б.), очаговых знаков нет', kz: 'Есі анық (ГКШ 15 б.), ошақтық белгілер жоқ', textRu: 'Сознание ясное (ШКГ 15 баллов), очаговой неврологической симптоматики нет', textKz: 'Есі анық (ГКШ 15 балл), ошақтық неврологиялық симптоматика жоқ' }
+            ],
+            therapyChips: [
+                'Положение сидя с наклоном головы вперёд, холод на область переносицы',
+                'Туалет носовых ходов, прижатие крыльев носа к перегородке на 10–15 мин',
+                'Передняя тампонада носа марлевой турундой с Sol. Hydrogenii peroxydi 3% / гемостатической губкой',
+                'Sol. Acidi tranexamici 500–1000 mg в/в медленно',
+                'Sol. Etamsylati 12,5% — 2,0 ml (250 mg) в/в (в/м)',
+                'Tab. Captoprili 25 mg sublingually (коррекция АД)',
+                'Sol. Urapidili 25 mg в/в медленно под контролем АД'
+            ],
+            hemostasisRes: [
+                { id: 'stopped', ru: 'Кровотечение остановлено полностью', kz: 'Қан кету толығымен тоқтатылды', textRu: 'Кровотечение полностью остановлено, рецидива при контрольном осмотре ротоглотки нет', textKz: 'Қан кету толығымен тоқтатылды, ауыз-жұтқыншақты бақылау кезінде қайталануы жоқ' },
+                { id: 'tampon_holds', ru: 'Гемостаз на переднем тампоне (стабильно)', kz: 'Алдыңғы тампонда гемостаз (тұрақты)', textRu: 'На фоне передней тампонады наружное кровотечение остановлено, по задней стенке глотки подтекания крови нет', textKz: 'Алдыңғы тампонада аясында сыртқы қан кету тоқтатылды, жұтқыншақтың артқы қабырғасымен қан ағуы жоқ' },
+                { id: 'continues', ru: 'Кровотечение продолжается (транспортировка)', kz: 'Қан кету жалғасуда (тасымалдау)', textRu: 'Несмотря на проведённые мероприятия, сохраняется подтекание крови — начата экстренная транспортировка в ЛОР-стационар', textKz: 'Жүргізілген шараларға қарамастан қан ағуы сақталуда — ЛОР-стационарға шұғыл тасымалдау басталды' }
+            ]
+        };
+
+        // Состояние формы
+        let selected = {
+            cause: new Set(['hypertension']),
+            redFlags: new Set(),
+            side: 'right',
+            source: 'kisselbach_active',
+            pharynx: 'clean',
+            condition: 'satisfactory',
+            skin: 'hyperemia',
+            systems: new Set(['resp_ok', 'cardio_ok', 'conscious_clear']),
+            hemostasisRes: 'stopped'
+        };
+
+        // ═══════════════════════════════════════════════════════════
+        // ПЕРЕКЛЮЧЕНИЕ ЯЗЫКА И РЕНДЕРИНГ ЧИПОВ
+        // ═══════════════════════════════════════════════════════════
+        function setLang(l) {
+            lang = l;
+            try {
+                localStorage.setItem('epistaxis_smp_lang', l);
+                localStorage.setItem('smp_portal_lang', l);
+            } catch (e) {}
+
+            updateLangUI();
+            renderAllGroups();
+            renderCert();
+            updateAll();
+        }
+
+        function updateLangUI() {
+            const cls = active => 'px-2.5 py-1.5 text-xs font-bold transition ' + (active ? 'bg-white text-medical-700' : 'text-white/85 hover:bg-white/10');
+            document.getElementById('btn-lang-ru').className = cls(lang === 'ru');
+            document.getElementById('btn-lang-kz').className = cls(lang === 'kz');
+
+            document.getElementById('hdr-title').textContent = K('Носовое кровотечение (Эпистаксис)', 'Мұрыннан қан кету (Эпистаксис)');
+            document.getElementById('hdr-sub').textContent = K('Передняя/задняя локализация, шоковый индекс, контроль АД и гемостаз', 'Алдыңғы/артқы орналасуы, шок индексі, ҚҚ бақылау және гемостаз');
+            document.getElementById('btn-reset-text').textContent = K('Сброс', 'Тазалау');
+
+            document.getElementById('s1-title').textContent = K('1. Гемодинамика и анамнез кровотечения', '1. Гемодинамика және қан кету анамнезі');
+            document.getElementById('lbl-sbp').textContent = K('САД (мм рт.ст.):', 'СҚҚ (сын.бағ.мм):');
+            document.getElementById('lbl-dbp').textContent = K('ДАД (мм рт.ст.):', 'ДҚҚ (сын.бағ.мм):');
+            document.getElementById('lbl-hr').textContent = K('ЧСС (уд/мин):', 'ЖСЖ (соққы/мин):');
+            document.getElementById('lbl-duration').textContent = K('Длительность носового кровотечения:', 'Мұрыннан қан кету ұзақтығы:');
+            document.getElementById('lbl-volume').textContent = K('Ориентировочный объём кровопотери:', 'Қан жоғалтудың шамамен көлемі:');
+            document.getElementById('lbl-cause').textContent = K('Вероятная причина и сопутствующий фон:', 'Ықтимал себебі және қосалқы фон:');
+            document.getElementById('lbl-selfmed').textContent = K('Меры до приезда бригады СМП:', 'ЖМЖ бригадасы келгенге дейінгі шаралар:');
+
+            document.getElementById('s2-title').textContent = K('2. Скрининг жизнеугрожающих состояний («Красные флаги»)', '2. Өмірге қауіп төндіретін жағдайлар скринингі («Қызыл жалаушалар»)');
+            document.getElementById('s2-sub').textContent = K('Наличие любого признака требует экстренной госпитализации в ЛОР-стационар / ОРИТ', 'Кез келген белгінің болуы ЛОР-стационарға / ОРИТ-ке шұғыл госпитализацияны талап етеді');
+
+            document.getElementById('s3-title').textContent = K('3. Локальный ЛОР-статус (Status localis) и осмотр', '3. Жергілікті ЛОР-статус (Status localis) және қарау');
+            document.getElementById('lbl-side').textContent = K('Сторона кровотечения:', 'Қан кету жағы:');
+            document.getElementById('lbl-source').textContent = K('Источник и интенсивность (риноскопия):', 'Қан кету көзі және қарқындылығы (риноскопия):');
+            document.getElementById('lbl-pharynx').textContent = K('Осмотр ротоглотки (фарингоскопия):', 'Ауыз-жұтқыншақты қарау (фарингоскопия):');
+            document.getElementById('lbl-condition').textContent = K('Общее состояние:', 'Жалпы жағдайы:');
+            document.getElementById('lbl-skin').textContent = K('Кожные покровы:', 'Тері жабындары:');
+            document.getElementById('lbl-systems').textContent = K('Дыхательная и сердечно-сосудистая системы:', 'Тыныс алу және жүрек-қантамыр жүйелері:');
+
+            document.getElementById('s4-title').textContent = K('4. Гемостаз, терапия СМП и контроль в динамике', '4. Гемостаз, ЖМЖ емі және динамикада бақылау');
+            document.getElementById('lbl-therapy').textContent = K('Проведённые мероприятия и медикаменты (нажмите для добавления):', 'Жүргізілген шаралар мен дәрі-дәрмектер (қосу үшін басыңыз):');
+            document.getElementById('lbl-hemostasis-res').textContent = K('Результат гемостаза:', 'Гемостаз нәтижесі:');
+            document.getElementById('lbl-bp-after').textContent = K('АД и ЧСС после помощи (динамика):', 'Көмектен кейінгі ҚҚ және ЖСЖ (динамика):');
+
+            document.getElementById('s6-title').textContent = K('Готовый текст для карты вызова (Status localis):', 'Шақыру картасына дайын мәтін (Status localis):');
+            document.getElementById('btn-copy-small').textContent = K('Копировать', 'Көшіру');
+            document.getElementById('btn-copy-main').textContent = K('Скопировать Status localis в карту', 'Status localis-ті картаға көшіру');
+        }
+
+        function renderAllGroups() {
+            renderMultiGroup('group-cause', OPTIONS.cause, selected.cause);
+
+            // Self-med chips
+            const selfMedBox = document.getElementById('group-selfmed-chips');
+            selfMedBox.innerHTML = '';
+            OPTIONS.selfMedChips.forEach(item => {
+                const label = K(item.ru, item.kz);
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 hover:bg-medical-50 text-slate-700 hover:text-medical-700 border border-slate-200 transition active:scale-95';
+                btn.textContent = `+ ${label}`;
+                btn.onclick = () => {
+                    const inp = document.getElementById('selfMedInput');
+                    const cur = inp.value.trim();
+                    inp.value = cur ? `${cur}, ${label}` : label;
+                    updateAll();
+                };
+                selfMedBox.appendChild(btn);
+            });
+
+            // Multi-select: red flags
+            const rfBox = document.getElementById('group-redflags');
+            rfBox.innerHTML = '';
+            OPTIONS.redFlags.forEach(opt => {
+                const active = selected.redFlags.has(opt.id);
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium border transition cursor-pointer select-none active:scale-95 text-left ' +
+                    (active
+                        ? 'bg-red-100 text-red-900 border-red-500 shadow-sm'
+                        : 'bg-white text-slate-700 border-slate-300 hover:bg-red-50/50 hover:border-red-300');
+                btn.innerHTML = `${active ? checkIconSvg() : ''}<span class="text-rose-600 font-bold">!</span><span>${K(opt.ru, opt.kz)}</span>`;
+                btn.onclick = () => {
+                    if (active) selected.redFlags.delete(opt.id);
+                    else selected.redFlags.add(opt.id);
+                    renderAllGroups();
+                    updateAll();
+                };
+                rfBox.appendChild(btn);
+            });
+
+            renderSingleGroup('group-side', OPTIONS.side, selected.side, val => {
+                selected.side = val;
+                renderAllGroups();
+                updateAll();
+            });
+            renderSingleGroup('group-source', OPTIONS.source, selected.source, val => {
+                selected.source = val;
+                renderAllGroups();
+                updateAll();
+            });
+            renderSingleGroup('group-pharynx', OPTIONS.pharynx, selected.pharynx, val => {
+                selected.pharynx = val;
+                renderAllGroups();
+                updateAll();
+            });
+            renderSingleGroup('group-condition', OPTIONS.condition, selected.condition, val => {
+                selected.condition = val;
+                renderAllGroups();
+                updateAll();
+            });
+            renderSingleGroup('group-skin', OPTIONS.skin, selected.skin, val => {
+                selected.skin = val;
+                renderAllGroups();
+                updateAll();
+            });
+            renderMultiGroup('group-systems', OPTIONS.systems, selected.systems);
+
+            // Therapy chips
+            const thBox = document.getElementById('group-therapy-chips');
+            thBox.innerHTML = '';
+            OPTIONS.therapyChips.forEach(drug => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'px-2.5 py-1 rounded-lg text-xs font-medium bg-medical-50/80 hover:bg-medical-100 text-medical-800 border border-medical-600/20 transition active:scale-95 text-left';
+                btn.textContent = `+ ${drug}`;
+                btn.onclick = () => {
+                    const ta = document.getElementById('therapyInput');
+                    const cur = ta.value.trim();
+                    if (!cur) ta.value = drug;
+                    else if (!cur.includes(drug)) ta.value = `${cur}; ${drug}`;
+                    updateAll();
+                };
+                thBox.appendChild(btn);
+            });
+
+            renderSingleGroup('group-hemostasis-res', OPTIONS.hemostasisRes, selected.hemostasisRes, val => {
+                selected.hemostasisRes = val;
+                renderAllGroups();
+                updateAll();
+            });
+        }
+
+        function renderSingleGroup(containerId, items, activeId, onSelect) {
+            const box = document.getElementById(containerId);
+            box.innerHTML = '';
+            items.forEach(opt => {
+                const active = opt.id === activeId;
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium border transition cursor-pointer select-none active:scale-95 text-left ' +
+                    (active ? 'bg-medical-100 text-medical-800 border-medical-600 shadow-sm' : 'bg-white text-slate-600 border-slate-300 hover:bg-slate-50');
+                btn.innerHTML = `${active ? checkIconSvg() : ''}<span>${K(opt.ru, opt.kz)}</span>`;
+                btn.onclick = () => onSelect(opt.id);
+                box.appendChild(btn);
+            });
+        }
+
+        function renderMultiGroup(containerId, items, activeSet) {
+            const box = document.getElementById(containerId);
+            box.innerHTML = '';
+            items.forEach(opt => {
+                const active = activeSet.has(opt.id);
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium border transition cursor-pointer select-none active:scale-95 text-left ' +
+                    (active ? 'bg-medical-100 text-medical-800 border-medical-600 shadow-sm' : 'bg-white text-slate-600 border-slate-300 hover:bg-slate-50');
+                btn.innerHTML = `${active ? checkIconSvg() : ''}<span>${K(opt.ru, opt.kz)}</span>`;
+                btn.onclick = () => {
+                    if (active) activeSet.delete(opt.id);
+                    else activeSet.add(opt.id);
+                    renderAllGroups();
+                    updateAll();
+                };
+                box.appendChild(btn);
+            });
+        }
+
+        // ═══════════════════════════════════════════════════════════
+        // КЛИНИЧЕСКАЯ ЛОГИКА: ШОКОВЫЙ ИНДЕКС, СВЕТОФОР И STATUS LOCALIS
+        // ═══════════════════════════════════════════════════════════
+        function updateAll() {
+            const sbp = parseInt(document.getElementById('sbp').value, 10);
+            const dbp = parseInt(document.getElementById('dbp').value, 10);
+            const hr = parseInt(document.getElementById('hr').value, 10);
+            const spo2 = parseInt(document.getElementById('spo2').value, 10);
+
+            const hasBp = !isNaN(sbp) && !isNaN(dbp);
+            const hasSi = !isNaN(sbp) && sbp > 0 && !isNaN(hr);
+            const shockIndex = hasSi ? +(hr / sbp).toFixed(2) : null;
+
+            const hasRedFlags = selected.redFlags.size > 0 ||
+                selected.source === 'deep_stream' ||
+                selected.hemostasisRes === 'continues' ||
+                (shockIndex !== null && shockIndex >= 0.9);
+
+            const isHighBp = hasBp && (sbp >= 160 || dbp >= 100);
+            const isModerateRisk = !hasRedFlags && (isHighBp || selected.hemostasisRes === 'tampon_holds' || selected.pharynx === 'trickle');
+
+            // 1. Бейдж шокового индекса Альговера
+            const siBadge = document.getElementById('shock-index-badge');
+            if (shockIndex === null) {
+                siBadge.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600';
+                siBadge.textContent = K('ШИ Альговера: —', 'Альговер ШИ: —');
+            } else if (shockIndex >= 1.0) {
+                siBadge.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-red-100 text-red-800 border border-red-300';
+                siBadge.textContent = K(`ШИ Альговера: ${shockIndex} (Дефицит ОЦК > 20–30%)`, `Альговер ШИ: ${shockIndex} (АҚК тапшылығы > 20–30%)`);
+            } else if (shockIndex >= 0.8) {
+                siBadge.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300';
+                siBadge.textContent = K(`ШИ Альговера: ${shockIndex} (Пограничный)`, `Альговер ШИ: ${shockIndex} (Шекаралық)`);
+            } else {
+                siBadge.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300';
+                siBadge.textContent = K(`ШИ Альговера: ${shockIndex} (Норма ≤ 0.7)`, `Альговер ШИ: ${shockIndex} (Қалыпты ≤ 0.7)`);
+            }
+
+            // 2. Светофор тяжести и тактика СМП
+            const tlBox = document.getElementById('traffic-light-box');
+            const tlIcon = document.getElementById('tl-icon');
+            const tlBadge = document.getElementById('tl-badge');
+            const tlMetric = document.getElementById('tl-metric');
+            const tlTitle = document.getElementById('tl-title');
+            const tlTactics = document.getElementById('tl-tactics');
+
+            tlMetric.textContent = shockIndex !== null
+                ? K(`Шоковый индекс: ${shockIndex}`, `Шок индексі: ${shockIndex}`)
+                : K('Введите САД и ЧСС для расчёта ШИ', 'ШИ есептеу үшін СҚҚ және ЖСЖ енгізіңіз');
+
+            if (hasRedFlags) {
+                tlBox.className = 'rounded-2xl p-5 border-2 shadow-sm transition-colors duration-200 bg-red-50 border-red-500';
+                tlIcon.className = 'w-10 h-10 rounded-xl bg-red-600 text-white flex items-center justify-center font-extrabold text-lg shrink-0';
+                tlIcon.textContent = '!';
+                tlBadge.className = 'text-xs font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-red-600 text-white';
+                tlBadge.textContent = K('КРАСНЫЙ — УГРОЗА МАССИВНОЙ КРОВОПОТЕРИ / ЗАДНЕЕ КРОВОТЕЧЕНИЕ', 'ҚЫЗЫЛ — КӨП ҚАН ЖОҒАЛТУ ҚАУПІ / АРТҚЫ ҚАН КЕТУ');
+                tlTitle.textContent = K('Высокий риск рецидива / гиповолемии! Экстренная госпитализация в ЛОР-отделение', 'Қайталану / гиповолемия қаупі жоғары! ЛОР-бөлімшесіне шұғыл госпитализация');
+                tlTactics.textContent = K(
+                    'Тактика: усадить с наклоном головы вперёд (при гипотонии — на бок для профилактики аспирации), передняя тугая тампонада носа, венозный доступ, транексамовая кислота 500–1000 мг в/в медленно. При гиповолемии (ШИ ≥ 0,9) — инфузия кристаллоидов. Экстренная транспортировка в дежурный ЛОР-стационар (для выполнения задней тампонады / коагуляции).',
+                    'Тактикасы: басын алға еңкейтіп отырғызу (гипотония кезінде — аспирацияның алдын алу үшін бүйіріне жатқызу), мұрынның алдыңғы тығыз тампонадасы, веналық қолжетімділік, транексам қышқылы 500–1000 мг к/і баяу. Дежурный ЛОР-стационарға шұғыл тасымалдау.'
+                );
+            } else if (isModerateRisk) {
+                tlBox.className = 'rounded-2xl p-5 border-2 shadow-sm transition-colors duration-200 bg-amber-50 border-amber-500';
+                tlIcon.className = 'w-10 h-10 rounded-xl bg-amber-500 text-white flex items-center justify-center font-extrabold text-lg shrink-0';
+                tlIcon.textContent = '⚠';
+                tlBadge.className = 'text-xs font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-amber-600 text-white';
+                tlBadge.textContent = K('ЖЁЛТЫЙ — КРОВОТЕЧЕНИЕ НА ФОНЕ АГ / ПЕРЕДНЯЯ ТАМПОНАДА', 'САРЫ — АГ АЯСЫНДАҒЫ ҚАН КЕТУ / АЛДЫҢҒЫ ТАМПОНАДА');
+                tlTitle.textContent = K('Требуется коррекция АД и контроль надёжности гемостаза', 'ҚҚ түзету және гемостаз сенімділігін бақылау қажет');
+                tlTactics.textContent = K(
+                    'Тактика: холод на переносицу, прижатие крыла носа или передняя тампонада с гемостатической губкой / H₂O₂ 3%. При повышенном АД — плавное снижение (каптоприл 25 мг сублингвально или урапидил в/в). Осмотр задней стенки глотки через 15–20 мин. При установленном марлевом тампоне — доставка в травмпункт/ЛОР-кабинет или актив в поликлинику для удаления тампона через 24 часа.',
+                    'Тактикасы: кеңсірікке суық басу, мұрын қанатын қысу немесе гемостатикалық губкамен / H₂O₂ 3% алдыңғы тампонада. ҚҚ жоғарылағанда — біртіндеп төмендету (каптоприл 25 мг тіл астына). 15–20 мин кейін жұтқыншақтың артқы қабырғасын қарау.'
+                );
+            } else {
+                tlBox.className = 'rounded-2xl p-5 border-2 shadow-sm transition-colors duration-200 bg-emerald-50 border-emerald-500/60';
+                tlIcon.className = 'w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-extrabold text-lg shrink-0';
+                tlIcon.textContent = '✓';
+                tlBadge.className = 'text-xs font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-600 text-white';
+                tlBadge.textContent = K('ЗЕЛЁНЫЙ — ПЕРЕДНИЙ ЭПИСТАКСИС КУПИРОВАН', 'ЖАСЫЛ — АЛДЫҢҒЫ ЭПИСТАКСИС ТОҚТАТЫЛДЫ');
+                tlTitle.textContent = K('Гемодинамика стабильна, кровотечение из зоны Киссельбаха остановлено', 'Гемодинамика тұрақты, Киссельбах аймағынан қан кету тоқтатылды');
+                tlTactics.textContent = K(
+                    'Тактика: оставлен на месте. Рекомендовано: покой в течение 2–3 часов, не сморкаться и не удалять кровяной сгусток из носового хода, увлажнение слизистой носа, контроль АД, плановая консультация оториноларинголога и терапевта ПМСП.',
+                    'Тактикасы: орнында қалдырылды. Ұсынылды: 2–3 сағат тыныштық, сіңбірмеу және мұрын жолынан қан ұйындысын алмау, мұрын шырышты қабатын ылғалдандыру, ҚҚ бақылау, МСАК оториноларингологы мен терапевтінің жоспарлы кеңесі.'
+                );
+            }
+
+            // 3. Формирование монолитного Status localis
+            buildStatusLocalis({ sbp, dbp, hr, spo2, hasBp, shockIndex, hasRedFlags });
+        }
+
+        function buildStatusLocalis({ sbp, dbp, hr, spo2, hasBp, shockIndex, hasRedFlags }) {
+            const parts = [];
+
+            // Жалобы, длительность, причина
+            const sideObj = OPTIONS.side.find(s => s.id === selected.side);
+            const dur = document.getElementById('duration').value.trim();
+            const vol = document.getElementById('volume').value.trim();
+
+            let intro = K(
+                `При осмотре предъявляет жалобы на кровотечение ${sideObj ? sideObj.textRu : 'из полости носа'}`,
+                `Қарау кезінде ${sideObj ? sideObj.textKz : 'мұрын қуысынан'} қан кетуге шағымданады`
+            );
+            if (dur) intro += K(` длительностью ${dur}`, ` ұзақтығы ${dur}`);
+            if (vol) intro += K(` (ориентировочный объём кровопотери — ${vol})`, ` (қан жоғалтудың шамамен көлемі — ${vol})`);
+            intro += '.';
+            parts.push(intro);
+
+            // Причина и фон
+            const causeList = OPTIONS.cause
+                .filter(c => selected.cause.has(c.id))
+                .map(c => K(c.textRu, c.textKz));
+            if (causeList.length > 0) {
+                parts.push(`${causeList.join('. ')}.`);
+            }
+
+            // Самопомощь до СМП
+            const selfMed = document.getElementById('selfMedInput').value.trim();
+            if (selfMed) {
+                parts.push(K(`До приезда бригады СМП: ${selfMed}.`, `ЖМЖ бригадасы келгенге дейін: ${selfMed}.`));
+            }
+
+            // Локальный ЛОР-статус
+            const sourceObj = OPTIONS.source.find(s => s.id === selected.source);
+            const pharynxObj = OPTIONS.pharynx.find(p => p.id === selected.pharynx);
+            if (sourceObj) {
+                parts.push(K(
+                    `Status localis (ЛОР-осмотр): при передней риноскопии ${sourceObj.textRu}.`,
+                    `Status localis (ЛОР-қарау): алдыңғы риноскопияда ${sourceObj.textKz}.`
+                ));
+            }
+            if (pharynxObj) {
+                parts.push(`${K(pharynxObj.textRu, pharynxObj.textKz)}.`);
+            }
+
+            // Общее состояние, кожа, системы
+            const condObj = OPTIONS.condition.find(c => c.id === selected.condition);
+            const skinObj = OPTIONS.skin.find(s => s.id === selected.skin);
+            if (condObj) parts.push(`${K(condObj.textRu, condObj.textKz)}.`);
+            if (skinObj) parts.push(`${K(skinObj.textRu, skinObj.textKz)}.`);
+
+            const sysList = OPTIONS.systems
+                .filter(s => selected.systems.has(s.id))
+                .map(s => K(s.textRu, s.textKz));
+            if (sysList.length > 0) {
+                parts.push(`${sysList.join('. ')}.`);
+            }
+
+            // Витальные показатели и шоковый индекс
+            const vitals = [];
+            if (hasBp) vitals.push(`АД ${sbp}/${dbp} мм рт.ст.`);
+            if (!isNaN(hr)) vitals.push(`ЧСС ${hr} уд/мин`);
+            if (!isNaN(spo2)) vitals.push(`SpO₂ ${spo2}%`);
+            if (shockIndex !== null) vitals.push(K(`шоковый индекс Альговера ${shockIndex}`, `Альговер шок индексі ${shockIndex}`));
+            if (vitals.length > 0) {
+                parts.push(K(`Гемодинамика при осмотре: ${vitals.join(', ')}.`, `Қарау кезіндегі гемодинамика: ${vitals.join(', ')}.`));
+            }
+
+            // Красные флаги
+            if (selected.redFlags.size > 0) {
+                const rfList = OPTIONS.redFlags
+                    .filter(r => selected.redFlags.has(r.id))
+                    .map(r => r.textRu);
+                parts.push(K(
+                    `Выявлены осложняющие факторы: ${rfList.join('; ')}.`,
+                    `Асқындырушы факторлар анықталды: ${rfList.join('; ')}.`
+                ));
+            }
+
+            // Оказанная помощь и результат гемостаза
+            const therapy = document.getElementById('therapyInput').value.trim();
+            if (therapy) {
+                parts.push(K(`Оказана помощь: ${therapy}.`, `Көрсетілген көмек: ${therapy}.`));
+            }
+
+            const resObj = OPTIONS.hemostasisRes.find(r => r.id === selected.hemostasisRes);
+            if (resObj) {
+                parts.push(`${K(resObj.textRu, resObj.textKz)}.`);
+            }
+
+            const bpAfter = document.getElementById('bpAfter').value.trim();
+            if (bpAfter) {
+                parts.push(K(`В динамике: ${bpAfter}.`, `Динамикада: ${bpAfter}.`));
+            }
+
+            document.getElementById('report-preview').textContent = parts.join(' ');
+        }
+
+        // ═══════════════════════════════════════════════════════════
+        // СЕРТИФИКАЦИОННЫЙ ЗНАК (КГП «ОССМП» УЗКО)
+        // ═══════════════════════════════════════════════════════════
+        const CERT_ORG = 'КГП «ОССМП» УЗКО';
+        function renderCert() {
+            const c = '#006684', c2 = '#005068', bg = '#f0f7fa';
+            const ring = K('УЧЕБНО-СИМУЛЯЦИОННЫЙ ЦЕНТР', 'ОҚУ-СИМУЛЯЦИЯЛЫҚ ОРТАЛЫҒЫ');
+            const uid = 'cs' + Math.random().toString(36).slice(2, 7);
+            const svg = `<svg width="78" height="78" viewBox="0 0 120 120" role="img" style="flex-shrink:0">
+              <defs>
+                <path id="${uid}t" d="M19.9,80.43 A45,45 0 1,1 100.1,80.43" />
+                <path id="${uid}b" d="M19.32,86.41 A48.5,48.5 0 0,0 100.68,86.41" />
+              </defs>
+              <circle cx="60" cy="60" r="58" fill="${bg}" stroke="${c}" stroke-width="2.5"/>
+              <circle cx="60" cy="60" r="37" fill="none" stroke="${c}" stroke-width="1.2"/>
+              <circle cx="60" cy="60" r="54" fill="none" stroke="${c}" stroke-width="0.8" stroke-dasharray="2 2.2"/>
+              <text font-family="Inter, Arial, sans-serif" font-size="${lang === 'kz' ? 8 : 7.6}" font-weight="700" fill="${c2}" letter-spacing="0.5">
+                <textPath href="#${uid}t" startOffset="50%" text-anchor="middle">${ring}</textPath>
+              </text>
+              <text font-family="Inter, Arial, sans-serif" font-size="8.6" font-weight="800" fill="${c2}" letter-spacing="0.6">
+                <textPath href="#${uid}b" startOffset="50%" text-anchor="middle">${CERT_ORG}</textPath>
+              </text>
+              <path d="M53 40 h14 v13 h13 v14 h-13 v13 h-14 v-13 h-13 v-14 h13 z" fill="${c}" opacity="0.92"/>
+              <path d="M51 60 l6 6 l12 -13" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+              <text x="60" y="91" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="8" font-weight="800" fill="${c2}" letter-spacing="1">${K('СМП', 'ЖМЖ')}</text>
+            </svg>`;
+
+            document.getElementById('cert-badge').innerHTML = `${svg}
+              <div class="min-w-0">
+                <div class="text-[11px] font-semibold text-medical-600 tracking-wide">${K('Сертифицировано', 'Сертификатталған')}</div>
+                <div class="text-sm sm:text-base font-bold text-slate-800 leading-snug">${K('Учебно-симуляционный центр', 'Оқу-симуляциялық орталығы')}<br>${CERT_ORG}</div>
+                <div class="text-xs text-slate-500 mt-0.5">${K('Шаблон карты вызова СМП: Носовое кровотечение (эпистаксис)', 'ЖМЖ шақыру картасының үлгісі: Мұрыннан қан кету (эпистаксис)')}</div>
+              </div>`;
+        }
+
+        // ═══════════════════════════════════════════════════════════
+        // КОПИРОВАНИЕ И СБРОС
+        // ═══════════════════════════════════════════════════════════
+        function copyReport() {
+            const text = document.getElementById('report-preview').textContent;
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+                document.execCommand('copy');
+                showToast(K('Status localis скопирован в буфер обмена', 'Status localis алмасу буферіне көшірілді'));
+            } catch (e) {
+                showToast(K('Не удалось скопировать текст', 'Мәтінді көшіру мүмкін болмады'));
+            }
+            document.body.removeChild(ta);
+        }
+
+        function resetForm() {
+            ['sbp', 'dbp', 'hr', 'spo2', 'duration', 'volume', 'selfMedInput', 'therapyInput', 'bpAfter'].forEach(id => {
+                document.getElementById(id).value = '';
+            });
+            selected = {
+                cause: new Set(['hypertension']),
+                redFlags: new Set(),
+                side: 'right',
+                source: 'kisselbach_active',
+                pharynx: 'clean',
+                condition: 'satisfactory',
+                skin: 'hyperemia',
+                systems: new Set(['resp_ok', 'cardio_ok', 'conscious_clear']),
+                hemostasisRes: 'stopped'
+            };
+            renderAllGroups();
+            updateAll();
+            showToast(K('Форма сброшена', 'Пішін тазартылды'));
+        }
+
+        function checkIconSvg() {
+            return `<svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg>`;
+        }
+
+        let toastTimer;
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-message').textContent = msg;
+            toast.classList.remove('opacity-0');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => toast.classList.add('opacity-0'), 2300);
+        }
+
+        // Инициализация
+        updateLangUI();
+        renderAllGroups();
+        renderCert();
+        updateAll();
+    </script>
+    <script>
+        window.addEventListener("message", event => {
+            if (event.data?.type !== "smp-reset-template") return;
+            if (typeof resetForm === "function") resetForm();
+            else if (typeof askResetForm === "function") askResetForm();
+        });
+    </script>
+</body>
+</html>
