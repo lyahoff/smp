@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Перелом челюсти и травма ЧЛО — Карта вызова СМП</title>
+    <!-- Подключение Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Шрифт Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: {
+                        medical: {
+                            50: '#f0f7fa',
+                            100: '#d9ecf4',
+                            600: '#006684',
+                            700: '#005068',
+                            800: '#003c4e',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        input[type='number']::-webkit-inner-spin-button,
+        input[type='number']::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type='number'] {
+            -moz-appearance: textfield;
+        }
+        html.smp-embedded body > header { display: none !important; }
+    </style>
+    <script>
+        if (new URLSearchParams(location.search).has("embed")) {
+            document.documentElement.classList.add("smp-embedded");
+        }
+    </script>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased pb-28">
+
+    <!-- 1. Верхняя шапка -->
+    <header class="bg-medical-600 text-white sticky top-0 z-20 shadow-md">
+        <div class="max-w-3xl mx-auto px-4 py-3.5 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-8 h-8 rounded-xl bg-white/15 flex items-center justify-center shrink-0">
+                    <svg class="w-5 h-5 text-sky-100" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+                    </svg>
+                </div>
+                <div class="min-w-0">
+                    <h1 id="hdr-title" class="text-base sm:text-lg font-bold tracking-tight leading-tight truncate">Перелом челюсти и травма ЧЛО (МКБ-10: S02.4 / S02.6)</h1>
+                    <p id="hdr-sub" class="text-[11px] text-sky-100/85 truncate">Оценка дислокационной асфиксии, окклюзии, ЧМТ, Status localis и тактика СМП</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 shrink-0">
+                <div class="flex rounded-lg overflow-hidden border border-white/40" role="group" aria-label="Язык / Тіл">
+                    <button type="button" id="btn-lang-ru" onclick="setLang('ru')">RU</button>
+                    <button type="button" id="btn-lang-kz" onclick="setLang('kz')">ҚАЗ</button>
+                </div>
+                <button type="button" onclick="resetForm()" title="Сбросить все поля" class="flex items-center gap-1.5 bg-medical-700 hover:bg-medical-800 active:scale-95 transition px-3 py-1.5 rounded-lg text-sm font-medium shrink-0">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                    </svg>
+                    <span id="btn-reset-text" class="hidden sm:inline">Сброс</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Основной контейнер -->
+    <main class="max-w-3xl mx-auto px-4 pt-5 space-y-5">
+
+        <!-- БЛОК 1: Витальные показатели, ШКГ и обстоятельства травмы -->
+        <section class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <h2 id="s1-title" class="text-base sm:text-lg font-bold text-medical-600">1. Витальные показатели, ШКГ и обстоятельства травмы</h2>
+                <span id="trauma-badge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600">ШКГ: 15 б.</span>
+            </div>
+
+            <!-- Витальные показатели -->
+            <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
+                <div>
+                    <label id="lbl-sbp" class="block text-xs font-semibold text-slate-600 mb-1">САД (мм рт.ст.):</label>
+                    <input type="number" id="sbp" inputmode="numeric" placeholder="125" oninput="updateAll()"
+                        class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-bold text-slate-800 focus:border-medical-600 focus:ring-2 focus:ring-medical-600/20 outline-none transition">
+                </div>
+                <div>
+                    <label id="lbl-dbp" class="block text-xs font-semibold text-slate-600 mb-1">ДАД (мм рт.ст.):</label>
+                    <input type="number" id="dbp" inputmode="numeric" placeholder="80" oninput="updateAll()"
+                        class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-bold text-slate-800 focus:border-medical-600 focus:ring-2 focus:ring-medical-600/20 outline-none transition">
+                </div>
+                <div>
+                    <label id="lbl-hr" class="block text-xs font-semibold text-slate-600 mb-1">ЧСС (уд/мин):</label>
+                    <input type="number" id="hr" inputmode="numeric" placeholder="94" oninput="updateAll()"
+                        class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-semibold focus:border-medical-600 focus:ring-2 focus:ring-medical-600/20 outline-none transition">
+                </div>
+                <div>
+                    <label id="lbl-spo2" class="block text-xs font-semibold text-slate-600 mb-1">SpO₂ (%):</label>
+                    <input type="number" id="spo2" inputmode="numeric" placeholder="98" oninput="updateAll()"
+                        class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-semibold focus:border-medical-600 focus:ring-2 focus:ring-medical-600/20 outline-none transition">
+                </div>
+                <div class="col-span-2 sm:col-span-1">
+                    <label id="lbl-gcs" class="block text-xs font-bold text-medical-700 mb-1">ШКГ (баллы):</label>
+                    <input type="number" min="3" max="15" id="gcs" inputmode="numeric" value="15" oninput="updateAll()"
+                        class="w-full rounded-xl border-2 border-medical-600/50 bg-medical-50/40 px-3 py-2.5 text-sm font-extrabold text-medical-800 focus:bg-white focus:border-medical-600 focus:ring-2 focus:ring-medical-600/20 outline-none transition">
+                </div>
+            </div>
+
+            <!-- Время и механизм травмы -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div>
+                    <label id="lbl-time" class="block text-xs font-semibold text-slate-600 mb-1">Время получения травмы:</label>
+                    <input type="text" id="traumaTime" placeholder="около 40 минут назад / 2 часа назад" oninput="updateAll()"
+                        class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:border-medical-600 focus:ring-2 focus:ring-medical-600/20 outline-none transition">
+                </div>
+                <div>
+                    <label id="lbl-mechanism" class="block text-xs font-semibold text-slate-600 mb-1">Механизм и обстоятельства травмы:</label>
+                    <input type="text" id="mechanism" placeholder="удар в область нижней челюсти, падение с высоты роста, ДТП" oninput="updateAll()"
+                        class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:border-medical-600 focus:ring-2 focus:ring-medical-600/20 outline-none transition">
+                </div>
+            </div>
+
+            <!-- Сопутствующая ЧМТ -->
+            <div>
+                <label id="lbl-cns" class="block text-xs font-semibold text-slate-600 mb-1.5">Скрининг сопутствующей ЧМТ и травмы шейного отдела позвоночника:</label>
+                <div class="flex flex-wrap gap-2" id="group-cns"></div>
+            </div>
+        </section>
+
+        <!-- БЛОК 2: Жизнеугрожающие осложнения травмы ЧЛО («красные флаги») -->
+        <section class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 space-y-3.5">
+            <div>
+                <h2 id="s2-title" class="text-base sm:text-lg font-bold text-rose-700">2. Скрининг асфиксии, кровотечения и «красных флагов» травмы ЧЛО</h2>
+                <p id="s2-sub" class="text-xs text-slate-500 mt-0.5">Угроза дислокационной/аспирационной асфиксии, перелом основания черепа или двусторонний перелом н/ч требуют немедленных мер по защите ВДП</p>
+            </div>
+
+            <div class="flex flex-wrap gap-2" id="group-redflags"></div>
+        </section>
+
+        <!-- БЛОК 3: Локализация перелома и Status localis -->
+        <section class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 space-y-4">
+            <h2 id="s3-title" class="text-base sm:text-lg font-bold text-medical-600">3. Локализация повреждения и объективный статус (Status localis)</h2>
+
+            <!-- Локализация перелома -->
+            <div>
+                <label id="lbl-loc" class="block text-xs font-semibold text-slate-600 mb-1.5">Предполагаемая локализация перелома / травмы:</label>
+                <div class="flex flex-wrap gap-2" id="group-loc"></div>
+            </div>
+
+            <!-- Прикус (окклюзия) и общее состояние -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label id="lbl-occlusion" class="block text-xs font-semibold text-slate-600 mb-1.5">Прикус (окклюзия зубных рядов):</label>
+                    <div class="flex flex-wrap gap-2" id="group-occlusion"></div>
+                </div>
+                <div>
+                    <label id="lbl-condition" class="block text-xs font-semibold text-slate-600 mb-1.5">Общее состояние:</label>
+                    <div class="flex flex-wrap gap-2" id="group-condition"></div>
+                </div>
+            </div>
+
+            <hr class="border-slate-100">
+
+            <!-- Клинические признаки перелома челюсти -->
+            <div>
+                <label id="lbl-signs" class="block text-xs font-semibold text-slate-600 mb-1.5">Объективные признаки повреждения челюстно-лицевой области (Status localis):</label>
+                <div class="flex flex-wrap gap-2" id="group-signs"></div>
+            </div>
+        </section>
+
+        <!-- БЛОК 4: Помощь на ДГЭ и транспортная иммобилизация -->
+        <section class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 space-y-4">
+            <h2 id="s4-title" class="text-base sm:text-lg font-bold text-medical-600">4. Помощь на ДГЭ и транспортная иммобилизация</h2>
+
+            <!-- Быстрые чипы помощи СМП -->
+            <div>
+                <label id="lbl-therapy" class="block text-xs font-semibold text-slate-600 mb-1.5">Проведённые мероприятия и обезболивание (нажмите для добавления):</label>
+                <div class="flex flex-wrap gap-1.5 mb-2" id="group-therapy-chips"></div>
+                <textarea id="therapyInput" rows="2" placeholder="Sol. Ketorolaci 30 mg (1,0 ml) в/м, холод локально, транспортная иммобилизация нижней челюсти пращевидной повязкой..." oninput="updateAll()"
+                    class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:border-medical-600 focus:ring-2 focus:ring-medical-600/20 outline-none transition resize-y"></textarea>
+            </div>
+        </section>
+
+        <!-- БЛОК 5: СВЕТОФОР ТЯЖЕСТИ И ТАКТИКА БРИГАДЫ СМП -->
+        <section id="traffic-light-box" class="rounded-2xl p-5 border-2 shadow-sm transition-colors duration-200 bg-amber-50 border-amber-500">
+            <div class="flex items-start gap-3">
+                <div id="tl-icon" class="w-10 h-10 rounded-xl bg-amber-500 text-white flex items-center justify-center font-extrabold text-lg shrink-0">
+                    ⚠
+                </div>
+                <div class="space-y-1.5 min-w-0 flex-1">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span id="tl-badge" class="text-xs font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-amber-600 text-white">ЖЁЛТЫЙ — ИЗОЛИРОВАННЫЙ ПЕРЕЛОМ ЧЕЛЮСТИ БЕЗ УГРОЗЫ ВДП</span>
+                        <span id="tl-route-badge" class="text-xs font-bold text-slate-700 bg-white/80 px-2.5 py-0.5 rounded-lg border border-black/10"></span>
+                    </div>
+                    <h3 id="tl-title" class="text-base font-bold text-slate-900"></h3>
+                    <p id="tl-tactics" class="text-xs sm:text-sm text-slate-700 leading-relaxed"></p>
+                </div>
+            </div>
+        </section>
+
+        <!-- БЛОК 6: МОНОЛИТНЫЙ STATUS LOCALIS ДЛЯ КАРТЫ ВЫЗОВА -->
+        <section class="bg-medical-50 rounded-2xl p-5 border border-medical-600/25 shadow-sm">
+            <div class="flex items-center justify-between gap-2 mb-2.5">
+                <h3 id="s6-title" class="text-sm font-bold text-medical-700">Готовый текст для карты вызова (Status localis):</h3>
+                <button type="button" onclick="copyReport()" class="shrink-0 text-xs font-semibold text-medical-700 bg-white hover:bg-medical-100 px-3 py-1.5 rounded-lg border border-medical-600/30 transition flex items-center gap-1.5">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2"></path>
+                    </svg>
+                    <span id="btn-copy-small">Копировать</span>
+                </button>
+            </div>
+            <div id="report-preview" class="font-sans text-sm text-slate-800 leading-relaxed bg-white p-4 rounded-xl border border-slate-200/80 select-all"></div>
+        </section>
+
+        <!-- БЛОК 7: Сертификационный знак учебного центра -->
+        <section id="cert-badge" class="flex items-center gap-4 bg-white rounded-2xl p-4 border border-medical-600/25 shadow-sm"></section>
+
+    </main>
+
+    <!-- Закреплённая нижняя панель -->
+    <div class="fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur-md border-t border-slate-200 p-3.5 z-20 shadow-lg">
+        <div class="max-w-3xl mx-auto">
+            <button type="button" onclick="copyReport()" class="w-full bg-medical-600 hover:bg-medical-700 active:scale-[0.99] text-white font-semibold py-3.5 px-6 rounded-xl shadow-md flex items-center justify-center gap-2 transition text-base">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"></path>
+                </svg>
+                <span id="btn-copy-main">Скопировать Status localis в карту</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Toast уведомление -->
+    <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-sm font-medium px-4 py-2.5 rounded-xl shadow-xl opacity-0 pointer-events-none transition-opacity duration-200 z-50 flex items-center gap-2">
+        <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path>
+        </svg>
+        <span id="toast-message">Скопировано в буфер обмена</span>
+    </div>
+
+    <script>
+        // ═══════════════════════════════════════════════════════════
+        // ЯЗЫК И СЛОВАРИ (RU / ҚАЗ)
+        // ═══════════════════════════════════════════════════════════
+        let lang = 'ru';
+        try {
+            if (localStorage.getItem('jaw_fracture_facial_trauma_smp_lang') === 'kz' || localStorage.getItem('smp_portal_lang') === 'kz') {
+                lang = 'kz';
+            }
+        } catch (e) {}
+
+        const K = (ru, kz) => lang === 'kz' ? kz : ru;
+
+        const OPTIONS = {
+            cns: [
+                {
+                    id: 'no_tbi',
+                    ru: 'Потери сознания и тошноты/рвоты не было, очаговой симптоматики нет',
+                    kz: 'Есін жоғалту және жүрек айну/құсу болмаған, ошақты симптоматика жоқ',
+                    textRu: 'Факт потери сознания отрицает; на момент осмотра в ясном сознании, очаговой неврологической и менингеальной симптоматики не выявлено',
+                    textKz: 'Есін жоғалту фактісін жоққа шығарады; қарау сәтінде есі анық, ошақты неврологиялық және менингеальды симптоматика анықталған жоқ'
+                },
+                {
+                    id: 'concussion_suspect',
+                    ru: 'Кратковременная потеря сознания / ретроградная амнезия (подозрение на ЗЧМТ / СГМ)',
+                    kz: 'Қысқа мерзімді есін жоғалту / ретроградты амнезия (ЖБМЖ / БШ күдігі)',
+                    textRu: 'Со слов очевидцев / пациента отмечалась кратковременная утрата сознания после удара, головная боль и головокружение (сочетанная ЗЧМТ — сотрясение головного мозга)',
+                    textKz: 'Куәгерлердің / пациенттің айтуынша соққыдан кейін қысқа мерзімді есін жоғалту, бас ауруы және бас айналу байқалған (қосарланған ЖБМЖ — бас миының шайқалуы)'
+                },
+                {
+                    id: 'cervical_pain',
+                    ru: 'Боль в шейном отделе позвоночника (необходима фиксация воротником Шанца)',
+                    kz: 'Омыртқаның мойын бөлігіндегі ауырсыну (Шанц жағасымен бекіту қажет)',
+                    textRu: 'Предъявляет жалобы на болезненность в шейном отделе позвоночника (требуется иммобилизация шейным воротником)',
+                    textKz: 'Омыртқаның мойын бөлігіндегі ауырсынуға шағымданады (мойын жағасымен иммобилизация қажет)'
+                }
+            ],
+            redFlags: [
+                {
+                    id: 'dislocation_asphyxia',
+                    ru: 'Двусторонний ментальный перелом н/ч со смещением и западением языка (дислокационная асфиксия)',
+                    kz: 'Төменгі жақтың ығысумен екі жақты ментальды сынуы және тілдің артқа кетуі (дислокациялық асфиксия)',
+                    textRu: 'двусторонний перелом подбородочного отдела нижней челюсти со смещением фрагментов назад и угрозой дислокационной асфиксии (пращевидная повязка ПРОТИВОПОКАЗАНА!)'
+                },
+                {
+                    id: 'skull_base_liquorrhea',
+                    ru: 'Симптом «очков», носовая/ушная ликворея или кровотечение (перелом основания черепа / Ле-Фор II–III)',
+                    kz: '«Көзілдірік» симптомы, мұрыннан/құлақтан ликворея немесе қан кету (бас сүйек негізінің сынуы / Ле-Фор II–III)',
+                    textRu: 'клинические признаки перелома верхней челюсти по типу Ле-Фор II–III / перелома основания черепа (симптом «очков», носовое кровотечение с примесью ликвора)'
+                },
+                {
+                    id: 'profuse_bleeding_aspiration',
+                    ru: 'Интенсивное кровотечение в полость рта / носоглотку с угрозой аспирации',
+                    kz: 'Аспирация қаупімен ауыз қуысына / мұрын-жұтқыншаққа қарқынды қан кету',
+                    textRu: 'продолжающееся интенсивное кровотечение в полость рта и ротоглотку с риском аспирационной асфиксии'
+                },
+                {
+                    id: 'vision_diplopia',
+                    ru: 'Диплопия, ограничение подвижности глазного яблока, онемение подглазничной области (перелом скулоорбитального комплекса)',
+                    kz: 'Диплопия, көз алмасы қозғалғыштығының шектелуі, көз асты аймағының ұюы (бет сүйек-көз шарасы кешенінің сынуы)',
+                    textRu: 'глазодвигательные нарушения / диплопия при переломе скулоорбитального комплекса'
+                },
+                {
+                    id: 'consciousness_drop',
+                    ru: 'Угнетение сознания (ШКГ < 13 баллов) или нестабильная гемодинамика',
+                    kz: 'Есінің бәсеңдеуі (ГКШ < 13 балл) немесе тұрақсыз гемодинамика',
+                    textRu: 'угнетение уровня сознания (сочетанная тяжёлая ЧМТ)'
+                }
+            ],
+            loc: [
+                {
+                    id: 'mandible_body_angle',
+                    ru: 'Нижняя челюсть (область угла / тела / подбородка)',
+                    kz: 'Төменгі жақ (бұрыш / дене / иек аймағы)',
+                    textRu: 'в области нижней челюсти',
+                    textKz: 'төменгі жақ аймағында'
+                },
+                {
+                    id: 'mandible_condyle',
+                    ru: 'Мыщелковый отросток нижней челюсти / ВНЧС',
+                    kz: 'Төменгі жақтың айдаршық өсіндісі / ШТЖБ',
+                    textRu: 'в области мыщелкового отростка нижней челюсти и височно-нижнечелюстного сустава',
+                    textKz: 'төменгі жақтың айдаршық өсіндісі мен самай-төменгі жақ буыны аймағында'
+                },
+                {
+                    id: 'maxilla_lefort',
+                    ru: 'Верхняя челюсть (симптом «ступеньки», подвижность альвеолярного отростка)',
+                    kz: 'Жоғарғы жақ («баспалдақ» симптомы, альвеолярлы өсіндінің қозғалғыштығы)',
+                    textRu: 'в области верхней челюсти и средней зоны лица',
+                    textKz: 'жоғарғы жақ және беттің ортаңғы аймағында'
+                },
+                {
+                    id: 'zygoma_nose',
+                    ru: 'Скуловая кость / дуга или кости носа',
+                    kz: 'Бет сүйегі / доғасы немесе мұрын сүйектері',
+                    textRu: 'в скуловой области и области спинки носа',
+                    textKz: 'бет сүйегі және мұрын қыры аймағында'
+                }
+            ],
+            occlusion: [
+                {
+                    id: 'malocclusion',
+                    ru: 'Прикус нарушен (патологическая окклюзия, несмыкание зубов)',
+                    kz: 'Тістеу бұзылған (патологиялық окклюзия, тістердің түйіспеуі)',
+                    textRu: 'Прикус нарушен: отмечается патологическая окклюзия с разобщением зубных рядов',
+                    textKz: 'Тістеу бұзылған: тіс қатарларының ажырауымен патологиялық окклюзия байқалады'
+                },
+                {
+                    id: 'normal_occlusion',
+                    ru: 'Прикус сохранён (ортогнатический / привычный)',
+                    kz: 'Тістеу сақталған (ортогнатиялық / әдеттегі)',
+                    textRu: 'Прикус не нарушен, смыкание зубных рядов привычное',
+                    textKz: 'Тістеу бұзылмаған, тіс қатарларының түйісуі әдеттегідей'
+                }
+            ],
+            condition: [
+                { id: 'moderate', ru: 'Средней тяжести', kz: 'Орташа ауырлықта', textRu: 'Общее состояние средней степени тяжести за счёт болевого синдрома и травмы ЧЛО', textKz: 'Ауырсыну синдромы мен ЖБА жарақаты есебінен жалпы жағдайы орташа ауырлық дәрежесінде' },
+                { id: 'satisfactory', ru: 'Удовлетворительное', kz: 'Қанағаттанарлық', textRu: 'Общее состояние ближе к удовлетворительному', textKz: 'Жалпы жағдайы қанағаттанарлыққа жақын' },
+                { id: 'severe', ru: 'Тяжёлое', kz: 'Ауыр', textRu: 'Общее состояние тяжёлое', textKz: 'Жалпы жағдайы ауыр' }
+            ],
+            signs: [
+                {
+                    id: 'edema_hematoma',
+                    ru: 'Посттравматический отёк и гематома мягких тканей, асимметрия лица',
+                    kz: 'Жұмсақ тіндердің жарақаттан кейінгі ісінуі мен гематомасы, бет асимметриясы',
+                    textRu: 'Определяется выраженный посттравматический отёк и подкожная гематома мягких тканей, асимметрия лица',
+                    textKz: 'Жұмсақ тіндердің айқын жарақаттан кейінгі ісінуі мен тері асты гематомасы, бет асимметриясы анықталады'
+                },
+                {
+                    id: 'step_deformity_mobility',
+                    ru: 'Симптом «ступеньки» по костному краю, патологическая подвижность и крепитация отломков',
+                    kz: 'Сүйек жиегі бойынша «баспалдақ» симптомы, сынықтардың патологиялық қозғалғыштығы мен крепитациясы',
+                    textRu: 'Пальпаторно по костному краю определяется симптом «ступеньки», локальная резкая болезненность, патологическая подвижность и крепитация костных отломков',
+                    textKz: 'Пальпацияда сүйек жиегі бойынша «баспалдақ» симптомы, жергілікті күрт ауырсыну, сүйек сынықтарының патологиялық қозғалғыштығы мен крепитациясы анықталады'
+                },
+                {
+                    id: 'load_symptom_pos',
+                    ru: 'Положительный симптом осевой нагрузки (боль в зоне перелома при надавливании на подбородок)',
+                    kz: 'Осьтік жүктеме симптомы оң (иекті басқанда сынық аймағында ауырсыну)',
+                    textRu: 'Симптом осевой нагрузки (надавливание на подбородочный отдел) резко положителен — вызывает боль в зоне предполагаемого перелома',
+                    textKz: 'Осьтік жүктеме симптомы (иек аймағын басу) күрт оң — болжамды сынық аймағында ауырсыну тудырады'
+                },
+                {
+                    id: 'vincent_symptom',
+                    ru: 'Симптом Венсана (онемение нижней губы и кожи подбородка на стороне травмы)',
+                    kz: 'Венсан симптомы (жарақат жағында төменгі ерін мен иек терісінің ұюы)',
+                    textRu: 'Положительный симптом Венсана (гипестезия слизистой оболочки нижней губы и кожи подбородка вследствие травмы нижнего альвеолярного нерва)',
+                    textKz: 'Венсан симптомы оң (төменгі альвеолярлы нервтің зақымдануы салдарынан төменгі еріннің шырышты қабаты мен иек терісінің гипестезиясы)'
+                },
+                {
+                    id: 'gingival_tear',
+                    ru: 'Разрыв слизистой альвеолярного отростка в зоне перелома (открытый перелом), кровоточивость',
+                    kz: 'Сынық аймағында альвеолярлы өсіндінің шырышты қабатының жыртылуы (ашық сынық), қанағыштық',
+                    textRu: 'В полости рта выявляется разрыв слизистой оболочки альвеолярного отростка между зубами в проекции линии перелома с умеренным капиллярным кровотечением (открытый в полость рта перелом)',
+                    textKz: 'Ауыз қуысында сынық сызығы проекциясында тістер арасындағы альвеолярлы өсіндінің шырышты қабатының жыртылуы және орташа капиллярлық қан кету анықталады (ауыз қуысына ашық сынық)'
+                }
+            ],
+            therapyChips: [
+                'Sol. Ketorolaci 30 mg (1,0 ml) в/м (или в/в)',
+                'Sol. Tramadoli 50–100 mg в/в (при выраженном болевом синдроме)',
+                'Транспортная иммобилизация нижней челюсти пращевидной подбородочно-теменной повязкой (при отсутствии смещения назад!)',
+                'Холод локально на область посттравматического отёка (через ткань)',
+                'Санация полости рта от сгустков крови и инородных тел (выбитых зубов/протезов)',
+                'Транспортировка на боку / сидя с наклоном головы вперёд (профилактика аспирации и западения языка)',
+                'Иммобилизация шейного отдела позвоночника воротником Шанца',
+                'Периферический венозный катетер установлен'
+            ]
+        };
+
+        // Состояние выбранных параметров по умолчанию
+        let selected = {
+            cns: 'no_tbi',
+            redFlags: new Set(),
+            loc: 'mandible_body_angle',
+            occlusion: 'malocclusion',
+            condition: 'moderate',
+            signs: new Set(['edema_hematoma', 'step_deformity_mobility', 'load_symptom_pos', 'gingival_tear'])
+        };
+
+        // ═══════════════════════════════════════════════════════════
+        // ПЕРЕКЛЮЧЕНИЕ ЯЗЫКА И РЕНДЕРИНГ ЧИПОВ
+        // ═══════════════════════════════════════════════════════════
+        function setLang(l) {
+            lang = l;
+            try {
+                localStorage.setItem('jaw_fracture_facial_trauma_smp_lang', l);
+                localStorage.setItem('smp_portal_lang', l);
+            } catch (e) {}
+
+            updateLangUI();
+            renderAllGroups();
+            renderCert();
+            updateAll();
+        }
+
+        function updateLangUI() {
+            const cls = active => 'px-2.5 py-1.5 text-xs font-bold transition ' + (active ? 'bg-white text-medical-700' : 'text-white/85 hover:bg-white/10');
+            document.getElementById('btn-lang-ru').className = cls(lang === 'ru');
+            document.getElementById('btn-lang-kz').className = cls(lang === 'kz');
+
+            document.getElementById('hdr-title').textContent = K('Перелом челюсти и травма ЧЛО (МКБ-10: S02.4 / S02.6)', 'Жақ сынуы және ЖБА жарақаты (АХЖ-10: S02.4 / S02.6)');
+            document.getElementById('hdr-sub').textContent = K('Оценка дислокационной асфиксии, окклюзии, ЧМТ, Status localis и тактика СМП', 'Дислокациялық асфиксияны, окклюзияны, БМЖ-ны, Status localis-ті бағалау және ЖМЖ тактикасы');
+            document.getElementById('btn-reset-text').textContent = K('Сброс', 'Тазалау');
+
+            document.getElementById('s1-title').textContent = K('1. Витальные показатели, ШКГ и обстоятельства травмы', '1. Витальды көрсеткіштер, ГКШ және жарақат жағдайлары');
+            document.getElementById('lbl-sbp').textContent = K('САД (мм рт.ст.):', 'СҚҚ (сын.бағ.мм):');
+            document.getElementById('lbl-dbp').textContent = K('ДАД (мм рт.ст.):', 'ДҚҚ (сын.бағ.мм):');
+            document.getElementById('lbl-hr').textContent = K('ЧСС (уд/мин):', 'ЖСЖ (соққы/мин):');
+            document.getElementById('lbl-spo2').textContent = K('SpO₂ (%):', 'SpO₂ (%):');
+            document.getElementById('lbl-gcs').textContent = K('ШКГ (баллы):', 'ГКШ (балл):');
+            document.getElementById('lbl-time').textContent = K('Время получения травмы:', 'Жарақат алған уақыты:');
+            document.getElementById('lbl-mechanism').textContent = K('Механизм и обстоятельства травмы:', 'Жарақат механизмі және жағдайлары:');
+            document.getElementById('lbl-cns').textContent = K('Скрининг сопутствующей ЧМТ и травмы шейного отдела позвоночника:', 'Қосарланған БМЖ және омыртқаның мойын бөлігі жарақатының скринингі:');
+
+            document.getElementById('s2-title').textContent = K('2. Скрининг асфиксии, кровотечения и «красных флагов» травмы ЧЛО', '2. Асфиксия, қан кету және ЖБА жарақатының «қызыл жалаушалары» скринингі');
+            document.getElementById('s2-sub').textContent = K('Угроза дислокационной/аспирационной асфиксии, перелом основания черепа или двусторонний перелом н/ч требуют немедленных мер по защите ВДП', 'Дислокациялық/аспирациялық асфиксия қаупі, бас сүйек негізінің сынуы немесе төменгі жақтың екі жақты сынуы ЖТЖ қорғау бойынша дереу шараларды талап етеді');
+
+            document.getElementById('s3-title').textContent = K('3. Локализация повреждения и объективный статус (Status localis)', '3. Зақымдану орналасуы және объективті статус (Status localis)');
+            document.getElementById('lbl-loc').textContent = K('Предполагаемая локализация перелома / травмы:', 'Сынықтың / жарақаттың болжамды орналасуы:');
+            document.getElementById('lbl-occlusion').textContent = K('Прикус (окклюзия зубных рядов):', 'Тістеу (тіс қатарларының окклюзиясы):');
+            document.getElementById('lbl-condition').textContent = K('Общее состояние:', 'Жалпы жағдайы:');
+            document.getElementById('lbl-signs').textContent = K('Объективные признаки повреждения челюстно-лицевой области (Status localis):', 'Жақ-бет аймағының зақымдануының объективті белгілері (Status localis):');
+
+            document.getElementById('s4-title').textContent = K('4. Помощь на ДГЭ и транспортная иммобилизация', '4. ГДК-де көрсетілген көмек және көліктік иммобилизация');
+            document.getElementById('lbl-therapy').textContent = K('Проведённые мероприятия и обезболивание (нажмите для добавления):', 'Жүргізілген іс-шаралар және ауырсынуды басу (қосу үшін басыңыз):');
+
+            document.getElementById('s6-title').textContent = K('Готовый текст для карты вызова (Status localis):', 'Шақыру картасына дайын мәтін (Status localis):');
+            document.getElementById('btn-copy-small').textContent = K('Копировать', 'Көшіру');
+            document.getElementById('btn-copy-main').textContent = K('Скопировать Status localis в карту', 'Status localis-ті картаға көшіру');
+        }
+
+        function renderAllGroups() {
+            renderSingleGroup('group-cns', OPTIONS.cns, selected.cns, val => {
+                selected.cns = val;
+                renderAllGroups();
+                updateAll();
+            });
+
+            // Multi-select: red flags
+            const rfBox = document.getElementById('group-redflags');
+            rfBox.innerHTML = '';
+            OPTIONS.redFlags.forEach(opt => {
+                const active = selected.redFlags.has(opt.id);
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium border transition cursor-pointer select-none active:scale-95 text-left ' +
+                    (active
+                        ? 'bg-red-100 text-red-900 border-red-500 shadow-sm'
+                        : 'bg-white text-slate-700 border-slate-300 hover:bg-red-50/50 hover:border-red-300');
+                btn.innerHTML = `${active ? checkIconSvg() : ''}<span class="text-rose-600 font-bold">!</span><span>${K(opt.ru, opt.kz)}</span>`;
+                btn.onclick = () => {
+                    if (active) selected.redFlags.delete(opt.id);
+                    else selected.redFlags.add(opt.id);
+                    renderAllGroups();
+                    updateAll();
+                };
+                rfBox.appendChild(btn);
+            });
+
+            renderSingleGroup('group-loc', OPTIONS.loc, selected.loc, val => {
+                selected.loc = val;
+                renderAllGroups();
+                updateAll();
+            });
+
+            renderSingleGroup('group-occlusion', OPTIONS.occlusion, selected.occlusion, val => {
+                selected.occlusion = val;
+                renderAllGroups();
+                updateAll();
+            });
+
+            renderSingleGroup('group-condition', OPTIONS.condition, selected.condition, val => {
+                selected.condition = val;
+                renderAllGroups();
+                updateAll();
+            });
+
+            renderMultiGroup('group-signs', OPTIONS.signs, selected.signs);
+
+            // Therapy chips
+            const thBox = document.getElementById('group-therapy-chips');
+            thBox.innerHTML = '';
+            OPTIONS.therapyChips.forEach(drug => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'px-2.5 py-1 rounded-lg text-xs font-medium bg-medical-50/80 hover:bg-medical-100 text-medical-800 border border-medical-600/20 transition active:scale-95 text-left';
+                btn.textContent = `+ ${drug}`;
+                btn.onclick = () => {
+                    const ta = document.getElementById('therapyInput');
+                    const cur = ta.value.trim();
+                    if (!cur) ta.value = drug;
+                    else if (!cur.includes(drug)) ta.value = `${cur}; ${drug}`;
+                    updateAll();
+                };
+                thBox.appendChild(btn);
+            });
+        }
+
+        function renderSingleGroup(containerId, items, activeId, onSelect) {
+            const box = document.getElementById(containerId);
+            box.innerHTML = '';
+            items.forEach(opt => {
+                const active = opt.id === activeId;
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium border transition cursor-pointer select-none active:scale-95 text-left ' +
+                    (active ? 'bg-medical-100 text-medical-800 border-medical-600 shadow-sm' : 'bg-white text-slate-600 border-slate-300 hover:bg-slate-50');
+                btn.innerHTML = `${active ? checkIconSvg() : ''}<span>${K(opt.ru, opt.kz)}</span>`;
+                btn.onclick = () => onSelect(opt.id);
+                box.appendChild(btn);
+            });
+        }
+
+        function renderMultiGroup(containerId, items, activeSet) {
+            const box = document.getElementById(containerId);
+            box.innerHTML = '';
+            items.forEach(opt => {
+                const active = activeSet.has(opt.id);
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium border transition cursor-pointer select-none active:scale-95 text-left ' +
+                    (active ? 'bg-medical-100 text-medical-800 border-medical-600 shadow-sm' : 'bg-white text-slate-600 border-slate-300 hover:bg-slate-50');
+                btn.innerHTML = `${active ? checkIconSvg() : ''}<span>${K(opt.ru, opt.kz)}</span>`;
+                btn.onclick = () => {
+                    if (active) activeSet.delete(opt.id);
+                    else activeSet.add(opt.id);
+                    renderAllGroups();
+                    updateAll();
+                };
+                box.appendChild(btn);
+            });
+        }
+
+        // ═══════════════════════════════════════════════════════════
+        // КЛИНИЧЕСКАЯ ЛОГИКА: АСФИКСИЯ, ЧМТ, СВЕТОФОР И STATUS LOCALIS
+        // ═══════════════════════════════════════════════════════════
+        function updateAll() {
+            const sbp = parseInt(document.getElementById('sbp').value, 10);
+            const dbp = parseInt(document.getElementById('dbp').value, 10);
+            const hr = parseInt(document.getElementById('hr').value, 10);
+            const spo2 = parseInt(document.getElementById('spo2').value, 10);
+            const gcs = parseInt(document.getElementById('gcs').value, 10);
+
+            const hasLowGcs = !isNaN(gcs) && gcs < 14;
+            const hasHypoxia = !isNaN(spo2) && spo2 < 94;
+            const hasShock = (!isNaN(sbp) && sbp < 100) || (!isNaN(hr) && hr > 110);
+            const hasRedFlags = selected.redFlags.size > 0 || hasLowGcs || hasHypoxia || hasShock;
+
+            // 1. Бейдж ШКГ и травмы
+            const tBadge = document.getElementById('trauma-badge');
+            if (!isNaN(gcs) && gcs <= 12) {
+                tBadge.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-red-100 text-red-800 border border-red-300';
+                tBadge.textContent = K(`ШКГ: ${gcs} б. — Тяжёлая сочетанная ЧМТ!`, `ГКШ: ${gcs} б. — Ауыр қосарланған БМЖ!`);
+            } else if (!isNaN(gcs) && gcs < 15) {
+                tBadge.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300';
+                tBadge.textContent = K(`ШКГ: ${gcs} б. — Умеренное оглушение`, `ГКШ: ${gcs} б. — Орташа есеңгіреу`);
+            } else {
+                tBadge.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300';
+                tBadge.textContent = K(`ШКГ: ${isNaN(gcs) ? 15 : gcs} б. — Ясное сознание`, `ГКШ: ${isNaN(gcs) ? 15 : gcs} б. — Есі анық`);
+            }
+
+            // 2. Светофор тактики
+            const tlBox = document.getElementById('traffic-light-box');
+            const tlIcon = document.getElementById('tl-icon');
+            const tlBadge = document.getElementById('tl-badge');
+            const tlRoute = document.getElementById('tl-route-badge');
+            const tlTitle = document.getElementById('tl-title');
+            const tlTactics = document.getElementById('tl-tactics');
+
+            if (hasRedFlags) {
+                tlBox.className = 'rounded-2xl p-5 border-2 shadow-sm transition-colors duration-200 bg-red-50 border-red-500';
+                tlIcon.className = 'w-10 h-10 rounded-xl bg-red-600 text-white flex items-center justify-center font-extrabold text-lg shrink-0';
+                tlIcon.textContent = '!';
+                tlBadge.className = 'text-xs font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-red-600 text-white';
+                tlBadge.textContent = K('КРАСНЫЙ — УГРОЗА АСФИКСИИ / ПЕРЕЛОМ ОСНОВАНИЯ ЧЕРЕПА / СОЧЕТАННАЯ ЧМТ', 'ҚЫЗЫЛ — АСФИКСИЯ ҚАУПІ / БАС СҮЙЕК НЕГІЗІНІҢ СЫНУЫ / ҚОСАРЛАНҒАН БМЖ');
+                tlRoute.textContent = K('Маршрут: Многопрофильный стационар (ЧЛХ + Нейрохирургия / ОРИТ)', 'Бағыты: Көпбейінді стационар (ЖБХ + Нейрохирургия / ЖТБ)');
+                tlTitle.textContent = K('ВНИМАНИЕ! При ментальном переломе н/ч со смещением пращевидная повязка ПРОТИВОПОКАЗАНА!', 'НАЗАР АУДАРЫҢЫЗ! Төменгі жақтың ығысумен ментальды сынуында сақпан тәрізді таңғыш ҚАРСЫ КӨРСЕТІЛГЕН!');
+                tlTactics.textContent = K(
+                    'Тактика: немедленное освобождение полости рта от сгустков и отломков. При двустороннем переломе подбородочного отдела и западении языка — выдвинуть подбородочный фрагмент вперёд и зафиксировать язык (или транспортировать пациента лицом вниз / на боку с опущенным головным концом, если исключена травма шейного отдела позвоночника!). Венозный доступ, обезболивание, кислород.',
+                    'Тактикасы: ауыз қуысын ұйындылар мен сынықтардан дереу тазарту. Иек бөлігінің екі жақты сынуы және тілдің артқа кетуі кезінде — иек фрагментін алға жылжытып, тілді бекіту (немесе омыртқаның мойын бөлігінің жарақаты жоққа шығарылса, пациентті бетін төмен қаратып / қырынан жатқызып тасымалдау!). Веналық қолжетімділік, ауырсынуды басу, оттегі.'
+                );
+            } else {
+                tlBox.className = 'rounded-2xl p-5 border-2 shadow-sm transition-colors duration-200 bg-amber-50 border-amber-500';
+                tlIcon.className = 'w-10 h-10 rounded-xl bg-amber-500 text-white flex items-center justify-center font-extrabold text-lg shrink-0';
+                tlIcon.textContent = '⚠';
+                tlBadge.className = 'text-xs font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-amber-600 text-white';
+                tlBadge.textContent = K('ЖЁЛТЫЙ — ИЗОЛИРОВАННЫЙ ПЕРЕЛОМ ЧЕЛЮСТИ БЕЗ УГРОЗЫ ВДП', 'САРЫ — ЖТЖ ҚАУПІНСІЗ ЖАҚТЫҢ ОҚШАУЛАНҒАН СЫНУЫ');
+                tlRoute.textContent = K('Маршрут: Экстренная доставка в отделение ЧЛХ / травмпункт ЧЛХ', 'Бағыты: ЖБХ бөлімшесіне / ЖБХ жарақат пунктіне шұғыл жеткізу');
+                tlTitle.textContent = K('Адекватная анальгезия, холод локально и транспортная иммобилизация', 'Адекватты анальгезия, жергілікті суық басу және көліктік иммобилизация');
+                tlTactics.textContent = K(
+                    'Тактика: парентеральное обезболивание (кеторолак 30 мг в/м или в/в), холод на область отёка, при переломе тела/угла нижней челюсти без западения языка — мягкая пращевидная подбородочно-теменная повязка (не затягивать туго при тошноте/рвоте!). Доставка в стационар ЧЛХ для рентгенографии/КТ и шинирования.',
+                    'Тактикасы: парентеральды ауырсынуды басу (кеторолак 30 мг б/і немесе к/і), ісіну аймағына суық басу, тіл артқа кетпейтін төменгі жақ денесінің/бұрышының сынуы кезінде — жұмсақ сақпан тәрізді иек-төбе таңғышы. Рентгенография/КТ және шиналау үшін ЖБХ стационарына жеткізу.'
+                );
+            }
+
+            // 3. Формирование монолитного Status localis
+            buildStatusLocalis({ sbp, dbp, hr, spo2, gcs, hasLowGcs, hasHypoxia, hasShock, hasRedFlags });
+        }
+
+        function buildStatusLocalis({ sbp, dbp, hr, spo2, gcs, hasLowGcs, hasHypoxia, hasShock, hasRedFlags }) {
+            const parts = [];
+
+            // Жалобы
+            const locObj = OPTIONS.loc.find(l => l.id === selected.loc);
+            parts.push(K(
+                `При осмотре предъявляет жалобы на резкие боли ${locObj ? locObj.textRu : 'в челюстно-лицевой области'}, усиливающиеся при попытке смыкания зубов и движении челюстью, отёк мягких тканей лица и кровоточивость из полости рта.`,
+                `Қарау кезінде ${locObj ? locObj.textKz : 'жақ-бет аймағында'} тістерді түйістіру мен жақты қозғалту кезінде күшейетін өткір ауырсынуға, беттің жұмсақ тіндерінің ісінуіне және ауыз қуысынан қан ағуына шағымданады.`
+            ));
+
+            // Анамнез травмы и ЧМТ
+            const tTime = document.getElementById('traumaTime').value.trim();
+            const mech = document.getElementById('mechanism').value.trim();
+            const cnsObj = OPTIONS.cns.find(c => c.id === selected.cns);
+
+            let anamnesisParts = [];
+            if (tTime) anamnesisParts.push(K(`Травму получил ${tTime}`, `Жарақатты ${tTime} алған`));
+            if (mech) anamnesisParts.push(K(`обстоятельства травмы: ${mech}`, `жарақат жағдайлары: ${mech}`));
+            if (cnsObj) anamnesisParts.push(K(cnsObj.textRu, cnsObj.textKz));
+            if (anamnesisParts.length > 0) {
+                parts.push(`${anamnesisParts.join('; ')}.`);
+            }
+
+            // Общее состояние и витальные показатели
+            const condObj = OPTIONS.condition.find(c => c.id === selected.condition);
+            if (condObj) parts.push(`${K(condObj.textRu, condObj.textKz)}.`);
+
+            const vitals = [];
+            if (!isNaN(gcs)) vitals.push(`ШКГ ${gcs} баллов`);
+            if (!isNaN(sbp) && !isNaN(dbp)) vitals.push(`АД ${sbp}/${dbp} мм рт.ст.`);
+            if (!isNaN(hr)) vitals.push(`ЧСС ${hr} уд/мин`);
+            if (!isNaN(spo2)) vitals.push(`SpO₂ ${spo2}%`);
+            if (vitals.length > 0) {
+                parts.push(K(`Витальные показатели при осмотре: ${vitals.join(', ')}.`, `Қарау кезіндегі витальды көрсеткіштер: ${vitals.join(', ')}.`));
+            }
+
+            // Локальный статус (Status localis)
+            const occObj = OPTIONS.occlusion.find(o => o.id === selected.occlusion);
+            const signsList = OPTIONS.signs
+                .filter(s => selected.signs.has(s.id))
+                .map(s => K(s.textRu, s.textKz));
+
+            let localSentences = [];
+            if (locObj) {
+                localSentences.push(K(
+                    `Локализация травматического повреждения: ${locObj.textRu}`,
+                    `Жарақаттық зақымданудың орналасуы: ${locObj.textKz}`
+                ));
+            }
+            localSentences = localSentences.concat(signsList);
+            if (occObj) localSentences.push(K(occObj.textRu, occObj.textKz));
+
+            if (localSentences.length > 0) {
+                parts.push(`Status localis: ${localSentences.join('. ')}.`);
+            }
+
+            // Скрининг осложнений
+            if (hasRedFlags) {
+                const rfList = OPTIONS.redFlags
+                    .filter(r => selected.redFlags.has(r.id))
+                    .map(r => r.textRu);
+                if (hasLowGcs && !selected.redFlags.has('consciousness_drop')) {
+                    rfList.unshift(`угнетение сознания (ШКГ ${gcs} баллов)`);
+                }
+                if (hasHypoxia) {
+                    rfList.unshift(`снижение сатурации (SpO₂ ${spo2}%)`);
+                }
+                if (hasShock) {
+                    rfList.unshift('гемодинамические признаки травматического / геморрагического шока');
+                }
+                parts.push(K(
+                    `Выявлены жизнеугрожающие осложнения: ${rfList.join('; ')}. Показана экстренная госпитализация в многопрофильный стационар (ЧЛХ / нейрохирургия).`,
+                    `Өмірге қауіп төндіретін асқынулар анықталды: ${rfList.join('; ')}. Көпбейінді стационарға (ЖБХ / нейрохирургия) шұғыл госпитализация көрсетілген.`
+                ));
+            } else {
+                parts.push(K(
+                    'На момент осмотра признаков дислокационной и аспирационной асфиксии, носовой/ушной ликвореи и очаговой неврологической симптоматики не выявлено. Показана экстренная госпитализация в отделение ЧЛХ.',
+                    'Қарау сәтінде дислокациялық және аспирациялық асфиксия, мұрын/құлақ ликвореясы және ошақты неврологиялық симптоматика белгілері анықталған жоқ. ЖБХ бөлімшесіне шұғыл госпитализация көрсетілген.'
+                ));
+            }
+
+            // Помощь на ДГЭ
+            const therapy = document.getElementById('therapyInput').value.trim();
+            if (therapy) {
+                parts.push(K(`Оказана помощь: ${therapy}.`, `Көрсетілген көмек: ${therapy}.`));
+            }
+
+            document.getElementById('report-preview').textContent = parts.join(' ');
+        }
+
+        // ═══════════════════════════════════════════════════════════
+        // СЕРТИФИКАЦИОННЫЙ ЗНАК (КГП «ОССМП» УЗКО)
+        // ═══════════════════════════════════════════════════════════
+        const CERT_ORG = 'КГП «ОССМП» УЗКО';
+        function renderCert() {
+            const c = '#006684', c2 = '#005068', bg = '#f0f7fa';
+            const ring = K('УЧЕБНО-СИМУЛЯЦИОННЫЙ ЦЕНТР', 'ОҚУ-СИМУЛЯЦИЯЛЫҚ ОРТАЛЫҒЫ');
+            const uid = 'cs' + Math.random().toString(36).slice(2, 7);
+            const svg = `<svg width="78" height="78" viewBox="0 0 120 120" role="img" style="flex-shrink:0">
+              <defs>
+                <path id="${uid}t" d="M19.9,80.43 A45,45 0 1,1 100.1,80.43" />
+                <path id="${uid}b" d="M19.32,86.41 A48.5,48.5 0 0,0 100.68,86.41" />
+              </defs>
+              <circle cx="60" cy="60" r="58" fill="${bg}" stroke="${c}" stroke-width="2.5"/>
+              <circle cx="60" cy="60" r="37" fill="none" stroke="${c}" stroke-width="1.2"/>
+              <circle cx="60" cy="60" r="54" fill="none" stroke="${c}" stroke-width="0.8" stroke-dasharray="2 2.2"/>
+              <text font-family="Inter, Arial, sans-serif" font-size="${lang === 'kz' ? 8 : 7.6}" font-weight="700" fill="${c2}" letter-spacing="0.5">
+                <textPath href="#${uid}t" startOffset="50%" text-anchor="middle">${ring}</textPath>
+              </text>
+              <text font-family="Inter, Arial, sans-serif" font-size="8.6" font-weight="800" fill="${c2}" letter-spacing="0.6">
+                <textPath href="#${uid}b" startOffset="50%" text-anchor="middle">${CERT_ORG}</textPath>
+              </text>
+              <path d="M53 40 h14 v13 h13 v14 h-13 v13 h-14 v-13 h-13 v-14 h13 z" fill="${c}" opacity="0.92"/>
+              <path d="M51 60 l6 6 l12 -13" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+              <text x="60" y="91" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="8" font-weight="800" fill="${c2}" letter-spacing="1">${K('СМП', 'ЖМЖ')}</text>
+            </svg>`;
+
+            document.getElementById('cert-badge').innerHTML = `${svg}
+              <div class="min-w-0">
+                <div class="text-[11px] font-semibold text-medical-600 tracking-wide">${K('Сертифицировано', 'Сертификатталған')}</div>
+                <div class="text-sm sm:text-base font-bold text-slate-800 leading-snug">${K('Учебно-симуляционный центр', 'Оқу-симуляциялық орталығы')}<br>${CERT_ORG}</div>
+                <div class="text-xs text-slate-500 mt-0.5">${K('Шаблон карты вызова СМП: ЧЛХ — Перелом челюсти и травма ЧЛО', 'ЖМЖ шақыру картасының үлгісі: ЖБХ — Жақ сынуы және ЖБА жарақаты')}</div>
+              </div>`;
+        }
+
+        // ═══════════════════════════════════════════════════════════
+        // КОПИРОВАНИЕ И СБРОС
+        // ═══════════════════════════════════════════════════════════
+        function copyReport() {
+            const text = document.getElementById('report-preview').textContent;
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+                document.execCommand('copy');
+                showToast(K('Status localis скопирован в буфер обмена', 'Status localis алмасу буферіне көшірілді'));
+            } catch (e) {
+                showToast(K('Не удалось скопировать текст', 'Мәтінді көшіру мүмкін болмады'));
+            }
+            document.body.removeChild(ta);
+        }
+
+        function resetForm() {
+            ['sbp', 'dbp', 'hr', 'spo2', 'traumaTime', 'mechanism', 'therapyInput'].forEach(id => {
+                document.getElementById(id).value = '';
+            });
+            document.getElementById('gcs').value = 15;
+            selected = {
+                cns: 'no_tbi',
+                redFlags: new Set(),
+                loc: 'mandible_body_angle',
+                occlusion: 'malocclusion',
+                condition: 'moderate',
+                signs: new Set(['edema_hematoma', 'step_deformity_mobility', 'load_symptom_pos', 'gingival_tear'])
+            };
+            renderAllGroups();
+            updateAll();
+            showToast(K('Форма сброшена', 'Пішін тазартылды'));
+        }
+
+        function checkIconSvg() {
+            return `<svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg>`;
+        }
+
+        let toastTimer;
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-message').textContent = msg;
+            toast.classList.remove('opacity-0');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => toast.classList.add('opacity-0'), 2300);
+        }
+
+        window.addEventListener("message", event => {
+            if (event.data?.type === "smp-reset-template") resetForm();
+            if (event.data?.type === "smp-set-language" && event.data?.lang) setLang(event.data.lang);
+        });
+
+        updateLangUI();
+        renderAllGroups();
+        renderCert();
+        updateAll();
+    </script>
+</body>
+</html>
