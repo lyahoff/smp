@@ -741,13 +741,57 @@
                 nosologies: [
                     {
                         id: 'renal_colic',
-                        icd: 'N23 / R33',
-                        titleRu: 'Почечная колика / Острая задержка мочи',
-                        titleKz: 'Бүйрек шаншуы / Зәрдің жедел іркілуі',
-                        subRu: 'Иррадиация боли, симптом Пастернацкого, характер диуреза, исключение острой хирургии',
-                        subKz: 'Ауырсыну иррадиациясы, Пастернацкий симптомы, диурез сипаты, жедел хирургияны жоққа шығару',
-                        file: 'smp_card_renal_colic.html',
-                        langKey: 'smp_missing_cards_lang',
+                        icd: 'N23 / N20',
+                        titleRu: 'Почечная колика',
+                        titleKz: 'Бүйрек шаншуы',
+                        subRu: 'Оценка боли по ВАШ, иррадиация, симптом Пастернацкого, скрининг осложнений и Status localis',
+                        subKz: 'ВАШ бойынша ауырсынуды бағалау, иррадиация, Пастернацкий симптомы, асқынулар скринингі және Status localis',
+                        file: 'renal_colic_smp.html',
+                        langKey: 'renal_colic_smp_lang',
+                        ready: true
+                    },
+                    {
+                        id: 'acute_urinary_retention',
+                        icd: 'R33',
+                        titleRu: 'Острая задержка мочи (ОЗМ)',
+                        titleKz: 'Зәрдің жедел іркілуі (ЗЖІ)',
+                        subRu: 'Оценка надлобкового «шара», скрининг противопоказаний к катетеризации, дробное выведение мочи и Status localis',
+                        subKz: 'Қасаға үсті «шарын» бағалау, катетерлеуге қарсы көрсетілімдер скринингі, зәрді бөлшектеп шығару және Status localis',
+                        file: 'acute_urinary_retention_smp.html',
+                        langKey: 'acute_urinary_retention_smp_lang',
+                        ready: true
+                    },
+                    {
+                        id: 'acute_pyelonephritis',
+                        icd: 'N10',
+                        titleRu: 'Острый пиелонефрит',
+                        titleKz: 'Жедел пиелонефрит',
+                        subRu: 'Оценка лихорадки и боли, скрининг обструкции и уросепсиса, симптом Пастернацкого и Status localis',
+                        subKz: 'Қызба мен ауырсынуды бағалау, обструкция мен уросепсис скринингі, Пастернацкий симптомы және Status localis',
+                        file: 'acute_pyelonephritis_smp.html',
+                        langKey: 'acute_pyelonephritis_smp_lang',
+                        ready: true
+                    },
+                    {
+                        id: 'macrohematuria',
+                        icd: 'R31',
+                        titleRu: 'Макрогематурия',
+                        titleKz: 'Макрогематурия',
+                        subRu: 'Шоковый индекс Альговера, скрининг тампонады мочевого пузыря и кровопотери, Status localis',
+                        subKz: 'Альговер шок индексі, қуық тампонадасы мен қан жоғалту скринингі, Status localis',
+                        file: 'macrohematuria_smp.html',
+                        langKey: 'macrohematuria_smp_lang',
+                        ready: true
+                    },
+                    {
+                        id: 'testicular_torsion',
+                        icd: 'N44 / N45',
+                        titleRu: 'Перекрут яичка / Синдром «острой мошонки»',
+                        titleKz: 'Аталық бездің бұралуы / «Жіті ұма» синдромы',
+                        subRu: 'Счётчик «золотого окна» 6 ч., шкала TWIST, пробы Прена и Брунцеля, Status localis и экстренная маршрутизация',
+                        subKz: '6 сағаттық «алтын терезе» есептегіші, TWIST шкаласы, Прен және Брунцель сынамалары, Status localis',
+                        file: 'testicular_torsion_smp.html',
+                        langKey: 'testicular_torsion_smp_lang',
                         ready: true
                     }
                 ]
